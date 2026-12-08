@@ -140,6 +140,11 @@ export const CHATBOT_KNOWLEDGE = {
       year: "2025"
     },
     {
+      name: "AI Training",
+      issuer: "Outskill",
+      year: "November 2026"
+    },
+    {
       name: "Search Engine Optimization (SEO) with Squarespace",
       issuer: "Coursera Project Network",
       year: "2026"

@@ -81,6 +81,19 @@ export const CERTIFICATIONS: Certification[] = [
     skills: ["Generative AI", "Prompt Engineering", "AI Workflows", "Productivity Automation"]
   },
   {
+    id: "cert-outskill-ai-training",
+    title: "AI Training",
+    issuer: "Outskill",
+    type: "Certificate of Completion",
+    date: "November 2026",
+    datetime: "2026-11",
+    category: "Artificial Intelligence",
+    recipient: "Md Gous Ali Shah",
+    image: "/Photos/outskill-ai-training.jpg",
+    certificateFile: "/certificates/Outskill AI Training Certificate.pdf",
+    skills: ["Generative AI", "AI Tools", "Prompt Engineering"]
+  },
+  {
     id: "cert-seo",
     title: "Search Engine Optimization (SEO) with Squarespace",
     issuer: "Coursera Project Network",

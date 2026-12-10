@@ -234,7 +234,7 @@ export default function Contact() {
             </Headline>
           <Reveal from="left" delay={0.06}>
             <p className="lead mt-6 max-w-[36rem]">
-              Open to full-stack development roles, technical collaborations, and web projects for
+              Open to frontend (React) development roles, technical collaborations, and web projects for
               businesses and institutions.
             </p>
           </Reveal>

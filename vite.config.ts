@@ -2,13 +2,32 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { chatApiRouter } from './src/server/chatApi';
 import { contactApiRouter } from './src/server/contactApi';
+import { getGithubActivity } from './src/server/githubCore';
 import { loadEnv } from 'vite';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-const attachChatApi = (server: { middlewares: { use: (path: string, handler: typeof chatApiRouter) => void } }) => {
-  server.middlewares.use('/api', chatApiRouter);
-  server.middlewares.use('/api/contact', contactApiRouter);
+type Middleware = (req: any, res: any, next: () => void) => void;
+
+// Same JSON as the Vercel function api/github.ts, so the GitHub section works in dev/preview too.
+const githubApi: Middleware = (req, res, next) => {
+  if (req.method !== 'GET' || (req.url && req.url !== '/' && !req.url.startsWith('/?'))) return next();
+  getGithubActivity()
+    .then((data) => {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify(data));
+    })
+    .catch(() => {
+      res.statusCode = 502;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'GitHub activity is unavailable right now.' }));
+    });
+};
+
+const attachChatApi = (server: { middlewares: { use: (path: string, handler: Middleware) => void } }) => {
+  server.middlewares.use('/api/github', githubApi);
+  server.middlewares.use('/api', chatApiRouter as unknown as Middleware);
+  server.middlewares.use('/api/contact', contactApiRouter as unknown as Middleware);
 };
 
 export default defineConfig(({ mode }) => {
@@ -42,7 +61,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (!id.includes('node_modules')) return;
-            if (id.includes('/three/') || id.includes('/@react-three/')) return 'three';
             if (id.includes('/motion/') || id.includes('/motion-dom/')) return 'motion';
             if (id.includes('/lucide-react/')) return 'icons';
           },

@@ -244,7 +244,7 @@ export default function Showcase() {
             <div className="sc-hero-aside">
               <p className="sc-kicker">{SITE_CONFIG.descriptor}</p>
               <p>
-                I build practical web experiences, full-stack applications, and digital solutions with a
+                I build practical web experiences, React applications, and digital solutions with a
                 focus on clarity, usability, and reliable engineering.
               </p>
             </div>
@@ -261,7 +261,7 @@ export default function Showcase() {
           <dl className="sc-facts">
             <div data-reveal>
               <dt>Mohammed Gous Ali Shah</dt>
-              <dd>Also known as Kamel Shah. Software developer focused on full-stack web development.</dd>
+              <dd>Also known as Kamel Shah. Frontend developer focused on React web development.</dd>
             </div>
             <div data-reveal style={{ ['--d' as string]: '120ms' }}>
               <dt>B.Tech · MBA (AI &amp; ML)</dt>

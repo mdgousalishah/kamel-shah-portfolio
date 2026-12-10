@@ -5,11 +5,11 @@ export const CHATBOT_KNOWLEDGE = {
     name: "Kamel Shah",
     fullName: "Mohammed Gous Ali Shah",
     preferredName: "Kamel Shah",
-    role: "Full-Stack Developer",
-    positioning: "Electronics & Computer Engineer • Full-Stack Developer • Agentic AI Developer",
-    specialties: ["Full-Stack Web Development", "React 19", "TypeScript", "Node.js", "Express.js", "PHP & Laravel", "MongoDB", "PostgreSQL", "Generative AI", "Agentic AI"],
+    role: "Frontend Developer (React)",
+    positioning: "Electronics & Computer Engineer • Frontend Developer (React) • Agentic AI Developer",
+    specialties: ["Frontend Web Development", "React 19", "TypeScript", "JavaScript", "Tailwind CSS", "Responsive UI", "Generative AI", "Agentic AI"],
     location: "Parbhani, Maharashtra, India",
-    summary: "Kamel Shah, also known professionally as Mohammed Gous Ali Shah, is an Electronics & Computer Engineering student at PES College of Engineering, Aurangabad (Expected 2026) concurrently pursuing an Online MBA in Artificial Intelligence & Machine Learning at Dr. D. Y. Patil Vidyapeeth, Pune (2026–2028), and an Advanced PG Certificate in AI Engineering on Cloud and AIOps at Indian Institute of Technology Roorkee (IIT Roorkee). He completed his B.A. from YCMOU (2026). He completed a software engineering job simulation with Deloitte / Forage (September 2026), builds full-stack applications, secure REST APIs, and has hands-on IT operations experience across 5 schools for Kamel Education Society."
+    summary: "Kamel Shah, also known professionally as Mohammed Gous Ali Shah, is an Electronics & Computer Engineering student at PES College of Engineering, Aurangabad (Expected 2026) concurrently pursuing an Online MBA in Artificial Intelligence & Machine Learning at Dr. D. Y. Patil Vidyapeeth, Pune (2026–2028), and an Advanced PG Certificate in AI Engineering on Cloud and AIOps at Indian Institute of Technology Roorkee (IIT Roorkee). He completed his B.A. from YCMOU (2026). He completed a software engineering job simulation with Deloitte / Forage (September 2026), builds React web applications and responsive interfaces, and has hands-on IT operations experience across 5 schools for Kamel Education Society."
   },
   experience: [
     {
@@ -85,7 +85,7 @@ export const CHATBOT_KNOWLEDGE = {
       name: "Masjid e Mehtab Ali Shah / Ashoorkhana Nale Hyder",
       description: "Responsive institutional portal with prayer timetable dashboard, donation guidance, gallery, and accessible design.",
       technologies: ["HTML5", "CSS3", "JavaScript", "Bootstrap"],
-      link: "https://anh-parbhani-git-fix-vercel-mohammed-gous-ali-shahs-projects.vercel.app/index.html"
+      link: "https://anh-parbhani.vercel.app/"
     },
     {
       name: "Shah Construction",
@@ -193,8 +193,8 @@ export const CHATBOT_KNOWLEDGE = {
     }
   ],
   services: [
-    "Full-Stack Web Development",
     "Frontend Engineering & Modern UI",
+    "React Web Applications",
     "Digital Visibility & Technical SEO"
   ],
   links: {
@@ -242,7 +242,7 @@ export function getChatbotResponse(query: string): string {
   const isGeneralAboutQuestion = hasAny(q, ["who is", "about kamel", "introduce", "bio", "background"])
     || (q.includes("tell me about") && !hasAny(q, ["project", "work", "skill", "experience", "education", "cert", "service", "technology"]));
   if (isGeneralAboutQuestion) {
-    return `**${CHATBOT_KNOWLEDGE.profile.name}** is an Electronics & Computer Engineering professional focused on full-stack web development, Agentic AI, and IT support. He is based in ${CHATBOT_KNOWLEDGE.profile.location}.\n\nHe supports IT operations across five schools, builds practical web applications and APIs, and continues his studies in engineering, AI/ML, and UI/UX design.`;
+    return `**${CHATBOT_KNOWLEDGE.profile.name}** is an Electronics & Computer Engineering professional focused on frontend web development with React, Agentic AI, and IT support. He is based in ${CHATBOT_KNOWLEDGE.profile.location}.\n\nHe supports IT operations across five schools, builds practical web applications and APIs, and continues his studies in engineering, AI/ML, and UI/UX design.`;
   }
 
   if (hasAny(q, ["service", "services", "offer", "hire", "freelance", "what can he do", "what does he do for clients"])) {
@@ -280,7 +280,7 @@ export function getChatbotResponse(query: string): string {
     if (hasAny(q, ["backend", "node", "php", "api", "server"])) return `**Backend:** ${CHATBOT_KNOWLEDGE.skills.backend.join(", ")}\n\n**Languages:** ${CHATBOT_KNOWLEDGE.skills.programming.join(", ")}`;
     if (hasAny(q, ["database", "mongo", "mysql", "postgres", "vector", "rag"])) return `**Databases & retrieval:** ${CHATBOT_KNOWLEDGE.skills.databases.join(", ")}`;
     if (hasAny(q, ["ai", "genai", "agentic", "rag", "llm", "machine learning"])) return `**AI focus:** ${CHATBOT_KNOWLEDGE.skills.ai.join(", ")}\n\nRelated skills include ${CHATBOT_KNOWLEDGE.skills.databases.filter((skill) => /vector|embedding/i.test(skill)).join(" and ")}.`;
-    return `Kamel's strongest areas are **full-stack application development**, **responsive frontend engineering**, **REST API development**, and **institutional IT support**. His day-to-day stack includes React, TypeScript, Node.js, Express, PHP, Laravel, MongoDB, and MySQL. He is also building experience with Generative AI, Agentic AI, and RAG workflows.`;
+    return `Kamel's strongest areas are **React frontend development**, **responsive interface engineering**, **web performance**, and **institutional IT support**. His day-to-day stack is React, TypeScript, JavaScript and Tailwind CSS; his projects have also used Node.js, PHP/Laravel, MongoDB and MySQL. He is also building experience with Generative AI, Agentic AI, and RAG workflows.`;
   }
 
   return "I don't have a specific answer for that yet. I can help with Kamel's projects, skills, experience, education, certifications, services, or contact details. Try asking about one of those.";

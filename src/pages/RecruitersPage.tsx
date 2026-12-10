@@ -15,8 +15,8 @@ import ThemeToggle from '../components/ThemeToggle';
 const PROFILE_GITHUB = SITE_CONFIG.socials.github.replace(/\/+$/, '');
 
 const AT_A_GLANCE = [
-  { label: 'Role', value: 'Software Developer · Full-Stack Web Development' },
-  { label: 'Open to', value: 'Software Developer and Full-Stack Developer roles' },
+  { label: 'Role', value: 'Frontend Developer · React & TypeScript' },
+  { label: 'Open to', value: 'Frontend Developer and React Developer roles' },
   { label: 'Location', value: SITE_CONFIG.location },
   { label: 'Experience', value: 'IT & technical support since June 2023 · Developer internship (2025)' },
 ];
@@ -85,7 +85,7 @@ export default function RecruitersPage() {
             <div className="lg:col-span-8">
               <h1 className="display text-[clamp(2.6rem,7vw,5.25rem)] text-ink">Md. Gous Ali Shah</h1>
               <p className="mt-3 font-serif text-[clamp(1.2rem,2.2vw,1.5rem)] italic text-ink-soft">
-                Kamel Shah · Full-stack web developer
+                Kamel Shah · Frontend developer (React)
               </p>
               <p className="lead mt-6 max-w-[40rem]">
                 I build practical web applications with React, TypeScript and Node.js. I’m currently building

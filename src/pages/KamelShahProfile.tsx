@@ -140,11 +140,11 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
               </div>
 
               <div className="text-base sm:text-lg font-serif italic text-[#3A3937]">
-                Full-Stack Developer · Agentic AI Developer · IT & Technical Support
+                Frontend Developer (React) · Agentic AI Developer · IT & Technical Support
               </div>
 
               <p className="text-sm sm:text-base text-[#6B6862] leading-relaxed">
-                Electronics & Computer Engineering professional focused on full-stack web development, practical technology solutions, and institutional IT operations.
+                Electronics & Computer Engineering professional focused on frontend web development with React, practical technology solutions, and institutional IT operations.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">

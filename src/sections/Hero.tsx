@@ -15,7 +15,7 @@ import PortraitReveal from '../components/PortraitReveal';
 import { drawArmour } from '../components/heroArmour';
 
 const FACTS = [
-  { label: 'Focus', value: 'Full-stack web development' },
+  { label: 'Focus', value: 'Frontend development (React)' },
   { label: 'Education', value: 'B.Tech ECE · MBA in AI & ML' },
   { label: 'Based in', value: 'Parbhani, Maharashtra, India' }
 ];
@@ -227,7 +227,7 @@ function HeroText() {
 
       {/* No fade-in: this paragraph is the largest text on first load, so it should paint immediately. */}
       <p className="lead mt-5 max-w-[34rem]">
-        I build practical web experiences, full-stack applications, and digital solutions with a
+        I build practical web experiences, React applications, and digital solutions with a
         focus on clarity, usability, and reliable engineering.
       </p>
 

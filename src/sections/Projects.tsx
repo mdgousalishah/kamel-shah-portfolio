@@ -14,6 +14,7 @@ import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import HoverPreview from '../components/HoverPreview';
 import LaptopScroll from '../components/LaptopScroll';
+import GithubActivity from '../components/GithubActivity';
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
 const sourceLabel = (url: string) =>
@@ -358,6 +359,8 @@ export default function Projects() {
             </Fragment>
           ))}
         </div>
+
+        <GithubActivity />
       </div>
     </section>
   );

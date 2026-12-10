@@ -5,18 +5,18 @@ export const SITE_CONFIG = {
   alias: "Kamel Shah",
   legalName: "Mohammed Gous Ali Shah",
   roles: [
-    "Full-Stack Developer",
+    "Frontend Developer (React)",
     "Agentic AI Developer",
     "IT & Technical Support"
   ],
-  tagline: "Full-Stack Developer · Agentic AI Developer · IT & Technical Support",
-  descriptor: "Software Developer · Full-Stack Web Development",
+  tagline: "Frontend Developer (React) · Agentic AI Developer · IT & Technical Support",
+  descriptor: "Frontend Developer · React & TypeScript",
   email: "kamelshah2003@gmail.com",
   phone: "+91 7588571899",
   whatsapp: "+917588571899",
   whatsappMessage: "Hello Kamel, I visited your portfolio and would like to connect.",
   location: "Parbhani, Maharashtra, India",
-  description: "Electronics & Computer Engineering professional focused on full-stack web development, practical technology solutions, and institutional IT operations.",
+  description: "Electronics & Computer Engineering professional focused on frontend web development with React, practical technology solutions, and institutional IT operations.",
   resume: "/Photos/MOHAMMED%20GOUS%20ALI%20SHAH%20RESUME.pdf",
   logo: "/Photos/optimized/logo.webp",
   images: {

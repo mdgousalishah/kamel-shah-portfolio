@@ -1,5 +1,6 @@
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
+import { PROJECTS } from '../data/projects';
 
 const skillCategories = [
   {
@@ -27,6 +28,65 @@ const skillCategories = [
     skills: ['Hardware Support', 'OS Troubleshooting', 'Wi-Fi & LAN Networking', 'Debugging', 'CampusOne ERP Support']
   }
 ];
+
+// ── Proof: where each skill was actually used ─────────────────────────────
+// Matched automatically against each project's tech list, plus a few honest sources
+// that are not projects (this portfolio, the IT role, a certificate).
+type Proof = { label: string; href: string };
+
+const norm = (t: string) =>
+  t.toLowerCase().replace(/\s+v?\d+(\.\d+)*$/, '').replace(/\.js$/, '').trim(); // "React 19" → "react"
+
+// Project tech names that mean the same skill.
+const ALIASES: Record<string, string[]> = {
+  'responsive design': ['responsive layout'],
+  'rest apis': ['express'],
+};
+
+const PORTFOLIO: Proof = { label: 'This portfolio', href: '/#home' };
+const IT_ROLE: Proof = { label: 'IT role · Kamel Education Society', href: '#experience' };
+const EXTRA: Record<string, Proof[]> = {
+  react: [PORTFOLIO],
+  typescript: [PORTFOLIO],
+  'tailwind css': [PORTFOLIO],
+  vite: [PORTFOLIO],
+  'responsive design': [PORTFOLIO],
+  git: [PORTFOLIO],
+  github: [{ label: 'GitHub profile', href: 'https://github.com/mdgousalishah' }],
+  'microsoft office': [{ label: 'SDN certificate', href: '#certifications' }],
+  'hardware support': [IT_ROLE],
+  'os troubleshooting': [IT_ROLE],
+  'wi-fi & lan networking': [IT_ROLE],
+  debugging: [IT_ROLE],
+  'campusone erp support': [IT_ROLE],
+};
+
+function proofFor(skill: string): Proof[] {
+  const key = norm(skill);
+  const names = [key, ...(ALIASES[key] ?? [])];
+  const fromProjects = PROJECTS.filter((p) => p.tech.some((t) => names.includes(norm(t)))).map((p) => ({
+    label: p.title,
+    href: `#project-${p.id}`,
+  }));
+  if (key === 'campusone erp support') fromProjects.push({ label: 'CampusOne', href: '#project-campusone' });
+  return [...fromProjects, ...(EXTRA[key] ?? [])];
+}
+
+// Each skill appears once, in the first group that lists it.
+const seen = new Set<string>();
+const PROVEN = skillCategories
+  .map((g) => ({
+    title: g.title,
+    rows: g.skills
+      .filter((skill) => !seen.has(skill) && (seen.add(skill), true))
+      .map((skill) => ({ skill, proof: proofFor(skill) }))
+      .filter((r) => r.proof.length),
+  }))
+  .filter((g) => g.rows.length);
+// Listed without a public project behind them yet, so they are not presented as proven.
+const FAMILIAR = Array.from(new Set(skillCategories.flatMap((g) => g.skills).filter((s) => !proofFor(s).length)));
+
+const MAX_CHIPS = 3;
 
 // Unique skills for the two auto-scrolling rows (the grid below stays the full, grouped list).
 const unique = (list: string[]) => Array.from(new Set(list));
@@ -70,29 +130,58 @@ export default function Skills() {
           <span className="eyebrow">Skills</span>
         </header>
 
-        <Headline id="skills-title" className="h-section max-w-[20ch]">
-            The tools I work with, grouped by discipline.
+        <Headline id="skills-title" className="h-section max-w-[22ch]">
+            Every skill, matched to the work that used it.
           </Headline>
 
         <SkillMarquee />
 
-        <div className="mt-12 grid grid-cols-1 gap-x-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
-          {skillCategories.map((group, i) => (
+        <div className="mt-12 grid grid-cols-1 gap-x-16 md:grid-cols-2 lg:mt-16">
+          {PROVEN.map((group, i) => (
             <Reveal key={group.title} delay={(i % 3) * 0.05} className="border-t border-line pt-6 pb-10">
               <div className="flex items-baseline gap-3">
                 <span className="section-index text-sm">0{i + 1}</span>
                 <h3 className="font-serif text-[1.35rem] leading-snug text-ink">{group.title}</h3>
               </div>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {group.skills.map((skill) => (
-                  <li key={skill} className="tag">
-                    {skill}
+              <ul className="mt-5 divide-y divide-line">
+                {group.rows.map(({ skill, proof }) => (
+                  <li key={skill} className="skill-proof">
+                    <span className="skill-proof__name">{skill}</span>
+                    <span className="skill-proof__used">
+                      <span className="sr-only">Used in: </span>
+                      {proof.slice(0, MAX_CHIPS).map((p) => (
+                        <a
+                          key={p.label}
+                          href={p.href}
+                          className="skill-proof__chip"
+                          {...(p.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        >
+                          {p.label}
+                        </a>
+                      ))}
+                      {proof.length > MAX_CHIPS && (
+                        <span className="skill-proof__more" title={proof.slice(MAX_CHIPS).map((p) => p.label).join(', ')}>
+                          +{proof.length - MAX_CHIPS}
+                        </span>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
             </Reveal>
           ))}
         </div>
+
+        {FAMILIAR.length > 0 && (
+          <Reveal className="mt-2 border-t border-line pt-6">
+            <p className="text-sm text-muted">
+              <span className="font-medium text-ink-soft">Also familiar with</span>
+              <span className="sr-only">:</span>
+              <span aria-hidden="true"> · </span>
+              {FAMILIAR.join(', ')}
+            </p>
+          </Reveal>
+        )}
       </div>
     </section>
   );

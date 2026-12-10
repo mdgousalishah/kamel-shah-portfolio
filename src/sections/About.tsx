@@ -6,7 +6,7 @@ import Depth from '../components/Depth';
 const DETAILS = [
   {
     label: 'Interests',
-    items: ['Full-stack web applications, REST API design, interface design, and practical applications of agentic AI.']
+    items: ['Frontend development with React, interface design, web performance, and practical applications of agentic AI.']
   },
   {
     label: 'Practice',
@@ -71,7 +71,7 @@ export default function About() {
                 <p>
                   I am a final-year B.Tech candidate in Electronics &amp; Computer Engineering, concurrently
                   pursuing an MBA in Artificial Intelligence and Machine Learning. My work brings modern
-                  full-stack web technologies together with the discipline of computer engineering.
+                  frontend web technologies together with the discipline of computer engineering.
                 </p>
                 <p>
                   Across my projects I work with React, TypeScript, Node.js, Express, PHP, and Laravel —

@@ -99,7 +99,7 @@ export const PROJECTS: Project[] = [
       "Built dynamic features including prayer time schedule displays, community announcements, and photographic gallery.",
       "Optimized for fast loading and clean readability across mobile and desktop devices."
     ],
-    link: "https://anh-parbhani-git-fix-vercel-mohammed-gous-ali-shahs-projects.vercel.app/index.html",
+    link: "https://anh-parbhani.vercel.app/",
     github: "https://github.com/mdgousalishah/ANH-Parbhani",
     image: "/Photos/Masjid.png",
     imageWebp: "/Photos/optimized/Masjid.webp"

@@ -8,8 +8,8 @@ const services = [
   {
     title: 'Web Development',
     icon: Globe,
-    desc: 'Full-stack web applications with modular architecture, RESTful API endpoints, and structured database models using Node.js, Express, PHP, Laravel, MySQL, and MongoDB.',
-    details: ['Full-stack architecture', 'REST API development', 'Database schema design', 'Authentication & CRUD']
+    desc: 'Business websites and web applications built with React, TypeScript and Tailwind CSS: fast, responsive, and connected to the tools they need, such as contact forms and WhatsApp.',
+    details: ['Business & institutional websites', 'eCommerce storefronts', 'Contact forms & integrations', 'Vercel deployment']
   },
   {
     title: 'Frontend Development',

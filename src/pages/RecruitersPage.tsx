@@ -1,24 +1,32 @@
-import { ArrowLeft, ArrowUpRight, Download, Mail, Phone, Github, Linkedin, MapPin, FileText } from 'lucide-react';
+import { animate, motion, useInView, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, Download, Mail, Phone, Github, Linkedin, MapPin, FileText } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import CodeBackdrop, { useActiveSection } from '../components/dev/CodeBackdrop';
+import { StatusBar, TabBar } from '../components/dev/EditorChrome';
 import { SITE_CONFIG, whatsappHref } from '../data/config';
 import { PROJECTS } from '../data/projects';
 import { CERTIFICATIONS } from '../data/certifications';
 import { experiences } from '../sections/Experience';
 import { educationData } from '../sections/Education';
-import ThemeToggle from '../components/ThemeToggle';
+import { REC_SNIPPETS } from './recruiters/content';
+import './hire/hire.css';
+import './recruiters/recruiters.css';
 
 /**
- * /recruiters — a one-page, skim-in-a-minute summary for hiring teams.
- * Everything is read from the same data files as the main portfolio, so it stays in sync.
- * Every block ends in a direct link to the full detail.
+ * /recruiters — a one-page, skim-in-a-minute summary for hiring teams, in the same
+ * developer "editor" world as /hire. Everything is read from the portfolio's data files,
+ * so it stays in sync. Every block ends in a direct link to the full detail.
  */
 
 const PROFILE_GITHUB = SITE_CONFIG.socials.github.replace(/\/+$/, '');
+const SECTION_IDS = REC_SNIPPETS.map((s) => s.id);
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-const AT_A_GLANCE = [
-  { label: 'Role', value: 'Frontend Developer · React & TypeScript' },
-  { label: 'Open to', value: 'Frontend Developer and React Developer roles' },
-  { label: 'Location', value: SITE_CONFIG.location },
-  { label: 'Experience', value: 'IT & technical support since June 2023 · Developer internship (2025)' },
+const AT_A_GLANCE: [string, string][] = [
+  ['role', 'Frontend Developer · React & TypeScript'],
+  ['openTo', 'Frontend Developer and React Developer roles'],
+  ['location', SITE_CONFIG.location],
+  ['experience', 'IT & technical support since June 2023 · Developer internship (2025)'],
 ];
 
 const SKILLS = [
@@ -39,164 +47,236 @@ const QUICK_LINKS = [
 ];
 
 const TOP_CERTS = CERTIFICATIONS.slice(0, 5);
-
+const LIVE_COUNT = PROJECTS.filter((p) => p.link).length;
 const shortYear = (period: string) => period.replace(/\s*—\s*/g, '–');
 
-function SectionTitle({ index, children }: { index: string; children: string }) {
+function Rise({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduce = useReducedMotion();
   return (
-    <div className="flex items-baseline gap-3 border-t border-line pt-5">
-      <span className="section-index text-sm">{index}</span>
-      <h2 className="font-serif text-[1.6rem] leading-tight text-ink">{children}</h2>
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-8% 0px' }}
+      transition={{ duration: 0.7, delay, ease: EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const c = animate(0, to, { duration: 1.2, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) });
+    return () => c.stop();
+  }, [inView, reduce, to]);
+  return <span ref={ref}>{n}</span>;
+}
+
+/** Hero motion graphic: a terminal "runs" the candidate profile and prints it line by line. */
+function ProfileTerminal() {
+  const reduce = useReducedMotion();
+  const line = (i: number) => ({
+    initial: reduce ? false : { opacity: 0, x: -8 },
+    animate: { opacity: 1, x: 0 },
+    transition: { delay: 0.9 + i * 0.28, duration: 0.4, ease: EASE },
+  });
+  return (
+    <div className="rec-term">
+      <div className="hire-term__bar"><i /><i /><i /><span>~/candidates</span></div>
+      <div className="rec-term__body">
+        <p>
+          <span className="tk-c">$ </span>
+          <motion.span
+            className="rec-term__cmd"
+            initial={reduce ? false : { clipPath: 'inset(0 100% 0 0)' }}
+            animate={{ clipPath: 'inset(0 0% 0 0)' }}
+            transition={{ duration: 0.7, delay: 0.2, ease: 'linear' }}
+          >
+            <span className="tk-f">npx</span> view-profile kamel-shah
+          </motion.span>
+        </p>
+        <motion.p {...line(0)} className="tk-c">// loaded from the portfolio's data files</motion.p>
+        <motion.p {...line(1)}>{'{'}</motion.p>
+        {AT_A_GLANCE.map(([k, v], i) => (
+          <motion.p key={k} {...line(2 + i)} className="rec-term__kv">
+            <span className="tk-f">{'  '}{k}</span>: <span className="tk-s">"{v}"</span>,
+          </motion.p>
+        ))}
+        <motion.p {...line(6)}>{'}'}</motion.p>
+        <motion.p {...line(7)} className="rec-term__ok">
+          ✓ resume.pdf ready <span className="dev-caret" />
+        </motion.p>
+      </div>
     </div>
   );
 }
 
 function MoreLink({ href, children }: { href: string; children: string }) {
   return (
-    <a href={href} className="link-quiet mt-5 inline-flex items-center gap-1.5 text-sm font-medium">
-      {children}
-      <ArrowUpRight size={15} aria-hidden="true" />
+    <a href={href} className="rec-more">
+      {children} <ArrowUpRight size={15} aria-hidden="true" />
     </a>
   );
 }
 
 export default function RecruitersPage() {
-  return (
-    <div className="min-h-screen bg-ivory text-ink">
-      <header className="sticky top-0 z-50 border-b border-line bg-ivory/92 backdrop-blur-md">
-        <div className="wrap flex h-[var(--nav-height)] items-center justify-between gap-4">
-          <a href="/" className="link-quiet inline-flex items-center gap-2 text-sm font-medium">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Full portfolio
-          </a>
-          <a href="/" className="flex items-center gap-3" aria-label="Kamel Shah — home">
-            <img src={SITE_CONFIG.logo} alt="" width={320} height={127} className="h-6 w-auto" />
-            <span className="hidden text-[0.8125rem] font-semibold tracking-[0.2em] text-ink sm:inline">KAMEL SHAH</span>
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
+  const active = useActiveSection(SECTION_IDS);
+  const file = REC_SNIPPETS.find((s) => s.id === active)?.file ?? 'profile.ts';
+  const reduce = useReducedMotion();
+  const campus = PROJECTS.find((p) => p.id === 'campusone');
+  const others = PROJECTS.filter((p) => p.id !== 'campusone');
 
-      <main id="main-content" tabIndex={-1} className="outline-none">
+  return (
+    <div className="dev-page">
+      <CodeBackdrop snippets={REC_SNIPPETS} active={active} />
+      <TabBar
+        tabs={REC_SNIPPETS.map(({ id, file }) => ({ id, file }))}
+        active={active}
+        right={<a href="/hire" className="dev-tabs__link">Need a website? →</a>}
+      />
+
+      <main id="main-content" tabIndex={-1} className="dev-main">
         {/* ── Intro ─────────────────────────────── */}
-        <section className="wrap pt-12 pb-12 sm:pt-16">
-          <p className="eyebrow">For recruiters · one-minute summary</p>
-          <div className="mt-6 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <h1 className="display text-[clamp(2.6rem,7vw,5.25rem)] text-ink">Md. Gous Ali Shah</h1>
-              <p className="mt-3 font-serif text-[clamp(1.2rem,2.2vw,1.5rem)] italic text-ink-soft">
-                Kamel Shah · Frontend developer (React)
-              </p>
-              <p className="lead mt-6 max-w-[40rem]">
+        <section id="top" className="hire-hero rec-hero">
+          <div>
+            <motion.p className="hire-hero__tag" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <span className="hire-dot" /> Open to frontend roles · one-minute summary
+            </motion.p>
+            <motion.h1
+              className="hire-h1 rec-h1"
+              initial={reduce ? false : { opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1, ease: EASE }}
+            >
+              Md. Gous Ali Shah
+            </motion.h1>
+            <Rise delay={0.25}>
+              <p className="rec-alias">Kamel Shah · <span>Frontend developer (React)</span></p>
+              <p className="hire-lead">
                 I build practical web applications with React, TypeScript and Node.js. I’m currently building
                 CampusOne, a multi-tenant school ERP on Supabase and PostgreSQL, and I’ve supported IT across five
                 schools since 2023.
               </p>
-              <p className="mt-4 inline-flex items-center gap-2 text-sm text-muted">
-                <MapPin size={15} aria-hidden="true" />
-                {SITE_CONFIG.location}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:flex-col lg:items-stretch">
-              <a href={SITE_CONFIG.resume} download className="btn btn-primary justify-center">
-                Download resume
-                <Download size={16} aria-hidden="true" />
+              <p className="rec-loc"><MapPin size={15} aria-hidden="true" /> {SITE_CONFIG.location}</p>
+            </Rise>
+            <Rise delay={0.4} className="hire-hero__ctas">
+              <a href={SITE_CONFIG.resume} download className="hire-btn hire-btn--primary">
+                <Download size={17} aria-hidden="true" /> Download resume
               </a>
-              <a href={`mailto:${SITE_CONFIG.email}`} className="btn btn-outline justify-center">
-                Email me
-                <Mail size={16} aria-hidden="true" />
+              <a href={`mailto:${SITE_CONFIG.email}`} className="hire-btn">
+                <Mail size={17} aria-hidden="true" /> Email me
               </a>
-              <div className="flex gap-3">
-                <a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-outline flex-1 justify-center" aria-label="LinkedIn (opens in a new tab)">
-                  <Linkedin size={16} aria-hidden="true" />
-                  LinkedIn
-                </a>
-                <a href={SITE_CONFIG.socials.github} target="_blank" rel="noopener noreferrer" className="btn btn-outline flex-1 justify-center" aria-label="GitHub (opens in a new tab)">
-                  <Github size={16} aria-hidden="true" />
-                  GitHub
-                </a>
-              </div>
-            </div>
+              <a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer" className="hire-btn" aria-label="LinkedIn (opens in a new tab)">
+                <Linkedin size={17} aria-hidden="true" /> LinkedIn
+              </a>
+              <a href={SITE_CONFIG.socials.github} target="_blank" rel="noopener noreferrer" className="hire-btn" aria-label="GitHub (opens in a new tab)">
+                <Github size={17} aria-hidden="true" /> GitHub
+              </a>
+            </Rise>
           </div>
-
-          <dl className="mt-12 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-4">
-            {AT_A_GLANCE.map((f, i) => (
-              <div key={f.label} className={`border-b border-line py-5 sm:pr-5 lg:border-b-0 ${i > 0 ? 'lg:border-l lg:pl-6' : ''} ${i % 2 === 1 ? 'sm:border-l sm:pl-5' : ''}`}>
-                <dt className="eyebrow">{f.label}</dt>
-                <dd className="mt-2 font-serif text-lg leading-snug text-ink">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <Rise delay={0.2}>
+            <ProfileTerminal />
+            <dl className="rec-stats">
+              <div><dt>Projects</dt><dd><CountUp to={PROJECTS.length} /></dd></div>
+              <div><dt>Live sites</dt><dd><CountUp to={LIVE_COUNT} /></dd></div>
+              <div><dt>Certificates</dt><dd><CountUp to={CERTIFICATIONS.length} /></dd></div>
+            </dl>
+          </Rise>
         </section>
 
-        {/* ── Skills + Experience ───────────────── */}
-        <section className="wrap grid grid-cols-1 gap-14 pb-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <SectionTitle index="01">Core skills</SectionTitle>
-            <dl className="mt-6 space-y-4">
-              {SKILLS.map((s) => (
-                <div key={s.group} className="grid grid-cols-[6.5rem_1fr] gap-3">
-                  <dt className="pt-1 text-sm font-medium text-muted">{s.group}</dt>
-                  <dd className="flex flex-wrap gap-1.5">
-                    {s.items.map((item) => (
-                      <span key={item} className="tag">{item}</span>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <MoreLink href="/#skills">See all skills</MoreLink>
+        {/* ── Skills ────────────────────────────── */}
+        <section id="skills" className="hire-sec">
+          <Rise><h2 className="hire-h2">Core skills</h2></Rise>
+          <div className="rec-skills">
+            {SKILLS.map((s, gi) => (
+              <Rise key={s.group} delay={gi * 0.06} className="rec-skill">
+                <h3>{s.group}</h3>
+                <ul>
+                  {s.items.map((item, i) => (
+                    <motion.li
+                      key={item}
+                      initial={reduce ? false : { opacity: 0, scale: 0.85 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.15 + gi * 0.06 + i * 0.04, duration: 0.35 }}
+                    >
+                      {item}
+                    </motion.li>
+                  ))}
+                </ul>
+              </Rise>
+            ))}
           </div>
+          <MoreLink href="/#skills">See every skill with the project that used it</MoreLink>
+        </section>
 
-          <div className="lg:col-span-7">
-            <SectionTitle index="02">Experience</SectionTitle>
-            <ol className="mt-6 space-y-6">
-              {experiences.map((exp) => (
-                <li key={exp.company} className="grid grid-cols-1 gap-1 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                  <p className="text-sm text-muted">{shortYear(exp.period)}</p>
-                  <div>
-                    <h3 className="font-serif text-xl leading-snug text-ink">{exp.role}</h3>
-                    <p className="text-sm text-muted">{exp.company}</p>
-                    <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{exp.tasks[0]}</p>
-                  </div>
+        {/* ── Experience ────────────────────────── */}
+        <section id="experience" className="hire-sec">
+          <Rise><h2 className="hire-h2">Experience</h2></Rise>
+          <ol className="hire-process rec-exp">
+            <div className="hire-process__rail" aria-hidden="true"><motion.div initial={reduce ? false : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ duration: 1.2, ease: EASE }} /></div>
+            {experiences.map((exp, i) => (
+              <Rise key={exp.company} delay={i * 0.12} className="hire-process__step">
+                <li>
+                  <span className="hire-process__node">{i + 1}</span>
+                  <p className="rec-period">{shortYear(exp.period)}</p>
+                  <h3>{exp.role}</h3>
+                  <p className="rec-company">{exp.company}</p>
+                  <p>{exp.tasks[0]}</p>
                 </li>
-              ))}
-            </ol>
-            <MoreLink href="/#experience">Full experience</MoreLink>
-          </div>
+              </Rise>
+            ))}
+          </ol>
+          <MoreLink href="/#experience">Full experience</MoreLink>
         </section>
 
         {/* ── Projects ──────────────────────────── */}
-        <section className="wrap pb-14">
-          <SectionTitle index="03">Selected projects</SectionTitle>
-          <ul className="mt-6 divide-y divide-line border-b border-line">
-            {PROJECTS.map((p) => {
+        <section id="projects" className="hire-sec">
+          <Rise><h2 className="hire-h2">Selected projects</h2></Rise>
+          {campus && (
+            <Rise delay={0.08}>
+              <a href={campus.caseStudy} className="rec-feature">
+                <div className="rec-feature__copy">
+                  <p className="rec-feature__tag">Featured · case study</p>
+                  <h3>{campus.title}</h3>
+                  <p>{campus.tagline}</p>
+                  <p className="rec-mono">{campus.tech.slice(0, 5).join(' · ')}</p>
+                  <span className="rec-feature__go">Read the case study <ArrowUpRight size={16} aria-hidden="true" /></span>
+                </div>
+                <div className="rec-feature__img">
+                  <img src={campus.imageWebp ?? campus.image} alt="CampusOne dashboard preview" loading="lazy" decoding="async" />
+                </div>
+              </a>
+            </Rise>
+          )}
+          <ul className="rec-projects">
+            {others.map((p, i) => {
               const repo = p.github && p.github.replace(/\/+$/, '') !== PROFILE_GITHUB ? p.github : undefined;
               return (
-                <li key={p.id} className="grid grid-cols-1 gap-3 py-5 md:grid-cols-12 md:items-center md:gap-6">
-                  <div className="md:col-span-5">
-                    <h3 className="font-serif text-xl leading-snug text-ink">{p.title}</h3>
-                    <p className="text-sm text-muted">{p.category}</p>
+                <motion.li
+                  key={p.id}
+                  initial={reduce ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-5% 0px' }}
+                  transition={{ delay: i * 0.06, duration: 0.5, ease: EASE }}
+                >
+                  <div>
+                    <h3>{p.title}</h3>
+                    <p>{p.category}</p>
                   </div>
-                  <p className="text-sm text-ink-soft md:col-span-4">{p.tech.slice(0, 5).join(' · ')}</p>
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium md:col-span-3 md:justify-end">
-                    {p.caseStudy && (
-                      <a href={p.caseStudy} className="link-quiet inline-flex items-center gap-1" aria-label={`Case study: ${p.title}`}>
-                        Case study <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    )}
-                    {p.link && (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer" className="link-quiet inline-flex items-center gap-1" aria-label={`Live site: ${p.title} (opens in a new tab)`}>
-                        Live <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    )}
-                    {repo && (
-                      <a href={repo} target="_blank" rel="noopener noreferrer" className="link-quiet inline-flex items-center gap-1" aria-label={`Source code: ${p.title} (opens in a new tab)`}>
-                        Code <ArrowUpRight size={14} aria-hidden="true" />
-                      </a>
-                    )}
+                  <p className="rec-mono">{p.tech.slice(0, 4).join(' · ')}</p>
+                  <div className="rec-projects__links">
+                    {p.caseStudy && <a href={p.caseStudy} aria-label={`Case study: ${p.title}`}>Case study <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                    {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" aria-label={`Live site: ${p.title} (opens in a new tab)`}>Live <ArrowUpRight size={14} aria-hidden="true" /></a>}
+                    {repo && <a href={repo} target="_blank" rel="noopener noreferrer" aria-label={`Source code: ${p.title} (opens in a new tab)`}>Code <ArrowUpRight size={14} aria-hidden="true" /></a>}
                   </div>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
@@ -204,92 +284,83 @@ export default function RecruitersPage() {
         </section>
 
         {/* ── Education + Certifications ────────── */}
-        <section className="wrap grid grid-cols-1 gap-14 pb-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-6">
-            <SectionTitle index="04">Education</SectionTitle>
-            <ul className="mt-6 space-y-5">
-              {educationData.map((e) => (
-                <li key={e.degree}>
-                  <h3 className="font-serif text-lg leading-snug text-ink">{e.degree}</h3>
-                  <p className="text-sm text-muted">
-                    {e.institution} · {e.status}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <MoreLink href="/#education">Education details</MoreLink>
+        <section id="education" className="hire-sec">
+          <Rise><h2 className="hire-h2">Education & certifications</h2></Rise>
+          <div className="rec-two">
+            <Rise className="rec-panel">
+              <h3 className="rec-panel__title">Education</h3>
+              <ul>
+                {educationData.map((e) => (
+                  <li key={e.degree}>
+                    <h4>{e.degree}</h4>
+                    <p>{e.institution} · {e.status}</p>
+                  </li>
+                ))}
+              </ul>
+              <MoreLink href="/#education">Education details</MoreLink>
+            </Rise>
+            <Rise delay={0.1} className="rec-panel">
+              <h3 className="rec-panel__title">Top certifications</h3>
+              <ul>
+                {TOP_CERTS.map((c) => (
+                  <li key={c.id}>
+                    <h4>{c.title}</h4>
+                    <p>{c.issuer}{c.date ? ` · ${c.date}` : ''}</p>
+                  </li>
+                ))}
+              </ul>
+              <MoreLink href="/#certifications">{`View all ${CERTIFICATIONS.length} certificates`}</MoreLink>
+            </Rise>
           </div>
 
-          <div className="lg:col-span-6">
-            <SectionTitle index="05">Top certifications</SectionTitle>
-            <ul className="mt-6 space-y-5">
-              {TOP_CERTS.map((c) => (
-                <li key={c.id}>
-                  <h3 className="font-serif text-lg leading-snug text-ink">{c.title}</h3>
-                  <p className="text-sm text-muted">
-                    {c.issuer}
-                    {c.date ? ` · ${c.date}` : ''}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <MoreLink href="/#certifications">{`View all ${CERTIFICATIONS.length} certificates`}</MoreLink>
-          </div>
-        </section>
-
-        {/* ── Quick links ───────────────────────── */}
-        <section className="wrap pb-14">
-          <SectionTitle index="06">Go straight to</SectionTitle>
-          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {QUICK_LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="group flex h-full items-center justify-between gap-4 rounded-xl border border-line bg-paper px-5 py-4 transition-colors hover:border-ink">
+          <h3 className="hire-h3 rec-go-title">Go straight to</h3>
+          <ul className="rec-links">
+            {QUICK_LINKS.map((l, i) => (
+              <Rise key={l.href} delay={i * 0.05}>
+                <a href={l.href} className="rec-link">
                   <span>
-                    <span className="block font-serif text-lg text-ink">{l.label}</span>
-                    <span className="block text-sm text-muted">{l.note}</span>
+                    <strong>{l.label}</strong>
+                    <small>{l.note}</small>
                   </span>
-                  <ArrowUpRight size={18} aria-hidden="true" className="shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
+                  <ArrowUpRight size={18} aria-hidden="true" />
                 </a>
-              </li>
+              </Rise>
             ))}
           </ul>
         </section>
 
         {/* ── Contact ───────────────────────────── */}
-        <section className="border-t border-line bg-paper">
-          <div className="wrap grid grid-cols-1 gap-8 py-14 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-6">
-              <p className="eyebrow">Hiring?</p>
-              <h2 className="display mt-4 text-[clamp(2rem,4.5vw,3.25rem)] text-ink">Let’s talk.</h2>
-              <p className="mt-3 text-ink-soft">Email, call or message, whichever is easiest.</p>
+        <section id="contact" className="hire-sec">
+          <Rise className="rec-contact">
+            <div>
+              <h2 className="hire-h2">Let’s talk.</h2>
+              <p className="hire-sub">Email, call or message, whichever is easiest.</p>
             </div>
-            <ul className="space-y-3 text-[0.9375rem] lg:col-span-6">
+            <ul>
+              <li><a href={`mailto:${SITE_CONFIG.email}`}><Mail size={18} aria-hidden="true" /> {SITE_CONFIG.email}</a></li>
               <li>
-                <a href={`mailto:${SITE_CONFIG.email}`} className="link-quiet inline-flex items-center gap-3">
-                  <Mail size={18} aria-hidden="true" /> {SITE_CONFIG.email}
-                </a>
+                <a href={`tel:${SITE_CONFIG.phone.replace(/\s/g, '')}`}><Phone size={18} aria-hidden="true" /> {SITE_CONFIG.phone}</a>
+                <span className="rec-sep">·</span>
+                <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               </li>
-              <li>
-                <a href={`tel:${SITE_CONFIG.phone.replace(/\s/g, '')}`} className="link-quiet inline-flex items-center gap-3">
-                  <Phone size={18} aria-hidden="true" /> {SITE_CONFIG.phone}
-                </a>
-                <span className="text-muted"> · </span>
-                <a href={whatsappHref()} target="_blank" rel="noopener noreferrer" className="link-quiet">WhatsApp</a>
-              </li>
-              <li>
-                <a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer" className="link-quiet inline-flex items-center gap-3">
-                  <Linkedin size={18} aria-hidden="true" /> LinkedIn profile
-                </a>
-              </li>
-              <li>
-                <a href={SITE_CONFIG.resume} download className="link-quiet inline-flex items-center gap-3">
-                  <FileText size={18} aria-hidden="true" /> Resume (PDF)
-                </a>
-              </li>
+              <li><a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden="true" /> LinkedIn profile</a></li>
+              <li><a href={SITE_CONFIG.resume} download><FileText size={18} aria-hidden="true" /> Resume (PDF)</a></li>
             </ul>
-          </div>
+          </Rise>
         </section>
+
+        <footer className="hire-foot">
+          <p>© {new Date().getFullYear()} Md. Gous Ali Shah (Kamel Shah)</p>
+          <nav aria-label="More">
+            <a href="/">Portfolio</a>
+            <a href="/work/campusone">CampusOne case study</a>
+            <a href="/hire">Hire me for a website</a>
+            <a href="/kamel-shah">Full profile</a>
+          </nav>
+        </footer>
       </main>
+
+      <StatusBar file={file} cta={<a href={SITE_CONFIG.resume} download>Download resume ↓</a>} />
     </div>
   );
 }

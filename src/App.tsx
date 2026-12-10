@@ -27,6 +27,7 @@ const KamelShahProfile = lazy(() => import('./pages/KamelShahProfile'));
 const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
 const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
+const HirePage = lazy(() => import('./pages/HirePage'));
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -41,6 +42,7 @@ export default function App() {
   const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
   const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
+  const isHireRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/hire';
 
   useEffect(() => {
     const handlePopState = () => {
@@ -105,14 +107,17 @@ export default function App() {
       {!isShowcaseRoute && <a className="skip-link" href="#main-content">Skip to main content</a>}
 
       {/* Thin reading-progress hairline */}
-      {!isShowcaseRoute && <ScrollProgress />}
+      {!isShowcaseRoute && !isHireRoute && !isRecruitersRoute && <ScrollProgress />}
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && !isHireRoute && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
-      {isRecruitersRoute ? (
+      {isHireRoute ? (
+        /* Freelance page for clients */
+        <Suspense fallback={<div className="min-h-screen bg-[#10131A]" />}><HirePage /></Suspense>
+      ) : isRecruitersRoute ? (
         /* One-page summary for recruiters */
         <Suspense fallback={<div className="min-h-screen" />}><RecruitersPage /></Suspense>
       ) : isCaseStudyRoute ? (

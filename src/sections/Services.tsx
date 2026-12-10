@@ -167,6 +167,13 @@ export default function Services() {
         <Headline id="services-title" className="h-section max-w-[18ch]">
             How I can help with your next project.
           </Headline>
+        <a
+          href="/hire"
+          className="mt-6 inline-flex items-center gap-1.5 text-[0.95rem] font-medium text-ink underline decoration-1 underline-offset-4 hover:decoration-2"
+        >
+          Hiring me for a website? See services, guidance and how we work
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
 
         {!horizontal && <ServicesGrid />}
       </div>

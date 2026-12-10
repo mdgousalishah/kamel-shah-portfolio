@@ -106,7 +106,8 @@ const MODULES = [
 function ArchitectureDiagram() {
   const box = 'fill-[var(--paper)] stroke-[var(--line)]';
   return (
-    <figure className="frame overflow-x-auto rounded-xl bg-paper p-4 sm:p-6">
+    // Focusable so keyboard users can scroll the diagram sideways on narrow screens.
+    <figure tabIndex={0} aria-labelledby="arch-title" className="frame overflow-x-auto rounded-xl bg-paper p-4 sm:p-6">
       <svg
         viewBox="0 0 960 372"
         role="img"

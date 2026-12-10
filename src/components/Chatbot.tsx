@@ -31,6 +31,9 @@ export default function Chatbot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestControllerRef = useRef<AbortController | null>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
 
   // Auto-scroll to bottom of messages
   useEffect(() => {
@@ -44,6 +47,18 @@ export default function Chatbot() {
     if (!isOpen) return;
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 250);
     return () => window.clearTimeout(focusTimer);
+  }, [isOpen]);
+
+  // On close, return focus to the launcher (unless the visitor already moved focus elsewhere on the page).
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true;
+      return;
+    }
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body || panelRef.current?.contains(active)) launcherRef.current?.focus();
   }, [isOpen]);
 
   useEffect(() => () => {
@@ -163,6 +178,7 @@ export default function Chatbot() {
     <>
       {/* Chatbot toggle — standard chat-bubble icon, restrained charcoal treatment */}
       <button
+        ref={launcherRef}
         type="button"
         onClick={() => setIsOpen(true)}
         className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-ivory shadow-[0_8px_24px_-10px_rgba(36,36,36,0.55)] transition-[opacity,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-ink-soft ${
@@ -179,6 +195,7 @@ export default function Chatbot() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: 15, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 15, scale: 0.96 }}

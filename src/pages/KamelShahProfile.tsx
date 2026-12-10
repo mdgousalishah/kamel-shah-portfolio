@@ -83,8 +83,10 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 flex items-center justify-center">
               <img
-                src="/Photos/My%20Logo.png"
+                src="/Photos/optimized/logo.webp"
                 alt="Kamel Shah Logo"
+                width={320}
+                height={127}
                 className="h-full w-auto object-contain"
               />
             </div>
@@ -106,7 +108,12 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
             <div className="lg:col-span-5 flex justify-center lg:justify-start">
               <div className="relative w-full max-w-[320px] aspect-[4/5] rounded-2xl overflow-hidden border border-[#D8D3C9] bg-[#F3F0E8] shadow-sm">
                 <img
-                  src="/Photos/Me%201.png"
+                  src="/Photos/optimized/profile-portrait-640.webp"
+                  srcSet="/Photos/optimized/profile-portrait-640.webp 640w, /Photos/optimized/profile-portrait-960.webp 960w"
+                  sizes="320px"
+                  width={640}
+                  height={794}
+                  decoding="async"
                   alt="Kamel Shah (Mohammed Gous Ali Shah)"
                   className="w-full h-full object-cover object-[center_18%] filter grayscale contrast-[1.04]"
                 />

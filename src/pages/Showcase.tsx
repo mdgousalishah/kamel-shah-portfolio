@@ -336,12 +336,12 @@ export default function Showcase() {
                   href={p.link || p.github || '#sc-work'}
                   target={p.link || p.github ? '_blank' : undefined}
                   rel="noopener noreferrer"
-                  aria-label={`${p.title} — open live site`}
                 >
                   <div className="sc-card-img">
                     <picture>
                       {p.imageWebp && <source srcSet={p.imageWebp} type="image/webp" />}
-                      <img src={p.image} alt={`Screenshot of ${p.title}`} loading="lazy" decoding="async" />
+                      {/* The visible title names the link; the screenshot adds nothing for screen readers. */}
+                      <img src={p.image} alt="" loading="lazy" decoding="async" />
                     </picture>
                   </div>
                   <div className="sc-card-meta">
@@ -350,6 +350,7 @@ export default function Showcase() {
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </div>
                   <span className="sc-card-cat">{p.category}</span>
+                  {(p.link || p.github) && <span className="sr-only"> (opens in a new tab)</span>}
                 </a>
               </li>
             ))}

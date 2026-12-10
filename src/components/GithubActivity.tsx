@@ -41,27 +41,23 @@ export default function GithubActivity() {
   const [data, setData] = useState<Activity | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Fetch soon after the page settles (not when scrolled into view), so the card already
+  // has its final height before anyone scrolls past it — otherwise anchor jumps land short.
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
     let cancelled = false;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        fetch('/api/github')
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-          .then((d: Activity) => {
-            if (!cancelled) d.weeks?.length ? setData(d) : setFailed(true);
-          })
-          .catch(() => !cancelled && setFailed(true));
-      },
-      { rootMargin: '600px 0px' },
-    );
-    io.observe(el);
+    const load = () =>
+      fetch('/api/github')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d: Activity) => {
+          if (!cancelled) d.weeks?.length ? setData(d) : setFailed(true);
+        })
+        .catch(() => !cancelled && setFailed(true));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(load, { timeout: 1500 }) : window.setTimeout(load, 300);
     return () => {
       cancelled = true;
-      io.disconnect();
+      if (w.requestIdleCallback) w.cancelIdleCallback?.(id);
+      else window.clearTimeout(id);
     };
   }, []);
 
@@ -79,21 +75,18 @@ export default function GithubActivity() {
     }) ?? [];
 
   return (
-    <div ref={ref} className="gh-activity mt-20 border-t border-line pt-10 lg:mt-24">
+    <div ref={ref} className="gh-activity">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">Code on GitHub</p>
-          <h3 className="mt-3 font-serif text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)] leading-tight text-ink">
-            {data ? (
-              <>
-                <span className="gh-accent">{data.total}</span> contributions in the last year
-              </>
-            ) : (
-              'Recent activity'
-            )}
-          </h3>
-        </div>
-        <a href={PROFILE} target="_blank" rel="noopener noreferrer" className="link-quiet inline-flex items-center gap-2 text-sm font-medium">
+        <h3 className="bento-title">
+          {data ? (
+            <>
+              <span className="gh-accent">{data.total}</span> GitHub contributions in the last year
+            </>
+          ) : (
+            'Code on GitHub'
+          )}
+        </h3>
+        <a href={PROFILE} target="_blank" rel="noopener noreferrer" className="link-quiet inline-flex shrink-0 items-center gap-2 text-sm font-medium">
           <Github size={16} aria-hidden="true" />
           github.com/mdgousalishah
           <ArrowUpRight size={14} aria-hidden="true" />
@@ -150,7 +143,7 @@ export default function GithubActivity() {
 
           {data.repos.length > 0 && (
             <>
-              <h4 className="mt-12 text-sm font-medium uppercase tracking-[0.16em] text-muted">Latest repositories</h4>
+              <h4 className="mt-10 text-sm font-medium text-ink-soft">Latest repositories</h4>
               <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {data.repos.map((r) => (
                   <li key={r.name} className="gh-repo">

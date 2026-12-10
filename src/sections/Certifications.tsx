@@ -118,10 +118,6 @@ export default function Certifications() {
   return (
     <section id="certifications" aria-labelledby="certifications-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">07</span>
-          <span className="eyebrow">Certificates</span>
-        </header>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <Headline id="certifications-title" className="h-section" wrapperClassName="lg:col-span-7">Certifications &amp; training.</Headline>

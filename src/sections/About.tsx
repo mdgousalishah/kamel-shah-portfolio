@@ -28,10 +28,6 @@ export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">01</span>
-          <span className="eyebrow">About</span>
-        </header>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:self-start">
@@ -74,9 +70,9 @@ export default function About() {
                   frontend web technologies together with the discipline of computer engineering.
                 </p>
                 <p>
-                  Across my projects I work with React, TypeScript, Node.js, Express, PHP, and Laravel —
-                  building responsive interfaces, clear MongoDB and MySQL data structures, and dependable
-                  REST APIs shaped around real operational needs.
+                  Across my projects I work mainly with React, TypeScript, and Tailwind CSS — building
+                  responsive, accessible interfaces shaped around real operational needs. Some of them also
+                  run on Node.js, PHP/Laravel, MongoDB, or MySQL behind the interface.
                 </p>
                 <p>
                   Since June 2023 I have also served as IT &amp; Technical Support Assistant for Kamel

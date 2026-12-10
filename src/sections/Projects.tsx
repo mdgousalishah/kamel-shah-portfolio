@@ -14,7 +14,6 @@ import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import HoverPreview from '../components/HoverPreview';
 import LaptopScroll from '../components/LaptopScroll';
-import GithubActivity from '../components/GithubActivity';
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
 const sourceLabel = (url: string) =>
@@ -299,10 +298,6 @@ export default function Projects() {
   return (
     <section id="projects" aria-labelledby="projects-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">04</span>
-          <span className="eyebrow">Selected Work</span>
-        </header>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <Headline id="projects-title" className="h-section" wrapperClassName="lg:col-span-7">
@@ -360,7 +355,6 @@ export default function Projects() {
           ))}
         </div>
 
-        <GithubActivity />
       </div>
     </section>
   );

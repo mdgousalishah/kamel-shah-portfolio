@@ -1,14 +1,15 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import Skills from './Skills';
-import Experience from './Experience';
 import Projects from './Projects';
+import About from './About';
 import Services from './Services';
-import Education from './Education';
+import ExperienceBand from './ExperienceBand';
 import Certifications from './Certifications';
 import Contact from './Contact';
 import Footer from '../components/Footer';
 
-const SECTIONS: ComponentType[] = [Skills, Experience, Projects, Services, Education, Certifications, Contact];
+// Work first: recruiters see projects right after the hero.
+const SECTIONS: ComponentType[] = [Projects, About, Skills, ExperienceBand, Certifications, Services, Contact];
 
 /** Waits for an idle moment (or a short timeout on browsers without requestIdleCallback). */
 const whenIdle = (cb: () => void) => {

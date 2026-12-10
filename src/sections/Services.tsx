@@ -163,10 +163,6 @@ export default function Services() {
   return (
     <section id="services" aria-labelledby="services-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">05</span>
-          <span className="eyebrow">Services</span>
-        </header>
 
         <Headline id="services-title" className="h-section max-w-[18ch]">
             How I can help with your next project.

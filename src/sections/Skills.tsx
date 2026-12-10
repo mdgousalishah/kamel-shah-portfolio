@@ -1,6 +1,9 @@
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import { PROJECTS } from '../data/projects';
+import { CERTIFICATIONS } from '../data/certifications';
+import GithubActivity from '../components/GithubActivity';
+import { ArrowUpRight } from 'lucide-react';
 
 const skillCategories = [
   {
@@ -125,10 +128,6 @@ export default function Skills() {
   return (
     <section id="skills" aria-labelledby="skills-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">02</span>
-          <span className="eyebrow">Skills</span>
-        </header>
 
         <Headline id="skills-title" className="h-section max-w-[22ch]">
             Every skill, matched to the work that used it.
@@ -136,14 +135,11 @@ export default function Skills() {
 
         <SkillMarquee />
 
-        <div className="mt-12 grid grid-cols-1 gap-x-16 md:grid-cols-2 lg:mt-16">
+        <div className="bento mt-12 lg:mt-16">
           {PROVEN.map((group, i) => (
-            <Reveal key={group.title} delay={(i % 3) * 0.05} className="border-t border-line pt-6 pb-10">
-              <div className="flex items-baseline gap-3">
-                <span className="section-index text-sm">0{i + 1}</span>
-                <h3 className="font-serif text-[1.35rem] leading-snug text-ink">{group.title}</h3>
-              </div>
-              <ul className="mt-5 divide-y divide-line">
+            <Reveal key={group.title} delay={(i % 3) * 0.05} className={`bento-card bento-card--g${i}`}>
+              <h3 className="bento-title">{group.title}</h3>
+              <ul className="mt-4 divide-y divide-line">
                 {group.rows.map(({ skill, proof }) => (
                   <li key={skill} className="skill-proof">
                     <span className="skill-proof__name">{skill}</span>
@@ -170,18 +166,39 @@ export default function Skills() {
               </ul>
             </Reveal>
           ))}
-        </div>
 
-        {FAMILIAR.length > 0 && (
-          <Reveal className="mt-2 border-t border-line pt-6">
-            <p className="text-sm text-muted">
-              <span className="font-medium text-ink-soft">Also familiar with</span>
-              <span className="sr-only">:</span>
-              <span aria-hidden="true"> · </span>
-              {FAMILIAR.join(', ')}
-            </p>
+          <Reveal className="bento-card bento-card--certs">
+            <h3 className="bento-title">
+              <span className="gh-accent">{CERTIFICATIONS.length}</span> certificates
+            </h3>
+            <ul className="mt-4 divide-y divide-line">
+              {CERTIFICATIONS.slice(0, 3).map((c) => (
+                <li key={c.id} className="py-3">
+                  <p className="text-[0.9375rem] leading-snug text-ink">{c.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">{c.issuer}</p>
+                </li>
+              ))}
+            </ul>
+            <a href="#certifications" className="link-quiet mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
+              See all certificates <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </Reveal>
-        )}
+
+          <div className="bento-card bento-card--github">
+            <GithubActivity />
+          </div>
+
+          {FAMILIAR.length > 0 && (
+            <Reveal className="bento-card bento-card--familiar">
+              <p className="text-sm text-muted">
+                <span className="font-medium text-ink-soft">Also familiar with</span>
+                <span className="sr-only">:</span>
+                <span aria-hidden="true"> · </span>
+                {FAMILIAR.join(', ')}
+              </p>
+            </Reveal>
+          )}
+        </div>
       </div>
     </section>
   );

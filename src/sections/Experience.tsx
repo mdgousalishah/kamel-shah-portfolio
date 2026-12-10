@@ -93,10 +93,6 @@ export default function Experience() {
   return (
     <section id="experience" aria-labelledby="experience-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">03</span>
-          <span className="eyebrow">Experience</span>
-        </header>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">

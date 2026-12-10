@@ -49,10 +49,6 @@ export default function Education() {
   return (
     <section id="education" aria-labelledby="education-title" className="section">
       <div className="wrap">
-        <header className="section-head">
-          <span className="section-index">06</span>
-          <span className="eyebrow">Education</span>
-        </header>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <Headline id="education-title" className="h-section" wrapperClassName="lg:col-span-4">Academic background.</Headline>

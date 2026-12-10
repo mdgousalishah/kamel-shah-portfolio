@@ -224,10 +224,6 @@ export default function Contact() {
 
       <section id="contact" aria-labelledby="contact-title" className="section">
         <div className="wrap">
-          <header className="section-head">
-            <span className="section-index">08</span>
-            <span className="eyebrow">Contact</span>
-          </header>
 
           <Headline id="contact-title" className="display max-w-[14ch] text-[clamp(2.6rem,7vw,5.75rem)] text-ink">
               Let&rsquo;s build something useful together.

@@ -15,7 +15,7 @@ interface ExperienceItem {
   preview?: string;
 }
 
-const experiences: ExperienceItem[] = [
+export const experiences: ExperienceItem[] = [
   {
     role: 'IT & Technical Support Assistant',
     company: 'Kamel Education Society',

@@ -907,3 +907,62 @@ html.lenis, html.lenis body { height: auto; }
   /* The grouped grid below already lists every skill, so drop the moving copy. */
   .skill-marquee { display: none; }
 }
+
+/* ── Selected Work: scroll-driven 3D laptop ────────────── */
+.laptop-scroll--pinned { height: 280vh; }
+.laptop-scroll__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.laptop-scroll--pinned .laptop-scroll__stage {
+  position: sticky;
+  top: var(--nav-height, 68px);
+  height: calc(100svh - var(--nav-height, 68px));
+}
+.laptop-scroll__canvas {
+  width: min(100%, 1120px);
+  max-height: 88%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+}
+.laptop-scroll__caption {
+  position: absolute;
+  left: 0;
+  bottom: 6%;
+  display: grid;
+  gap: 0.2rem;
+  max-width: 22rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.laptop-scroll__caption.is-visible { opacity: 1; transform: none; }
+.laptop-scroll__count {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+.laptop-scroll__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  line-height: 1.1;
+  color: var(--ink);
+  animation: laptop-caption-in 0.45s ease both;
+}
+.laptop-scroll__kind {
+  font-size: 0.875rem;
+  color: var(--muted);
+  animation: laptop-caption-in 0.45s 0.05s ease both;
+}
+@keyframes laptop-caption-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 767px) {
+  .laptop-scroll--pinned { height: 220vh; }
+  .laptop-scroll__stage { flex-direction: column; overflow: hidden; }
+  .laptop-scroll__canvas { width: 104%; max-width: none; max-height: none; aspect-ratio: 760 / 598; }
+  .laptop-scroll__caption { position: static; margin-top: 0.5rem; text-align: center; justify-items: center; }
+}

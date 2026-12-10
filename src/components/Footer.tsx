@@ -73,6 +73,7 @@ export default function Footer() {
         <div className="mt-16 flex flex-col-reverse gap-4 border-t border-white/10 pt-6 text-xs text-[#A8A39A] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <p className="text-[#A8A39A]">&copy; {year} Kamel Shah. All rights reserved.</p>
+            <a href="/recruiters" className="transition-colors hover:text-white">For recruiters</a>
             <a href="/kamel-shah" className="transition-colors hover:text-white">Full profile</a>
             <a href="/privacy" className="transition-colors hover:text-white">Privacy policy</a>
           </div>

@@ -37,6 +37,7 @@ export default defineConfig(({ mode }) => {
           profile: path.resolve(__dirname, 'kamel-shah/index.html'),
           showcase: path.resolve(__dirname, 'showcase/index.html'),
           campusone: path.resolve(__dirname, 'work/campusone/index.html'),
+          recruiters: path.resolve(__dirname, 'recruiters/index.html'),
         },
         output: {
           manualChunks(id) {

@@ -26,6 +26,7 @@ function FooterWhenReady() {
 const KamelShahProfile = lazy(() => import('./pages/KamelShahProfile'));
 const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
+const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -39,6 +40,7 @@ export default function App() {
   const isProfileRoute = currentPath.toLowerCase().includes('kamel-shah');
   const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
+  const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
 
   useEffect(() => {
     const handlePopState = () => {
@@ -107,10 +109,13 @@ export default function App() {
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
-      {isCaseStudyRoute ? (
+      {isRecruitersRoute ? (
+        /* One-page summary for recruiters */
+        <Suspense fallback={<div className="min-h-screen" />}><RecruitersPage /></Suspense>
+      ) : isCaseStudyRoute ? (
         /* Project case study page */
         <>
           <SmoothScroll />

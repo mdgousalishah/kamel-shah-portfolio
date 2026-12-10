@@ -10,7 +10,7 @@ interface EducationItem {
   desc: string;
 }
 
-const educationData: EducationItem[] = [
+export const educationData: EducationItem[] = [
   {
     degree: 'Bachelor of Technology (B.Tech)',
     institution: 'PES College of Engineering, Aurangabad / DBATU',

@@ -13,6 +13,7 @@ import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import HoverPreview from '../components/HoverPreview';
+import LaptopScroll from '../components/LaptopScroll';
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
 const sourceLabel = (url: string) =>
@@ -313,6 +314,8 @@ export default function Projects() {
             </p>
           </Reveal>
         </div>
+
+        <LaptopScroll />
 
         <div ref={stackRef} className="work-stack relative mt-12 lg:mt-16">
           {/* Pinned project switcher — mirrors the stack below and jumps to a card. */}

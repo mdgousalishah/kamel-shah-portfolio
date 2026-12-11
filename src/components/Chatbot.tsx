@@ -94,7 +94,7 @@ function Typed({ text, animate, onDone, onTick }: { text: string; animate: boole
   const done = n >= text.length;
   return (
     <>
-      <span className="sr-only">{text}</span>
+      <span className="sr-only">{text.replace(/\*\*/g, '')}</span>
       <span aria-hidden="true">
         <Rich text={done ? text : text.slice(0, n)} />
         {!done && <span className="kai-caret" />}

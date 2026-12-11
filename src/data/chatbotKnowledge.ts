@@ -72,6 +72,12 @@ export const CHATBOT_KNOWLEDGE = {
       technologies: ["React 19", "TypeScript", "Vite", "Tailwind CSS v4", "React Router v7", "React Hook Form", "Zod", "Supabase", "PostgreSQL", "Row-Level Security", "Edge Functions (Deno)", "jsPDF", "Vitest"]
     },
     {
+      name: "WhatsApp Booking Bot",
+      description: "A WhatsApp assistant that books, shows and cancels appointments for salons, clinics and coaching classes using WhatsApp buttons and lists. One TypeScript booking engine runs both the live demo at /work/whatsapp-bot and a Vercel webhook that receives messages through Kapso (WhatsApp Cloud API) after verifying their signature. It follows opening hours, lunch breaks, closed days, slot capacity and India time, and never double-books. It is a working demo with sample businesses; connecting it to a business needs that business's WhatsApp number, services and hours.",
+      technologies: ["TypeScript", "React 19", "WhatsApp Cloud API", "Kapso", "Vercel Functions", "Node.js", "HMAC webhooks", "Node test runner"],
+      link: "https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot"
+    },
+    {
       name: "Decent Apparels",
       description: "Full-stack apparel eCommerce platform with responsive interface, Zustand state management, product browsing, cart functionality, and Node/Express/MongoDB REST APIs.",
       technologies: ["React 19", "Vite 6", "Tailwind CSS", "TypeScript", "Node.js", "Express", "MongoDB", "Zustand", "Lucide React"],
@@ -228,6 +234,7 @@ export function getChatbotReply(query: string): ChatReply {
 
   const projectAliases: Record<string, string[]> = {
     CampusOne: ['campusone', 'campus one', 'school erp', 'erp'],
+    'WhatsApp Booking Bot': ['whatsapp bot', 'whatsapp booking', 'booking bot', 'appointment bot', 'kapso'],
     'Decent Apparels': ['decent apparels', 'decent apparel', 'ecommerce', 'e-commerce', 'clothing'],
     'The Soap & Soul': ['soap & soul', 'soap and soul', 'skincare', 'soap'],
     'Masjid e Mehtab Ali Shah / Ashoorkhana Nale Hyder': ['masjid', 'ashoor', 'mosque', 'community portal'],

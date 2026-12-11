@@ -1,0 +1,649 @@
+/* WhatsApp booking bot demo (/work/whatsapp-bot).
+   The phone uses its own chat palette in both site themes; the side panel uses the site tokens. */
+
+.wab {
+  --wab-bg: #0b141a;
+  --wab-head: #1f2c34;
+  --wab-in: #202c33;
+  --wab-out: #005c4b;
+  --wab-text: #e9edef;
+  --wab-sub: #8696a0;
+  --wab-link: #53bdeb;
+  --wab-green: #00a884;
+  --wab-line: #2a3942;
+}
+
+/* ── Toolbar ───────────────────────────────────────────────── */
+
+.wab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.wab-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.wab-switch button {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.wab-switch button:hover {
+  color: var(--ink);
+}
+
+.wab-switch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ── Layout ────────────────────────────────────────────────── */
+
+.wab-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .wab-grid {
+    grid-template-columns: minmax(340px, 390px) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+/* ── Phone ─────────────────────────────────────────────────── */
+
+.wab-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  height: clamp(540px, 78vh, 680px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--wab-bg);
+  color: var(--wab-text);
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.75);
+  font-family: var(--font-sans);
+}
+
+.wab-phone__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  background: var(--wab-head);
+}
+
+.wab-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--wab-line);
+  font-size: 1.15rem;
+}
+
+.wab-phone__name {
+  display: block;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wab-phone__sub {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--wab-sub);
+}
+
+.wab-chat {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.65rem 1rem;
+  background-color: var(--wab-bg);
+  background-image: radial-gradient(rgba(134, 150, 160, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wab-line) transparent;
+}
+
+.wab-note {
+  max-width: 88%;
+  margin: 0.25rem auto 0.9rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: #182229;
+  color: #d9c58a;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.wab-row {
+  display: flex;
+  margin-top: 0.45rem;
+}
+
+.wab-row--out {
+  justify-content: flex-end;
+}
+
+.wab-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 86%;
+}
+
+.wab-bubble {
+  position: relative;
+  max-width: 86%;
+  padding: 0.4rem 0.55rem 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.42;
+  animation: wab-pop 0.22s var(--ease-out) both;
+}
+
+.wab-stack .wab-bubble {
+  max-width: 100%;
+}
+
+.wab-bubble--in {
+  border-top-left-radius: 2px;
+  background: var(--wab-in);
+}
+
+.wab-bubble--out {
+  border-top-right-radius: 2px;
+  background: var(--wab-out);
+}
+
+.wab-bubble__header {
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+}
+
+.wab-bubble__text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.wab-bubble__footer {
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  color: var(--wab-sub);
+}
+
+.wab-bubble__time {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  margin-top: 0.1rem;
+  font-size: 0.68rem;
+  color: var(--wab-sub);
+}
+
+.wab-bubble--out .wab-bubble__time {
+  color: rgba(233, 237, 239, 0.65);
+}
+
+.wab-ticks {
+  color: var(--wab-link);
+}
+
+.wab-reply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--wab-in);
+  color: var(--wab-link);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: wab-pop 0.22s var(--ease-out) both;
+  transition: background-color 0.15s ease;
+}
+
+.wab-reply:hover {
+  background: #2a3942;
+}
+
+.wab-reply:focus-visible,
+.wab-chips button:focus-visible,
+.wab-sheet__row:focus-visible,
+.wab-icon-btn:focus-visible,
+.wab-send:focus-visible {
+  outline: 2px solid var(--wab-link);
+  outline-offset: 2px;
+}
+
+.wab-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 0.7rem 0.8rem;
+}
+
+.wab-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wab-sub);
+  animation: wab-dot 1.1s infinite ease-in-out;
+}
+
+.wab-typing span:nth-child(2) { animation-delay: 0.15s; }
+.wab-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+.wab-chips {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.65rem 0.1rem;
+  background: var(--wab-bg);
+  scrollbar-width: none;
+  /* Fade at the right edge hints that more suggestions scroll into view. */
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+.wab-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.wab-chips button {
+  flex: none;
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--wab-line);
+  border-radius: 999px;
+  background: var(--wab-in);
+  color: var(--wab-text);
+  font-size: 0.8rem;
+}
+
+.wab-chips button:hover {
+  border-color: var(--wab-sub);
+}
+
+.wab-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.65rem 0.75rem;
+  background: var(--wab-bg);
+}
+
+.wab-composer input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--wab-head);
+  color: var(--wab-text);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.wab-composer input::placeholder {
+  color: var(--wab-sub);
+}
+
+.wab-composer input:focus-visible {
+  border-color: var(--wab-green);
+}
+
+.wab-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--wab-green);
+  color: #0b141a;
+  transition: opacity 0.2s ease;
+}
+
+.wab-send:disabled {
+  opacity: 0.45;
+}
+
+/* List picker (bottom sheet inside the phone) */
+
+.wab-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.wab-sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.wab-sheet__panel {
+  position: relative;
+  max-height: 78%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 0.75rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--wab-head);
+  animation: wab-rise 0.26s var(--ease-out) both;
+}
+
+.wab-sheet__head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  background: var(--wab-head);
+  font-weight: 600;
+}
+
+.wab-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--wab-sub);
+}
+
+.wab-icon-btn:hover {
+  background: var(--wab-line);
+  color: var(--wab-text);
+}
+
+.wab-sheet__section {
+  padding: 0.6rem 1.1rem 0.3rem;
+  font-size: 0.8rem;
+  color: var(--wab-green);
+}
+
+.wab-sheet__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.7rem 1.1rem;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.wab-sheet__row:hover {
+  background: var(--wab-in);
+}
+
+.wab-sheet__title {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.wab-sheet__desc {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  color: var(--wab-sub);
+}
+
+.wab-radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--wab-sub);
+  border-radius: 50%;
+}
+
+/* ── Side panel (site tokens) ─────────────────────────────── */
+
+.wab-side {
+  min-width: 0;
+}
+
+.wab-tabs {
+  display: flex;
+  gap: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.wab-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.wab-tabs button:hover {
+  color: var(--ink);
+}
+
+.wab-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+.wab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--wab-green);
+  color: #0b141a;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.wab-panel {
+  height: clamp(380px, 62vh, 560px);
+  margin-top: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.25rem 0.25rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.wab-empty {
+  max-width: 34rem;
+  padding: 1rem 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.wab-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.wab-log__item {
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.wab-log__item--in { border-left-color: var(--muted); }
+.wab-log__item--out { border-left-color: var(--wab-green); }
+.wab-log__item--booking { border-left-color: var(--accent); }
+
+.wab-log__item summary,
+.wab-log__item > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.wab-log__item summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.wab-log__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.wab-log__item summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.wab-log__item details[open] summary::after {
+  content: '−';
+}
+
+.wab-log__title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+
+.wab-log__detail {
+  color: var(--muted);
+}
+
+.wab-log__item pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.75rem 0.8rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.wab-diary {
+  display: flex;
+  flex-direction: column;
+}
+
+.wab-diary li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wab-diary__when {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wab-diary__what {
+  grid-column: 1;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.wab-diary__ref {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.wab-status {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-size: 0.8rem;
+  color: var(--wab-green);
+}
+
+.wab-status--off {
+  color: var(--muted);
+}
+
+.wab-diary li.is-cancelled .wab-diary__when,
+.wab-diary li.is-cancelled .wab-diary__what {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.wab-foot {
+  margin-top: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@keyframes wab-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wab-rise {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes wab-dot {
+  0%, 80%, 100% { opacity: 0.35; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wab-bubble,
+  .wab-reply,
+  .wab-sheet__panel,
+  .wab-typing span {
+    animation: none;
+  }
+}

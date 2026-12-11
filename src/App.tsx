@@ -26,6 +26,7 @@ function FooterWhenReady() {
 const KamelShahProfile = lazy(() => import('./pages/KamelShahProfile'));
 const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
+const WhatsAppBotCaseStudy = lazy(() => import('./pages/WhatsAppBotCaseStudy'));
 const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
 const HirePage = lazy(() => import('./pages/HirePage'));
 const LeaguePage = lazy(() => import('./pages/league/LeaguePage'));
@@ -44,6 +45,7 @@ export default function App() {
   const isProfileRoute = currentPath.toLowerCase().includes('kamel-shah');
   const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
+  const isBotCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/whatsapp-bot';
   const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
   const isHireRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/hire';
   const isLeagueRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/league';
@@ -115,7 +117,7 @@ export default function App() {
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isBotCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
       {isLeagueRoute ? (
@@ -126,6 +128,12 @@ export default function App() {
       ) : isRecruitersRoute ? (
         /* One-page summary for recruiters */
         <Suspense fallback={<div className="min-h-screen" />}><RecruitersPage /></Suspense>
+      ) : isBotCaseStudyRoute ? (
+        /* WhatsApp booking bot case study with live demo */
+        <>
+          <SmoothScroll />
+          <Suspense fallback={<div className="min-h-screen" />}><WhatsAppBotCaseStudy /></Suspense>
+        </>
       ) : isCaseStudyRoute ? (
         /* Project case study page */
         <>
@@ -160,7 +168,8 @@ export default function App() {
       )}
 
       {/* Portfolio assistant */}
-      {!isShowcaseRoute && !isLeagueRoute && <Suspense fallback={null}><Chatbot /></Suspense>}
+      {/* Hidden on the WhatsApp bot page, which has its own chat demo (the button would cover its send button on phones). */}
+      {!isShowcaseRoute && !isLeagueRoute && !isBotCaseStudyRoute && <Suspense fallback={null}><Chatbot /></Suspense>}
     </div>
   );
 }

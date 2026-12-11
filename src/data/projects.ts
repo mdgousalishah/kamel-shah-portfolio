@@ -52,8 +52,30 @@ export const PROJECTS: Project[] = [
     imageWebp: "/Photos/optimized/CampusOne.webp"
   },
   {
-    id: "decent-apparels",
+    id: "whatsapp-booking-bot",
+    caseStudy: "/work/whatsapp-bot",
     number: "02",
+    title: "WhatsApp Booking Bot",
+    category: "WhatsApp Automation · Working demo",
+    tagline: "Customers book appointments on WhatsApp — even at midnight.",
+    tech: [
+      "TypeScript", "React 19", "WhatsApp Cloud API", "Kapso", "Vercel Functions",
+      "Node.js", "HMAC webhooks", "Node test runner"
+    ],
+    description: [
+      "A WhatsApp assistant that books, shows and cancels appointments for salons, clinics and coaching classes using WhatsApp buttons and lists — with a live demo you can try.",
+      "One TypeScript booking engine powers both the website demo and the real WhatsApp webhook, so the demo behaves exactly like the bot.",
+      "Handles opening hours, lunch breaks, closed days, per-slot capacity and Indian time, and never double-books a slot.",
+      "Verifies Kapso’s signed webhooks and answers each message once; 23 automated tests cover the flow."
+    ],
+    github: "https://github.com/mdgousalishah",
+    featured: true,
+    image: "/Photos/WhatsApp-Bot.png",
+    imageWebp: "/Photos/optimized/WhatsApp-Bot.webp"
+  },
+  {
+    id: "decent-apparels",
+    number: "03",
     title: "Decent Apparels",
     category: "Full-Stack eCommerce Platform",
     tagline: "A full-stack storefront for a readymade garment retailer.",
@@ -71,7 +93,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "soap-soul",
-    number: "03",
+    number: "04",
     title: "The Soap & Soul",
     category: "Handmade Skincare & Luxury eCommerce",
     tagline: "An online storefront for a handmade skincare brand.",
@@ -89,7 +111,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "masjid",
-    number: "04",
+    number: "05",
     title: "Masjid Mehtab Ali Shah",
     category: "Community Trust & Institutional Portal",
     tagline: "A clear, fast home online for a community institution.",
@@ -106,7 +128,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "shah-construction",
-    number: "05",
+    number: "06",
     title: "Shah Construction",
     category: "Corporate EPC & Engineering Website",
     tagline: "A corporate web presence for an EPC firm.",
@@ -123,7 +145,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "who-will-pay",
-    number: "06",
+    number: "07",
     title: "Who Will Pay?",
     category: "Interactive Decision & Utility Web App",
     tagline: "Settling the group bill fairly — with a little drama.",

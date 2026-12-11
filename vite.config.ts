@@ -56,6 +56,7 @@ export default defineConfig(({ mode }) => {
           profile: path.resolve(__dirname, 'kamel-shah/index.html'),
           showcase: path.resolve(__dirname, 'showcase/index.html'),
           campusone: path.resolve(__dirname, 'work/campusone/index.html'),
+          whatsappbot: path.resolve(__dirname, 'work/whatsapp-bot/index.html'),
           recruiters: path.resolve(__dirname, 'recruiters/index.html'),
           hire: path.resolve(__dirname, 'hire/index.html'),
           league: path.resolve(__dirname, 'league/index.html'),

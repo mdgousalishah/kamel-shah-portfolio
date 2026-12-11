@@ -15,6 +15,15 @@ Build the site and server with `npm run build`, then run `npm start`. The Expres
 
 `npm run preview` serves the Vite production preview and includes the same assistant API middleware. For production hosting, use `npm start` so the site and API run together.
 
+## WhatsApp booking bot
+
+`/work/whatsapp-bot` is a case study with a live demo of a WhatsApp appointment-booking bot. The booking engine in `src/features/whatsapp-bot/` runs the demo in the browser and the real bot in the Vercel function `api/whatsapp.ts`.
+
+- The demo needs no setup; nothing is sent to WhatsApp.
+- To connect a real number, set `KAPSO_API_KEY`, `KAPSO_WEBHOOK_SECRET` and `KAPSO_PHONE_NUMBER_ID` in Vercel (see `.env.example`) and point a Kapso phone-number webhook (`whatsapp.message.received`, payload v2) at `https://<your-domain>/api/whatsapp`. `GET /api/whatsapp` reports whether it is configured.
+- Bookings are kept in memory, which suits the demo. A client deployment should store them in a database or Google Calendar.
+- Run the bot's tests with `npm run test:bot`.
+
 ## Project links
 
 Project demos and repositories are maintained in `src/data/projects.ts`. Only confirmed project-specific repositories are labeled as repositories; profile links are identified as GitHub profiles.

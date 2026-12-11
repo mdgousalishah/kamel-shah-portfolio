@@ -28,6 +28,8 @@ const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
 const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
 const HirePage = lazy(() => import('./pages/HirePage'));
+const HomeBackdrop = lazy(() => import('./components/dev/HomeBackdrop'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -136,16 +138,20 @@ export default function App() {
         /* Main portfolio page — natural document flow, no scroll-jacking */
         <>
           <SmoothScroll />
+          <Suspense fallback={null}><HomeBackdrop /></Suspense>
+          <Suspense fallback={null}><CommandPalette /></Suspense>
           <Navigation />
-          <main id="main-content" tabIndex={-1} className="relative w-full outline-none">
+          <main id="main-content" tabIndex={-1} className="relative z-[1] w-full outline-none">
             <HeroAbout />
             <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
               <BelowFold />
             </Suspense>
           </main>
-          <Suspense fallback={null}>
-            <FooterWhenReady />
-          </Suspense>
+          <div className="relative z-[1]">
+            <Suspense fallback={null}>
+              <FooterWhenReady />
+            </Suspense>
+          </div>
         </>
       )}
 

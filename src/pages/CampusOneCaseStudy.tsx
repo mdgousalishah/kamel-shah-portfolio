@@ -3,7 +3,6 @@ import { PROJECTS } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
-import ThemeToggle from '../components/ThemeToggle';
 
 /**
  * CampusOne case study (/work/campusone).
@@ -196,7 +195,7 @@ export default function CampusOneCaseStudy() {
             <img src={SITE_CONFIG.logo} alt="" width={320} height={127} className="h-6 w-auto" />
             <span className="hidden text-[0.8125rem] font-semibold tracking-[0.2em] text-ink sm:inline">KAMEL SHAH</span>
           </a>
-          <ThemeToggle />
+          <span className="w-11" aria-hidden="true" />
         </div>
       </header>
 

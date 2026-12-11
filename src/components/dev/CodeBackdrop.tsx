@@ -15,6 +15,13 @@ export type Snippet = { id: string; file: string; lines: Tok[][] };
 /** Which `[data-file]` section currently sits across the upper third of the viewport. */
 export function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0]);
+  const [mounted, setMounted] = useState(0);
+  // Homepage sections mount progressively; observe them again once they are all in.
+  useEffect(() => {
+    const on = () => setMounted((n) => n + 1);
+    window.addEventListener('ks-sections-ready', on);
+    return () => window.removeEventListener('ks-sections-ready', on);
+  }, []);
   useEffect(() => {
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     if (!els.length) return;
@@ -27,11 +34,11 @@ export function useActiveSection(ids: string[]) {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [ids.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ids.join('|'), mounted]); // eslint-disable-line react-hooks/exhaustive-deps
   return active;
 }
 
-export default function CodeBackdrop({ snippets, active }: { snippets: Snippet[]; active: string }) {
+export default function CodeBackdrop({ snippets, active, className = '' }: { snippets: Snippet[]; active: string; className?: string }) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
@@ -45,7 +52,7 @@ export default function CodeBackdrop({ snippets, active }: { snippets: Snippet[]
   const firstLine = 1 + snippets.slice(0, index).reduce((n, s) => n + s.lines.length + 3, 0);
 
   return (
-    <div className="dev-bg" aria-hidden="true">
+    <div className={`dev-bg ${className}`} aria-hidden="true">
       <div className="dev-bg__grid" />
       <motion.div className="dev-bg__glow" style={{ left: glowX }} />
 

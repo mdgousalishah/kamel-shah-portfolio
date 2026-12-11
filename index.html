@@ -8,9 +8,9 @@
       (function () {
         try {
           var p = location.pathname.toLowerCase();
-          if (localStorage.getItem('ks-theme') === 'dark' && p.indexOf('kamel-shah') === -1 && p.indexOf('/showcase') !== 0) {
+          if (p.indexOf('kamel-shah') === -1 && p.indexOf('/showcase') !== 0) {
             document.documentElement.setAttribute('data-theme', 'dark');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#151413');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10131A');
           }
         } catch (e) {}
       })();
@@ -56,9 +56,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Fonts load without blocking the first paint (text shows immediately in a fallback font). -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600&display=swap"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
@@ -131,8 +131,8 @@
       .boot-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#F3F0E8;z-index:998}
       .boot-splash img{height:48px;width:auto}
       .boot-splash span{font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.3em;color:#6B6862}
-      [data-theme='dark'] .boot-splash{background:#151413}
-      [data-theme='dark'] .boot-splash span{color:#9C978D}
+      [data-theme='dark'] .boot-splash{background:#10131A}
+      [data-theme='dark'] .boot-splash span{color:#8B93A7}
     </style>
   </head>
   <body>

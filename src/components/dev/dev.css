@@ -1,5 +1,6 @@
 /* Developer "editor" world shared by /hire and /recruiters. Always dark. */
-.dev-page {
+/* Variables live on both so the backdrop also works outside .dev-page (homepage). */
+.dev-page, .dev-bg {
   --d-ground: #10131a;
   --d-panel: #161a23;
   --d-panel-2: #1c212c;

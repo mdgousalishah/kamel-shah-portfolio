@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
-import ThemeToggle from './ThemeToggle';
+import { CommandButton } from './CommandPalette';
 
 const NAV_ITEMS = SITE_CONFIG.navLinks.filter(
   (link) => link.href !== '#home' && link.href !== '#contact'
@@ -133,7 +133,7 @@ export default function Navigation() {
                   {link.label}
                   <span
                     aria-hidden="true"
-                    className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-ink transition-transform duration-300 ${
+                    className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-accent transition-transform duration-300 ${
                       isActive ? 'scale-x-100' : 'scale-x-0'
                     }`}
                   />
@@ -143,7 +143,7 @@ export default function Navigation() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
+            <CommandButton />
             <a href="#contact" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Contact
               <ArrowUpRight size={14} aria-hidden="true" />

@@ -1,4 +1,6 @@
-import { SITE_CONFIG } from './config';
+import { SITE_CONFIG } from './config.js';
+import { CERTIFICATIONS } from './certifications.js';
+import { SERVICES } from '../pages/hire/content.js';
 
 export const CHATBOT_KNOWLEDGE = {
   profile: {
@@ -115,88 +117,22 @@ export const CHATBOT_KNOWLEDGE = {
     iot: ["ESP8266 / NodeMCU", "Raspberry Pi", "MQTT", "BLE", "UART"],
     tools: ["Git", "GitHub", "Microsoft Excel", "Microsoft Office", "WordPress", "VS Code", "Postman"]
   },
-  certifications: [
-    {
-      name: "PostgreSQL for AI Applications: Vector Databases, Embeddings, and RAG",
-      issuer: "NPTEL+ (IIT Madras)",
-      year: "October 3–4, 2026",
-      details: "NPTEL+ online workshop by Dr. Arup Kumar Chattopadhyay and Mr. Subendu Gorai, instructors of the IIT Madras BS Degree Program, covering vector databases, embeddings and RAG on PostgreSQL."
-    },
-    {
-      name: "Microsoft Azure Essentials",
-      issuer: "Microsoft and LinkedIn Learning",
-      year: "October 5, 2026",
-      details: "Professional Certificate covering Cloud Computing, Microsoft Azure Architecture, and cloud services (Certificate ID: 1a101259252798a35f716c0fc58ef5208f49a78ba816eefa61a53830744c75a8)."
-    },
-    {
-      name: "Technology Job Simulation",
-      issuer: "Deloitte / Forage",
-      year: "September 26, 2026",
-      details: "Completed practical tasks in Coding and Development."
-    },
-    {
-      name: "The AI Masterclass",
-      issuer: "Dhruv Rathee Academy",
-      year: "2025"
-    },
-    {
-      name: "AI Training",
-      issuer: "Outskill",
-      year: "November 2026"
-    },
-    {
-      name: "Search Engine Optimization (SEO) with Squarespace",
-      issuer: "Coursera Project Network",
-      year: "2026"
-    },
-    {
-      name: "Introduction to Data Analysis Using Microsoft Excel",
-      issuer: "Coursera Project Network",
-      year: "2024"
-    },
-    {
-      name: "Business Analysis & Process Management",
-      issuer: "Coursera Project Network",
-      year: "2024"
-    },
-    {
-      name: "Build a Free Website with WordPress",
-      issuer: "Coursera Project Network",
-      year: "2024"
-    },
-    {
-      name: "Electronic Product Design & Prototyping",
-      issuer: "NIELIT, Aurangabad",
-      year: "2024"
-    },
-    {
-      name: "Adobe Illustrator & Graphic Design Training",
-      issuer: "Design Academy",
-      year: "2024"
-    },
-    {
-      name: "Work Productivity Tools (Microcertificate)",
-      issuer: "Skills Development Network (SDN), supported by Wadhwani Foundation",
-      year: "October 18, 2026",
-      details: "5 hours of in-class and online training in workplace productivity tools, completed through PepSupplyChainStars."
-    },
-    {
-      name: "Viksit Bharat Young Leaders Dialogue (VBYLD) 2027 Essay",
-      issuer: "Ministry of Youth Affairs and Sports / MyBharat",
-      year: "October 7, 2026",
-      details: "Certificate of Participation for the online essay on the Viksit Bharat Young Leaders Dialogue 2027, conducted on MY Bharat."
-    },
-    {
-      name: "Viksit Bharat Young Leaders Dialogue (VBYLD) 2027 Quiz",
-      issuer: "Ministry of Youth Affairs and Sports / MyBharat / MyGov",
-      details: "Certificate of Participation in national youth dialogue and leadership quiz."
-    }
-  ],
-  services: [
-    "Frontend Engineering & Modern UI",
-    "React Web Applications",
-    "Digital Visibility & Technical SEO"
-  ],
+  /** Kept in sync with the Certifications section (same data file, same order). */
+  certifications: CERTIFICATIONS.map((c) => ({ name: c.title, issuer: c.issuer, date: c.date ?? '' })),
+  services: SERVICES.map((s) => ({ name: s.title, summary: s.line, goodFor: s.goodFor, builtBefore: s.proof })),
+  freelance: {
+    page: "https://kamel-shah-portfolio.vercel.app/hire",
+    pricing: "No fixed price list. Visitors send their requirements (WhatsApp or email) and Kamel replies with a clear quote before any work starts.",
+    process: ["Talk and quote", "Design preview", "Build with a live preview link", "Launch and support"],
+    location: "Works with clients in Parbhani and anywhere online.",
+  },
+  pages: {
+    hire: { url: "/hire", about: "Freelance page for clients: services, live work, a guide to choosing the right website, how the work happens, and a message builder for WhatsApp or email." },
+    recruiters: { url: "/recruiters", about: "One-minute summary for hiring teams with resume download, skills, experience, projects and certificates." },
+    league: { url: "/league", about: "Free football league tools for organisers and committees: player rating cards, an automatic points table, and next-match / result posters with team names, logos and the organising committee. Everything downloads as images for WhatsApp and Instagram. Data stays in the organiser's browser, with a backup file." },
+    caseStudy: { url: "/work/campusone", about: "Detailed CampusOne case study: architecture and key decisions." },
+    profile: { url: "/kamel-shah", about: "Full profile page." },
+  },
   links: {
     github: "https://github.com/mdgousalishah",
     linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-mohammed-mushtaque-ahmed-988657214",
@@ -208,80 +144,148 @@ export const CHATBOT_KNOWLEDGE = {
 
 const hasAny = (query: string, terms: string[]) => terms.some((term) => query.includes(term));
 
-export function getChatbotResponse(query: string): string {
-  const q = query.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
-  if (!q) return "Ask me about Kamel's projects, skills, experience, education, services, or how to get in touch.";
+export type ChatTopic =
+  | 'greeting' | 'thanks' | 'about' | 'projects' | 'project' | 'services' | 'pricing' | 'league'
+  | 'recruit' | 'experience' | 'education' | 'certs' | 'contact' | 'skills' | 'fallback';
+export type ChatAction = { label: string; href: string; external?: boolean; download?: boolean };
+export type ChatReply = { text: string; topic: ChatTopic; actions: ChatAction[]; followUps: string[] };
 
-  if (/^(hello|hi|hey|good morning|good afternoon|good evening)\b/.test(q)) {
-    return "Hi! I can help you explore Kamel's work, technical background, services, or contact details. What are you looking for?";
+const WA = (msg: string) => `https://wa.me/917588571899?text=${encodeURIComponent(msg)}`;
+const A = {
+  hire: { label: 'Services & how we work', href: '/hire' },
+  whatsappProject: { label: 'Start a project on WhatsApp', href: WA('Hi Kamel, I would like to discuss a website.'), external: true },
+  league: { label: 'Open league tools', href: '/league' },
+  recruiters: { label: 'Recruiter summary', href: '/recruiters' },
+  resume: { label: 'Download resume', href: SITE_CONFIG.resume, download: true },
+  projects: { label: 'See projects', href: '/#projects' },
+  caseStudy: { label: 'CampusOne case study', href: '/work/campusone' },
+  certs: { label: 'View certificates', href: '/#certifications' },
+  experience: { label: 'Experience section', href: '/#experience' },
+  email: { label: 'Email Kamel', href: `mailto:${SITE_CONFIG.email}` },
+  linkedin: { label: 'LinkedIn', href: CHATBOT_KNOWLEDGE.links.linkedin, external: true },
+  skills: { label: 'Skills with proof', href: '/#skills' },
+} satisfies Record<string, ChatAction>;
+
+const FOLLOW: Record<ChatTopic, string[]> = {
+  greeting: ['What can Kamel build for me?', 'Show his projects', 'Football league tools?'],
+  thanks: ['How do I contact him?', 'Show his projects'],
+  about: ['What projects has he built?', 'What are his skills?', 'Is he open to jobs?'],
+  projects: ['Tell me about CampusOne', 'What tech does he use?', 'Can he build my website?'],
+  project: ['Show all projects', 'Can he build something similar for me?'],
+  services: ['How much does a website cost?', 'How does the process work?', 'Show live websites'],
+  pricing: ['What do I need to get started?', 'How do I contact him?'],
+  league: ['Can he build a full league website?', 'What else can he build?'],
+  recruit: ['What is his experience?', 'Which certificates does he have?', 'Download resume'],
+  experience: ['What is his education?', 'Show his projects'],
+  education: ['Which certificates does he have?', 'What is his experience?'],
+  certs: ['What are his skills?', 'Show his projects'],
+  contact: ['Can he build my website?', 'Is he open to jobs?'],
+  skills: ['Show projects that use React', 'Which certificates does he have?'],
+  fallback: ['What can Kamel build for me?', 'Show his projects', 'How do I contact him?'],
+};
+
+const reply = (topic: ChatTopic, text: string, actions: ChatAction[] = []): ChatReply => ({ text, topic, actions, followUps: FOLLOW[topic] });
+
+/** Rule-based answers from the portfolio facts. Understands simple English and common Hinglish words. */
+export function getChatbotReply(query: string): ChatReply {
+  const q = query.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+  if (!q) return reply('fallback', "Ask me about Kamel's projects, services, skills, experience, or how to get in touch.");
+
+  if (/^(hello|hi|hey|hii+|salam|assalam|namaste|good (morning|afternoon|evening))\b/.test(q)) {
+    return reply('greeting', "Hi! I'm **Kamel AI**. I can show you Kamel's work, help you plan a website, or point you to his free football league tools. What brings you here?");
   }
-  if (hasAny(q, ["thank", "thx", "thanks"])) return "You're welcome! If you'd like, I can also point you to a project or help you contact Kamel.";
+  if (hasAny(q, ['thank', 'thx', 'shukriya', 'dhanyawad'])) return reply('thanks', "You're welcome! Anything else I can help with?");
+
+  // Football league tools
+  if (hasAny(q, ['football', 'league', 'tournament', 'turf', 'points table', 'point table', 'player card', 'poster', 'match', 'fixture', 'committee', 'organiser', 'organizer'])) {
+    return reply('league',
+      `**Football league tools** — free for organisers and committees:\n\n• **Player cards** with rating, position, stats and photo\n• **Points table** that calculates itself from results\n• **Match posters** (next match and full-time) with your logo, team names and "Organised by"\n\nEverything downloads as images for WhatsApp and Instagram. Need a full website for your league? Kamel can build that too.`,
+      [A.league, { label: 'League website on WhatsApp', href: WA('Hi Kamel, I organise a football league and would like a website.'), external: true }]);
+  }
+
+  // Pricing
+  if (hasAny(q, ['price', 'pricing', 'cost', 'charge', 'rate', 'budget', 'kitna', 'kitne', 'paisa', 'fees', 'quote', 'quotation'])) {
+    return reply('pricing',
+      `${CHATBOT_KNOWLEDGE.freelance.pricing}\n\nThe price depends on the number of pages and features. Share what you need and you'll get a clear quote — no surprises.`,
+      [A.whatsappProject, A.hire]);
+  }
+
+  // Services / freelance
+  if (hasAny(q, ['service', 'services', 'offer', 'freelance', 'website bana', 'website chahiye', 'website banwa', 'make a website', 'build a website', 'build my', 'need a website', 'my business', 'online store', 'shop website', 'school website', 'invitation', 'invite', 'what can he do', 'what can kamel build', 'for me'])) {
+    const list = CHATBOT_KNOWLEDGE.services.map((x) => `• **${x.name}** — ${x.summary}`).join('\n');
+    return reply('services', `Here's what Kamel builds for clients:\n\n${list}\n\n${CHATBOT_KNOWLEDGE.freelance.location}`, [A.hire, A.whatsappProject]);
+  }
+  if (hasAny(q, ['process', 'how does it work', 'steps', 'get started', 'start', 'need to prepare'])) {
+    return reply('services', `How a project works:\n\n${CHATBOT_KNOWLEDGE.freelance.process.map((step, i) => `${i + 1}. **${step}**`).join('\n')}\n\nTo start, just send your business details — photos, logo and text help, and Kamel can guide you on what to prepare.`, [A.whatsappProject, A.hire]);
+  }
+
+  // Recruiters / jobs
+  if (hasAny(q, ['recruit', 'hiring', 'hire him', 'hire kamel', 'job', 'open to work', 'open to jobs', 'available', 'role', 'cv', 'resume', 'naukri'])) {
+    return reply('recruit',
+      `Kamel is open to **Frontend Developer (React)** roles. His day-to-day stack is React, TypeScript and Tailwind CSS, he's building **CampusOne** (a multi-tenant school ERP on Supabase/PostgreSQL), and he has supported IT across five schools since June 2023.\n\nThe recruiter page has a one-minute summary and the resume.`,
+      [A.recruiters, A.resume, A.linkedin]);
+  }
 
   const projectAliases: Record<string, string[]> = {
-    "CampusOne": ["campusone", "campus one", "school erp"],
-    "Decent Apparels": ["decent apparels", "decent apparel", "ecommerce", "e-commerce", "online store"],
-    "The Soap & Soul": ["soap & soul", "soap and soul", "skincare"],
-    "Masjid e Mehtab Ali Shah / Ashoorkhana Nale Hyder": ["masjid", "ashoor", "community portal"],
-    "Shah Construction": ["shah construction", "construction site", "epc"],
-    "Who Will Pay?": ["who will pay", "roulette", "expense app", "bill app"],
-    "Laravel & Lumen REST API Services": ["laravel & lumen", "laravel and lumen", "laravel/lumen", "lumen api project", "laravel lumen project"],
+    CampusOne: ['campusone', 'campus one', 'school erp', 'erp'],
+    'Decent Apparels': ['decent apparels', 'decent apparel', 'ecommerce', 'e-commerce', 'clothing'],
+    'The Soap & Soul': ['soap & soul', 'soap and soul', 'skincare', 'soap'],
+    'Masjid e Mehtab Ali Shah / Ashoorkhana Nale Hyder': ['masjid', 'ashoor', 'mosque', 'community portal'],
+    'Shah Construction': ['shah construction', 'construction', 'epc'],
+    'Who Will Pay?': ['who will pay', 'roulette', 'expense', 'bill'],
+    'Laravel & Lumen REST API Services': ['lumen', 'laravel api', 'rest api project'],
   };
-  const specificProject = CHATBOT_KNOWLEDGE.projects.find((project) =>
-    projectAliases[project.name]?.some((alias) => q.includes(alias))
-  );
-  if (specificProject) {
-    const link = specificProject.link ? `\n\nLive project: ${specificProject.link}` : "";
-    return `**${specificProject.name}**\n${specificProject.description}\n\n**Built with:** ${specificProject.technologies.join(", ")}${link}`;
+  const specific = CHATBOT_KNOWLEDGE.projects.find((project) => projectAliases[project.name]?.some((alias) => q.includes(alias)));
+  if (specific) {
+    const isCampus = specific.name === 'CampusOne';
+    const live = 'link' in specific && specific.link ? [{ label: 'Open live site', href: specific.link as string, external: true }] : [];
+    return reply('project', `**${specific.name}**\n${specific.description}\n\n**Built with:** ${specific.technologies.join(', ')}`, [...live, ...(isCampus ? [A.caseStudy] : []), A.projects]);
   }
 
-  if (hasAny(q, ["project", "projects", "portfolio", "what has he built", "show me his work", "featured work"])) {
-    const projects = CHATBOT_KNOWLEDGE.projects.map((project) => `• **${project.name}** — ${project.description}`).join("\n\n");
-    return `Here are Kamel's featured projects:\n\n${projects}\n\nThe project cards in the Selected Work section include available demos and source links.`;
+  if (hasAny(q, ['project', 'portfolio', 'what has he built', 'work', 'kaam', 'live site', 'websites', 'demo'])) {
+    const projects = CHATBOT_KNOWLEDGE.projects.map((project) => `• **${project.name}** — ${project.description.split('. ')[0]}.`).join('\n');
+    return reply('projects', `Kamel's projects:\n\n${projects}`, [A.projects, A.caseStudy]);
   }
 
-  const isGeneralAboutQuestion = hasAny(q, ["who is", "about kamel", "introduce", "bio", "background"])
-    || (q.includes("tell me about") && !hasAny(q, ["project", "work", "skill", "experience", "education", "cert", "service", "technology"]));
-  if (isGeneralAboutQuestion) {
-    return `**${CHATBOT_KNOWLEDGE.profile.name}** is an Electronics & Computer Engineering professional focused on frontend web development with React, Agentic AI, and IT support. He is based in ${CHATBOT_KNOWLEDGE.profile.location}.\n\nHe supports IT operations across five schools, builds practical web applications and APIs, and continues his studies in engineering, AI/ML, and UI/UX design.`;
+  if (hasAny(q, ['who is', 'about kamel', 'about him', 'introduce', 'bio', 'background', 'kaun', 'tell me about kamel', 'tell me about him'])) {
+    return reply('about',
+      `**Kamel Shah** (Md. Gous Ali Shah) is a **Frontend Developer (React)** from ${CHATBOT_KNOWLEDGE.profile.location}. He builds websites and web apps with React, TypeScript and Tailwind CSS, supports IT across five schools for Kamel Education Society, and is studying Electronics & Computer Engineering alongside an MBA in AI & ML.`,
+      [A.projects, A.hire, A.recruiters]);
   }
 
-  if (hasAny(q, ["service", "services", "offer", "hire", "freelance", "what can he do", "what does he do for clients"])) {
-    return `Kamel offers:\n\n${CHATBOT_KNOWLEDGE.services.map((service) => `• **${service}**`).join("\n")}\n\nFor a project inquiry, use ${CHATBOT_KNOWLEDGE.links.whatsapp} or email ${CHATBOT_KNOWLEDGE.profile.name} at ${SITE_CONFIG.email}.`;
+  if (hasAny(q, ['experience', 'intern', 'career', 'worked', 'work history', 'bilim', 'kamel education'])) {
+    const relevant = q.includes('bilim')
+      ? CHATBOT_KNOWLEDGE.experience.filter((item) => item.company.toLowerCase().includes('bilim'))
+      : CHATBOT_KNOWLEDGE.experience;
+    return reply('experience', relevant.map((item) => `**${item.role} — ${item.company}** (${item.duration})\n${item.details.slice(0, 3).join(' ')}`).join('\n\n'), [A.experience, A.resume]);
   }
 
-  if (hasAny(q, ["experience", "job", "intern", "career", "worked", "work history"])) {
-    const relevant = q.includes("bilim")
-      ? CHATBOT_KNOWLEDGE.experience.filter((item) => item.company.toLowerCase().includes("bilim"))
-      : q.includes("school") || q.includes("kamel education")
-        ? CHATBOT_KNOWLEDGE.experience.filter((item) => item.company.toLowerCase().includes("education"))
-        : CHATBOT_KNOWLEDGE.experience;
-    return `Kamel's practical experience:\n\n${relevant.map((item) => `**${item.role} — ${item.company}** (${item.duration})\n${item.details.join(" ")}`).join("\n\n")}`;
+  if (hasAny(q, ['education', 'degree', 'university', 'college', 'b.tech', 'btech', 'mba', 'iit', 'study', 'studies', 'padhai'])) {
+    return reply('education', `Education and current study:\n\n${CHATBOT_KNOWLEDGE.education.map((item) => `• **${item.degree}** — ${item.institution} (${item.duration})`).join('\n')}`);
   }
 
-  if (hasAny(q, ["education", "degree", "university", "college", "b.tech", "mba", "iit", "study", "studies"])) {
-    const education = CHATBOT_KNOWLEDGE.education.map((item) => `• **${item.degree}** — ${item.institution} (${item.duration})`).join("\n");
-    return `Kamel's education and current study:\n\n${education}`;
+  if (hasAny(q, ['cert', 'certificate', 'course', 'credential', 'training', 'nptel', 'azure'])) {
+    const top = CHATBOT_KNOWLEDGE.certifications.slice(0, 6).map((c) => `• **${c.name}** — ${c.issuer}${c.date ? ` (${c.date})` : ''}`).join('\n');
+    return reply('certs', `Kamel has **${CHATBOT_KNOWLEDGE.certifications.length} certificates**. The strongest:\n\n${top}`, [A.certs]);
   }
 
-  if (hasAny(q, ["cert", "certificate", "course", "credential", "training"])) {
-    const certifications = CHATBOT_KNOWLEDGE.certifications.map((item) => {
-      const year = item.year ? `, ${item.year}` : "";
-      return `• **${item.name}** — ${item.issuer}${year}`;
-    }).join("\n");
-    return `Kamel's credentials include:\n\n${certifications}\n\nYou can view certificate details in the Credentials section.`;
+  if (hasAny(q, ['contact', 'email', 'mail', 'phone', 'number', 'call', 'reach', 'whatsapp', 'linkedin', 'github', 'social', 'baat'])) {
+    return reply('contact', `You can reach Kamel here:\n\n• **Email:** ${SITE_CONFIG.email}\n• **Phone / WhatsApp:** ${SITE_CONFIG.phone}\n• **Based in:** ${CHATBOT_KNOWLEDGE.profile.location}`, [A.whatsappProject, A.email, A.linkedin]);
   }
 
-  if (hasAny(q, ["contact", "email", "phone", "reach", "resume", "whatsapp", "linkedin", "github", "social", "available"])) {
-    return `You can contact Kamel here:\n\n• **Email:** ${SITE_CONFIG.email}\n• **Phone / WhatsApp:** ${SITE_CONFIG.phone}\n• **LinkedIn:** ${CHATBOT_KNOWLEDGE.links.linkedin}\n• **GitHub:** ${CHATBOT_KNOWLEDGE.links.github}\n• **Resume:** available from the Resume button in the hero.`;
+  if (hasAny(q, ['skill', 'technology', 'tech', 'stack', 'programming', 'language', 'frontend', 'backend', 'database', 'react', 'node', 'python', 'php', 'typescript', 'tailwind', 'genai', 'agentic', 'rag']) || /\bai\b/.test(q)) {
+    if (hasAny(q, ['backend', 'node', 'php', 'api', 'server'])) return reply('skills', `**Backend (used in projects):** ${CHATBOT_KNOWLEDGE.skills.backend.join(', ')}\n\nHis main focus is frontend; backend work appears in Decent Apparels (Node/Express/MongoDB) and The Soap & Soul (Laravel/MySQL).`, [A.skills]);
+    if (hasAny(q, ['database', 'mongo', 'mysql', 'postgres', 'vector', 'rag'])) return reply('skills', `**Databases & retrieval:** ${CHATBOT_KNOWLEDGE.skills.databases.join(', ')}`, [A.skills]);
+    if (hasAny(q, ['genai', 'agentic', 'llm', 'machine learning']) || /\bai\b/.test(q)) return reply('skills', `**AI focus:** ${CHATBOT_KNOWLEDGE.skills.ai.join(', ')}\n\nHe has certificates in PostgreSQL for AI (vector databases, RAG) and Agentic AI.`, [A.certs]);
+    return reply('skills', `Kamel's day-to-day stack: **React, TypeScript, JavaScript and Tailwind CSS**, with responsive and accessible UI. His projects have also used Node.js, PHP/Laravel, MongoDB, MySQL and Supabase/PostgreSQL. Every skill on the site links to the project that used it.`, [A.skills, A.projects]);
   }
 
-  if (hasAny(q, ["skill", "skills", "technology", "technologies", "tech stack", "programming", "language", "frontend", "backend", "database", "react", "node", "python", "php", "ai", "genai", "agentic", "rag"])) {
-    if (hasAny(q, ["frontend", "react", "css", "ui", "design"])) return `**Frontend & UI:** ${CHATBOT_KNOWLEDGE.skills.frontend.join(", ")}\n\n**UI/UX:** ${CHATBOT_KNOWLEDGE.skills.uiux.join(", ")}`;
-    if (hasAny(q, ["backend", "node", "php", "api", "server"])) return `**Backend:** ${CHATBOT_KNOWLEDGE.skills.backend.join(", ")}\n\n**Languages:** ${CHATBOT_KNOWLEDGE.skills.programming.join(", ")}`;
-    if (hasAny(q, ["database", "mongo", "mysql", "postgres", "vector", "rag"])) return `**Databases & retrieval:** ${CHATBOT_KNOWLEDGE.skills.databases.join(", ")}`;
-    if (hasAny(q, ["ai", "genai", "agentic", "rag", "llm", "machine learning"])) return `**AI focus:** ${CHATBOT_KNOWLEDGE.skills.ai.join(", ")}\n\nRelated skills include ${CHATBOT_KNOWLEDGE.skills.databases.filter((skill) => /vector|embedding/i.test(skill)).join(" and ")}.`;
-    return `Kamel's strongest areas are **React frontend development**, **responsive interface engineering**, **web performance**, and **institutional IT support**. His day-to-day stack is React, TypeScript, JavaScript and Tailwind CSS; his projects have also used Node.js, PHP/Laravel, MongoDB and MySQL. He is also building experience with Generative AI, Agentic AI, and RAG workflows.`;
-  }
+  return reply('fallback',
+    "I don't have a ready answer for that one. I can help with Kamel's **projects**, **website services and pricing**, **football league tools**, **skills**, **experience** or **contact details** — or you can ask Kamel directly on WhatsApp.",
+    [{ label: 'Ask Kamel on WhatsApp', href: WA('Hi Kamel, I have a question.'), external: true }]);
+}
 
-  return "I don't have a specific answer for that yet. I can help with Kamel's projects, skills, experience, education, certifications, services, or contact details. Try asking about one of those.";
+/** Plain-text answer (used by the server when no AI key is configured). */
+export function getChatbotResponse(query: string): string {
+  return getChatbotReply(query).text;
 }

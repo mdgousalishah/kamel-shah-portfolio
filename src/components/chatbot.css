@@ -1,0 +1,170 @@
+/* Kamel AI — futuristic assistant. Always dark, matches the developer design. */
+.kai-launcher, .kai-panel {
+  --k-bg: #0E1118;
+  --k-panel: rgba(19, 23, 32, 0.92);
+  --k-line: rgba(255, 255, 255, 0.08);
+  --k-text: #E6E8EE;
+  --k-muted: #8B93A7;
+  --k-dim: #5C6577;
+  --k-orange: #F0884F;
+  --k-blue: #7AB8FF;
+  --k-violet: #C59BFF;
+  font-family: var(--font-sans);
+}
+
+/* ── Orb ─────────────────────────────────────────── */
+.kai-orb { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; isolation: isolate; }
+.kai-orb::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: -2;
+  background: conic-gradient(from 0deg, var(--k-orange, #F0884F), #F2CC60, var(--k-blue, #7AB8FF), var(--k-violet, #C59BFF), var(--k-orange, #F0884F));
+  animation: kai-spin 6s linear infinite;
+}
+.kai-orb__core { position: absolute; inset: 2px; border-radius: 50%; z-index: -1; background: radial-gradient(circle at 35% 30%, #2A3142, #0E1118 70%); }
+.kai-orb__icon { color: #fff; filter: drop-shadow(0 0 6px rgba(240, 136, 79, .8)); }
+.kai-orb.is-thinking::before { animation-duration: 1.4s; }
+.kai-orb.is-thinking .kai-orb__icon { animation: kai-pulse 1s ease-in-out infinite; }
+@keyframes kai-spin { to { transform: rotate(360deg); } }
+@keyframes kai-pulse { 50% { transform: scale(.82); opacity: .7; } }
+
+/* ── Launcher ─────────────────────────────────────── */
+.kai-launcher {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40; display: inline-flex; align-items: center; gap: 10px;
+  padding: 0; border: 0; background: none; cursor: pointer; transition: opacity .2s, transform .25s;
+}
+.kai-launcher .kai-orb { box-shadow: 0 0 0 6px rgba(240, 136, 79, .10), 0 14px 40px -10px rgba(240, 136, 79, .7); }
+.kai-launcher__label {
+  order: -1; padding: 9px 14px; border-radius: 999px; background: rgba(14, 17, 24, .9); border: 1px solid var(--k-line);
+  color: var(--k-text); font-size: 13px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px);
+  opacity: 0; transform: translateX(8px); transition: opacity .25s, transform .25s; pointer-events: none;
+}
+.kai-launcher:hover { transform: translateY(-2px); }
+.kai-launcher:hover .kai-launcher__label, .kai-launcher:focus-visible .kai-launcher__label { opacity: 1; transform: none; }
+.kai-launcher:focus-visible { outline: none; }
+.kai-launcher:focus-visible .kai-orb { outline: 2px solid var(--k-blue); outline-offset: 4px; }
+.kai-launcher.is-hidden { opacity: 0; pointer-events: none; transform: scale(.8); }
+@media (min-width: 640px) { .kai-launcher { right: 24px; bottom: 24px; } }
+
+/* ── Panel ───────────────────────────────────────── */
+.kai-panel {
+  position: fixed; z-index: 50; right: 12px; bottom: 12px; left: 12px; height: min(640px, calc(100dvh - 24px));
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
+  background: var(--k-panel); color: var(--k-text);
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--k-panel), var(--k-panel)), linear-gradient(135deg, rgba(240,136,79,.55), rgba(122,184,255,.25) 40%, rgba(197,155,255,.45));
+  background-origin: border-box; background-clip: padding-box, border-box;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 40px 100px -30px rgba(0,0,0,.85), 0 0 60px -20px rgba(240,136,79,.35);
+}
+.kai-panel::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(240,136,79,.12), transparent 70%),
+    radial-gradient(360px 260px at 0% 100%, rgba(122,184,255,.08), transparent 70%);
+}
+.kai-panel > * { position: relative; z-index: 1; }
+@media (min-width: 640px) {
+  .kai-panel { left: auto; right: 24px; bottom: 24px; width: 400px; height: min(640px, calc(100dvh - 48px)); }
+  .kai-panel.is-wide { width: min(720px, calc(100vw - 48px)); height: min(820px, calc(100dvh - 48px)); }
+}
+
+.kai-head { display: flex; align-items: center; gap: 12px; padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--k-line); }
+.kai-head__text { flex: 1; min-width: 0; }
+.kai-head h3 { margin: 0; font: 700 1.05rem/1.2 var(--font-serif); color: var(--k-text); letter-spacing: -0.01em; }
+.kai-head p { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font: 500 11.5px var(--font-mono); color: var(--k-muted); }
+.kai-live { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 8px #22C55E; }
+.kai-head__btns { display: flex; gap: 4px; }
+.kai-head__btns button {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: var(--k-muted); cursor: pointer; transition: all .2s;
+}
+.kai-head__btns button:hover { color: var(--k-text); background: rgba(255,255,255,.06); border-color: var(--k-line); }
+.kai-head__btns button:focus-visible, .kai-panel button:focus-visible, .kai-panel a:focus-visible { outline: 2px solid var(--k-blue); outline-offset: 2px; }
+.kai-only-desktop { display: none !important; }
+@media (min-width: 900px) { .kai-only-desktop { display: grid !important; } }
+
+/* ── Messages ────────────────────────────────────── */
+.kai-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: #2E3544 transparent; }
+
+.kai-welcome { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 10px 6px 4px; }
+.kai-welcome .kai-orb { box-shadow: 0 0 50px -6px rgba(240,136,79,.55); }
+.kai-welcome h4 { margin: 8px 0 0; font: 700 1.45rem/1.15 var(--font-serif); color: var(--k-text); letter-spacing: -0.02em; }
+.kai-welcome p { margin: 0; max-width: 30ch; color: var(--k-muted); font-size: .92rem; line-height: 1.5; }
+.kai-starters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px; }
+.kai-starters button {
+  display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 10px 12px; border-radius: 14px; text-align: left;
+  border: 1px solid var(--k-line); background: rgba(255,255,255,.03); color: var(--k-text); font: 500 13px var(--font-sans); cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.kai-starters button svg { flex: none; color: var(--k-orange); }
+.kai-starters button:hover { border-color: rgba(240,136,79,.55); background: rgba(240,136,79,.07); transform: translateY(-1px); }
+
+.kai-msg { display: flex; gap: 9px; align-items: flex-end; max-width: 100%; }
+.kai-msg--user { justify-content: flex-end; }
+.kai-msg__col { display: grid; gap: 8px; min-width: 0; max-width: 86%; }
+.kai-msg--user .kai-msg__col { justify-items: end; }
+.kai-bubble { padding: 11px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.kai-msg--bot .kai-bubble { background: rgba(255,255,255,.045); border: 1px solid var(--k-line); border-bottom-left-radius: 5px; color: #D7DCE6; }
+.kai-msg--user .kai-bubble { background: linear-gradient(135deg, #F0884F, #E8622C); color: #1A0F08; font-weight: 500; border-bottom-right-radius: 5px; }
+.kai-bubble strong { color: #fff; font-weight: 650; }
+.kai-msg--user .kai-bubble strong { color: inherit; }
+.kai-bubble a { color: var(--k-blue); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+.kai-line { display: block; }
+.kai-line--bullet { position: relative; padding-left: 16px; margin-top: 3px; }
+.kai-line--bullet::before { content: ''; position: absolute; left: 3px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--k-orange); }
+.kai-gap { display: block; height: 7px; }
+.kai-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--k-orange); animation: kai-blink .9s steps(1) infinite; }
+@keyframes kai-blink { 50% { opacity: 0; } }
+
+.kai-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.kai-action {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid rgba(240,136,79,.45); background: rgba(240,136,79,.08); color: #FFD2B8; font-size: 12.5px; font-weight: 600; text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.kai-action:hover { background: var(--k-orange); color: #1A0F08; }
+.kai-copy { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 0; background: none; color: var(--k-dim); font: 500 11px var(--font-mono); cursor: pointer; border-radius: 6px; }
+.kai-copy:hover { color: var(--k-text); }
+
+.kai-thinking { display: inline-flex; align-items: center; gap: 4px; padding: 11px 14px; border-radius: 16px; border-bottom-left-radius: 5px; border: 1px solid var(--k-line); background: rgba(255,255,255,.045); }
+.kai-thinking span {
+  margin-right: 4px; font-size: 13px; font-weight: 500;
+  background: linear-gradient(90deg, #5C6577, #E6E8EE, #5C6577); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: kai-shimmer 1.4s linear infinite;
+}
+.kai-thinking i { width: 5px; height: 5px; border-radius: 50%; background: var(--k-orange); animation: kai-dot 1s infinite; }
+.kai-thinking i:nth-of-type(2) { animation-delay: .15s; }
+.kai-thinking i:nth-of-type(3) { animation-delay: .3s; }
+@keyframes kai-shimmer { to { background-position: -200% 0; } }
+@keyframes kai-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+.kai-follow { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 35px; }
+.kai-follow button {
+  min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--k-line); background: rgba(255,255,255,.03);
+  color: var(--k-muted); font: 500 12.5px var(--font-sans); cursor: pointer; transition: all .2s;
+}
+.kai-follow button:hover { color: var(--k-text); border-color: rgba(122,184,255,.5); background: rgba(122,184,255,.07); }
+
+/* ── Input ───────────────────────────────────────── */
+.kai-input { padding: 10px 12px 10px; border-top: 1px solid var(--k-line); }
+.kai-input__box {
+  display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 16px;
+  background: rgba(8,10,14,.6); border: 1px solid var(--k-line); transition: border-color .2s, box-shadow .2s;
+}
+.kai-input__box:focus-within { border-color: rgba(240,136,79,.6); box-shadow: 0 0 0 4px rgba(240,136,79,.12); }
+.kai-input textarea {
+  flex: 1; min-width: 0; max-height: 120px; padding: 9px 0; resize: none; border: 0; outline: none; background: transparent;
+  color: var(--k-text); font: 400 15px/1.4 var(--font-sans); field-sizing: content;
+}
+.kai-input textarea::placeholder { color: var(--k-dim); }
+.kai-mic, .kai-send { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; transition: all .2s; }
+.kai-mic { background: transparent; color: var(--k-muted); }
+.kai-mic:hover { color: var(--k-text); background: rgba(255,255,255,.06); }
+.kai-mic.is-on { color: #fff; background: #DC2626; animation: kai-rec 1.2s infinite; }
+@keyframes kai-rec { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
+.kai-send { background: linear-gradient(135deg, #F0884F, #E8622C); color: #1A0F08; }
+.kai-send:disabled { opacity: .35; cursor: not-allowed; }
+.kai-foot { margin: 7px 2px 0; text-align: center; font-size: 10.5px; color: var(--k-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kai-orb::before, .kai-orb__icon, .kai-caret, .kai-thinking span, .kai-thinking i, .kai-mic.is-on { animation: none !important; }
+}

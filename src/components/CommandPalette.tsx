@@ -75,6 +75,7 @@ export default function CommandPalette() {
           );
         },
       },
+      { id: 'a-ai', group: 'Actions', label: 'Ask Kamel AI', hint: 'assistant', run: () => window.dispatchEvent(new Event('ks-open-chat')) },
       { id: 'a-wa', group: 'Actions', label: 'Message on WhatsApp', hint: SITE_CONFIG.phone, run: () => go(whatsappHref(), true) },
       { id: 'a-gh', group: 'Actions', label: 'Open GitHub', hint: 'github.com', run: () => go(SITE_CONFIG.socials.github, true) },
       { id: 'a-li', group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com', run: () => go(SITE_CONFIG.socials.linkedin, true) },

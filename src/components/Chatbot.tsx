@@ -1,55 +1,159 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, User, RotateCcw, MessageCircle } from 'lucide-react';
-import { getChatbotResponse } from '../data/chatbotKnowledge';
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { X, ArrowUp, RotateCcw, Mic, MicOff, Copy, Check, ArrowUpRight, Download, Maximize2, Minimize2, Sparkles, MonitorSmartphone, FolderKanban, Trophy, Briefcase } from 'lucide-react';
+import { getChatbotReply, type ChatAction } from '../data/chatbotKnowledge';
+import './chatbot.css';
+
+/**
+ * Kamel AI — the portfolio assistant.
+ * Answers from the portfolio's own data (or an AI model when the server has a key),
+ * types its replies out, offers next steps as buttons, suggests follow-up questions,
+ * supports voice input where the browser allows it, and remembers the chat for the visit.
+ */
 
 interface Message {
   id: string;
   type: 'bot' | 'user';
   text: string;
-  mode?: 'ai' | 'knowledge';
+  actions?: ChatAction[];
+  followUps?: string[];
+  animate?: boolean;
 }
 
-const INITIAL_SUGGESTIONS = [
-  "Who is Kamel Shah?",
-  "What projects has he built?",
-  "What are his strongest skills?",
-  "Tell me about his experience."
+const STORE = 'ks-chat-v2';
+const WELCOME: Message = { id: 'welcome', type: 'bot', text: '' };
+
+const STARTERS: { label: string; q: string; icon: ReactNode }[] = [
+  { label: 'Build my website', q: 'What can Kamel build for me?', icon: <MonitorSmartphone size={16} /> },
+  { label: 'See his projects', q: 'Show his projects', icon: <FolderKanban size={16} /> },
+  { label: 'Football league tools', q: 'Tell me about the football league tools', icon: <Trophy size={16} /> },
+  { label: "I'm hiring", q: 'Is Kamel open to jobs?', icon: <Briefcase size={16} /> },
 ];
+
+type SpeechRec = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+const getSpeech = (): (new () => SpeechRec) | null => {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+};
+
+function load(): Message[] {
+  try {
+    const raw = sessionStorage.getItem(STORE);
+    if (!raw) return [WELCOME];
+    const list = JSON.parse(raw) as Message[];
+    return Array.isArray(list) && list.length ? list.map((m) => ({ ...m, animate: false })) : [WELCOME];
+  } catch {
+    return [WELCOME];
+  }
+}
+
+/** Bold, bullets, numbered steps and links. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('\n').map((line, i) => {
+        if (!line.trim()) return <span key={i} className="kai-gap" />;
+        const bullet = /^\s*[•-]\s+/.test(line);
+        const body = line.replace(/^\s*[•-]\s+/, '');
+        const parts = body.split(/(\*\*.*?\*\*|https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})/g);
+        return (
+          <span key={i} className={`kai-line${bullet ? ' kai-line--bullet' : ''}`}>
+            {parts.map((part, j) => {
+              if (/^\*\*.*\*\*$/.test(part)) return <strong key={j}>{part.slice(2, -2)}</strong>;
+              if (/^https?:\/\//.test(part)) {
+                const clean = part.replace(/[.,!?;:)]+$/, '');
+                return <a key={j} href={clean} target="_blank" rel="noopener noreferrer">{clean.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>;
+              }
+              if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(part)) return <a key={j} href={`mailto:${part}`}>{part}</a>;
+              return part;
+            })}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+/** Types the reply out (instantly when reduced motion is on). */
+function Typed({ text, animate, onDone, onTick }: { text: string; animate: boolean; onDone: () => void; onTick: () => void }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(animate && !reduce ? 0 : text.length);
+  useEffect(() => {
+    if (n >= text.length) {
+      onDone();
+      return;
+    }
+    const step = Math.max(2, Math.round(text.length / 90));
+    const t = window.setTimeout(() => {
+      setN((v) => Math.min(text.length, v + step));
+      onTick();
+    }, 14);
+    return () => window.clearTimeout(t);
+  }, [n, text, onDone, onTick]);
+  const done = n >= text.length;
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        <Rich text={done ? text : text.slice(0, n)} />
+        {!done && <span className="kai-caret" />}
+      </span>
+    </>
+  );
+}
+
+function Orb({ size = 36, thinking = false }: { size?: number; thinking?: boolean }) {
+  return (
+    <span className={`kai-orb${thinking ? ' is-thinking' : ''}`} style={{ width: size, height: size }} aria-hidden="true">
+      <span className="kai-orb__core" />
+      <Sparkles size={Math.round(size * 0.42)} className="kai-orb__icon" />
+    </span>
+  );
+}
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'welcome',
-      type: 'bot',
-      text: "Hi! I'm the portfolio assistant for Kamel Shah (Mohammed Gous Ali Shah). Feel free to ask about his experience, projects, skills, education, or contact details."
-    }
-  ]);
+  const [wide, setWide] = useState(false);
+  const [messages, setMessages] = useState<Message[]>(load);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [typingId, setTypingId] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const requestControllerRef = useRef<AbortController | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const recRef = useRef<SpeechRec | null>(null);
   const wasOpenRef = useRef(false);
+  const Speech = getSpeech();
 
-  // Auto-scroll to bottom of messages
+  const scrollDown = useCallback(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+
   useEffect(() => {
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify(messages.slice(-30).map(({ animate: _a, ...m }) => m)));
+    } catch {
+      /* private mode: keep the chat in memory only */
     }
-  }, [messages, isTyping, isOpen]);
+  }, [messages]);
 
-  // Focus input when chat opens
+  useEffect(() => {
+    scrollDown();
+  }, [messages, isTyping, isOpen, scrollDown]);
+
   useEffect(() => {
     if (!isOpen) return;
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 250);
     return () => window.clearTimeout(focusTimer);
   }, [isOpen]);
 
-  // On close, return focus to the launcher (unless the visitor already moved focus elsewhere on the page).
+  // Return focus to the launcher on close.
   useEffect(() => {
     if (isOpen) {
       wasOpenRef.current = true;
@@ -63,31 +167,40 @@ export default function Chatbot() {
 
   useEffect(() => () => {
     requestControllerRef.current?.abort();
+    recRef.current?.stop();
   }, []);
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
+    const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsOpen(false);
     };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    const onOpen = () => setIsOpen(true);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('ks-open-chat', onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('ks-open-chat', onOpen);
+    };
   }, []);
 
   const handleSendMessage = async (text: string) => {
     const question = text.trim();
     if (!question || isTyping) return;
+    recRef.current?.stop();
 
-    const userMsg: Message = { id: Date.now().toString(), type: 'user', text: question };
-    const history = [...messages.slice(-10), userMsg].map((message) => ({
-      role: message.type === 'bot' ? 'assistant' as const : 'user' as const,
-      text: message.text,
+    const userMsg: Message = { id: `${Date.now()}-u`, type: 'user', text: question };
+    const history = [...messages.filter((m) => m.id !== 'welcome').slice(-10), userMsg].map((message) => ({
+      role: message.type === 'bot' ? ('assistant' as const) : ('user' as const),
+      text: message.text.slice(0, 1000),
     }));
     const controller = new AbortController();
     requestControllerRef.current = controller;
-    setMessages(prev => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInputValue('');
     setIsTyping(true);
 
+    const local = getChatbotReply(question);
+    let answer = local.text;
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -95,238 +208,234 @@ export default function Chatbot() {
         body: JSON.stringify({ messages: history }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error(`Assistant request failed (${response.status}).`);
-      const result = await response.json() as { text?: string; mode?: 'ai' | 'knowledge' };
-      if (!result.text?.trim()) throw new Error('Assistant returned an empty response.');
-      setMessages(prev => [...prev, {
-        id: `${Date.now()}-bot`,
-        type: 'bot',
-        text: result.text!.trim(),
-        mode: result.mode === 'ai' ? 'ai' : 'knowledge',
-      }]);
+      if (response.ok) {
+        const result = (await response.json()) as { text?: string; mode?: 'ai' | 'knowledge' };
+        if (result.mode === 'ai' && result.text?.trim()) answer = result.text.trim();
+      }
     } catch {
       if (controller.signal.aborted) return;
-      setMessages(prev => [...prev, {
-        id: `${Date.now()}-bot`,
-        type: 'bot',
-        text: getChatbotResponse(question),
-        mode: 'knowledge',
-      }]);
-    } finally {
-      if (requestControllerRef.current === controller) {
-        requestControllerRef.current = null;
-        setIsTyping(false);
-      }
+    }
+    // A short pause feels more natural than an instant wall of text.
+    await new Promise((r) => window.setTimeout(r, 380));
+    if (controller.signal.aborted) return;
+    const id = `${Date.now()}-b`;
+    setMessages((prev) => [...prev, { id, type: 'bot', text: answer, actions: local.actions, followUps: local.followUps, animate: true }]);
+    setTypingId(id);
+    if (requestControllerRef.current === controller) {
+      requestControllerRef.current = null;
+      setIsTyping(false);
     }
   };
 
   const startNewChat = () => {
     requestControllerRef.current?.abort();
     requestControllerRef.current = null;
-    setMessages([{
-      id: 'welcome',
-      type: 'bot',
-      text: "Hi! I'm the portfolio assistant for Kamel Shah. Ask me about his projects, skills, experience, education, or contact details."
-    }]);
+    setMessages([WELCOME]);
     setInputValue('');
     setIsTyping(false);
+    setTypingId(null);
     inputRef.current?.focus();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage(inputValue);
+  const toggleMic = () => {
+    if (!Speech) return;
+    if (listening) {
+      recRef.current?.stop();
+      return;
+    }
+    const rec = new Speech();
+    rec.lang = navigator.language?.startsWith('hi') ? 'hi-IN' : 'en-IN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (e) => {
+      const said = Array.from(e.results).map((r) => r[0].transcript).join('');
+      setInputValue(said);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recRef.current = rec;
+    setListening(true);
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
     }
   };
 
-  const formatMessage = (text: string) => {
-    return text.split('\n').map((line, i) => {
-      const parts = line.split(/\*\*(.*?)\*\*/g);
-      return (
-        <span key={i} className="block mb-1 last:mb-0">
-          {parts.map((part, j) => {
-            if (j % 2 === 1) return <strong key={j} className="font-semibold text-ink">{part}</strong>;
-            const trimmed = part.trim();
-            const leadingSpace = part.slice(0, part.indexOf(trimmed));
-            const link = trimmed.match(/^(https?:\/\/\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})([.,!?;:]*)$/);
-            if (link) {
-              const href = link[1].startsWith('http') ? link[1] : `mailto:${link[1]}`;
-              return (
-                <span key={j}>
-                  {leadingSpace}
-                  <a
-                    href={href}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                    rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="break-all text-ink-soft underline underline-offset-2 hover:text-ink"
-                  >
-                    {link[1]}
-                  </a>
-                  {link[2]}
-                </span>
-              );
-            }
-            return part;
-          })}
-        </span>
-      );
-    });
+  const copy = (m: Message) => {
+    navigator.clipboard?.writeText(m.text.replace(/\*\*/g, '')).then(() => {
+      setCopied(m.id);
+      window.setTimeout(() => setCopied(null), 1400);
+    }, () => undefined);
   };
+
+  const lastBot = [...messages].reverse().find((m) => m.type === 'bot' && m.id !== 'welcome');
+  const fresh = messages.length === 1;
 
   return (
     <>
-      {/* Chatbot toggle — standard chat-bubble icon, restrained charcoal treatment */}
       <button
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-ivory shadow-[0_8px_24px_-10px_rgba(36,36,36,0.55)] transition-[opacity,transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-ink-soft ${
-          isOpen ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
+        className={`kai-launcher ${isOpen ? 'is-hidden' : ''}`}
         aria-label="Open Kamel AI assistant"
         aria-expanded={isOpen}
-        title="Ask Kamel's assistant"
+        title="Ask Kamel AI"
       >
-        <MessageCircle size={20} strokeWidth={1.75} aria-hidden="true" />
+        <Orb size={52} />
+        <span className="kai-launcher__label">Ask Kamel AI</span>
       </button>
 
-      {/* Chatbot Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, y: 15, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 15, scale: 0.96 }}
+            initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: 18, scale: 0.96, filter: 'blur(4px)' }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-label="Kamel AI assistant"
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="fixed bottom-4 right-4 md:bottom-6 md:right-6 w-[calc(100vw-32px)] md:w-[370px] h-[min(520px,calc(100dvh-80px))] bg-paper border border-line rounded-lg shadow-2xl flex flex-col z-50 overflow-hidden font-sans"
+            className={`kai-panel${wide ? ' is-wide' : ''}`}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-line bg-sand">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-paper rounded-full flex items-center justify-center border border-line">
-                  <MessageCircle size={15} className="text-ink" />
-                </div>
-                <div>
-                  <h3 className="text-ink font-serif text-base leading-tight">Kamel Assistant</h3>
-                  <p className="text-muted text-[11px] tracking-wide">Portfolio guide</p>
-                </div>
+            <div className="kai-head">
+              <Orb size={38} thinking={isTyping} />
+              <div className="kai-head__text">
+                <h3>Kamel AI</h3>
+                <p><span className="kai-live" aria-hidden="true" /> {isTyping ? 'Thinking…' : 'Online · answers instantly'}</p>
               </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={startNewChat}
-                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-line/50 text-muted hover:text-ink transition-colors cursor-pointer"
-                  aria-label="Start a new chat"
-                  title="New chat"
-                >
-                  <RotateCcw size={14} />
+              <div className="kai-head__btns">
+                <button type="button" onClick={startNewChat} aria-label="Start a new chat" title="New chat"><RotateCcw size={15} /></button>
+                <button type="button" className="kai-only-desktop" onClick={() => setWide((w) => !w)} aria-label={wide ? 'Make the chat smaller' : 'Make the chat bigger'} title={wide ? 'Smaller' : 'Bigger'}>
+                  {wide ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
                 </button>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-line/50 text-muted hover:text-ink transition-colors cursor-pointer"
-                  aria-label="Close Kamel AI assistant"
-                >
-                  <X size={16} />
-                </button>
+                <button type="button" onClick={() => setIsOpen(false)} aria-label="Close Kamel AI assistant"><X size={17} /></button>
               </div>
             </div>
 
-            {/* Messages Area */}
-            <div
-              aria-live="polite"
-              aria-relevant="additions text"
-              data-lenis-prevent
-              className="flex-1 overflow-y-auto p-4 flex flex-col gap-3.5 scrollbar-thin"
-            >
-              {messages.map((msg) => (
-                <div 
-                  key={msg.id} 
-                  className={`flex w-full ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`flex gap-2.5 max-w-[85%] ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
-                    <div className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-sand border border-line text-ink text-xs mt-auto">
-                      {msg.type === 'bot' ? <MessageCircle size={12} /> : <User size={12} />}
-                    </div>
+            <div ref={listRef} className="kai-list" aria-live="polite" aria-relevant="additions" data-lenis-prevent>
+              {fresh && (
+                <motion.div className="kai-welcome" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
+                  <Orb size={64} />
+                  <h4>Hi, I'm Kamel AI</h4>
+                  <p>Ask me anything about Kamel's work, getting a website built, or his free football league tools.</p>
+                  <div className="kai-starters">
+                    {STARTERS.map((s, i) => (
+                      <motion.button
+                        key={s.label}
+                        type="button"
+                        onClick={() => handleSendMessage(s.q)}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.15 + i * 0.06 }}
+                      >
+                        {s.icon}
+                        <span>{s.label}</span>
+                      </motion.button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
 
-                    <div
-                      className={`p-3 rounded-xl text-xs sm:text-sm leading-relaxed ${
-                        msg.type === 'user' 
-                          ? 'bg-ink text-paper rounded-br-xs' 
-                          : 'bg-sand border border-line text-ink rounded-bl-xs'
-                      } break-words`}
-                    >
-                      {formatMessage(msg.text)}
+              {messages.filter((m) => m.id !== 'welcome').map((msg) => {
+                const typing = msg.id === typingId;
+                return (
+                  <motion.div
+                    key={msg.id}
+                    className={`kai-msg kai-msg--${msg.type}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22 }}
+                  >
+                    {msg.type === 'bot' && <Orb size={26} />}
+                    <div className="kai-msg__col">
+                      <div className="kai-bubble">
+                        {msg.type === 'bot' ? (
+                          <Typed text={msg.text} animate={!!msg.animate && typing} onDone={() => typing && setTypingId(null)} onTick={scrollDown} />
+                        ) : (
+                          msg.text
+                        )}
+                      </div>
+                      {msg.type === 'bot' && !typing && (
+                        <>
+                          {!!msg.actions?.length && (
+                            <div className="kai-actions">
+                              {msg.actions.map((a) => (
+                                <a
+                                  key={a.href + a.label}
+                                  href={a.href}
+                                  target={a.external ? '_blank' : undefined}
+                                  rel={a.external ? 'noopener noreferrer' : undefined}
+                                  download={a.download ? '' : undefined}
+                                  className="kai-action"
+                                  onClick={() => { if (a.href.startsWith('/#')) setIsOpen(false); }}
+                                >
+                                  {a.download ? <Download size={13} aria-hidden="true" /> : <ArrowUpRight size={13} aria-hidden="true" />}
+                                  {a.label}
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                          <button type="button" className="kai-copy" onClick={() => copy(msg)} aria-label="Copy answer">
+                            {copied === msg.id ? <Check size={12} /> : <Copy size={12} />} {copied === msg.id ? 'Copied' : 'Copy'}
+                          </button>
+                        </>
+                      )}
                     </div>
-                  </div>
-                </div>
-              ))}
-              
+                  </motion.div>
+                );
+              })}
+
               {isTyping && (
-                <div className="flex w-full justify-start">
-                  <div className="flex gap-2.5 max-w-[85%]">
-                    <div className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-sand border border-line text-ink text-xs mt-auto">
-                      <MessageCircle size={12} />
-                    </div>
-                    <div role="status" className="p-3 rounded-xl rounded-bl-xs bg-sand border border-line flex items-center gap-1.5">
-                      <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: 0 }} className="w-1.5 h-1.5 bg-ink rounded-full" />
-                      <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: 0.2 }} className="w-1.5 h-1.5 bg-ink rounded-full" />
-                      <motion.div animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 0.9, repeat: Infinity, delay: 0.4 }} className="w-1.5 h-1.5 bg-ink rounded-full" />
-                    </div>
-                  </div>
+                <div className="kai-msg kai-msg--bot" role="status">
+                  <Orb size={26} thinking />
+                  <div className="kai-thinking"><span>Thinking</span><i /><i /><i /></div>
                 </div>
               )}
 
-              {/* Suggestions (only when fresh chat) */}
-              {messages.length === 1 && !isTyping && (
-                <div className="flex flex-col gap-1.5 mt-2">
-                  {INITIAL_SUGGESTIONS.map((suggestion, i) => (
-                    <button
-                      key={i}
-                      onClick={() => handleSendMessage(suggestion)}
-                      className="text-left text-xs text-ink bg-sand/70 hover:bg-sand border border-line p-2 rounded-lg transition-colors cursor-pointer"
-                    >
-                      {suggestion}
-                    </button>
+              {!isTyping && !typingId && lastBot?.followUps && lastBot.id === messages[messages.length - 1]?.id && (
+                <div className="kai-follow" aria-label="Suggested questions">
+                  {lastBot.followUps.map((f) => (
+                    <button key={f} type="button" onClick={() => handleSendMessage(f)}>{f}</button>
                   ))}
                 </div>
               )}
-              <div ref={messagesEndRef} />
             </div>
 
-            {/* Input Area */}
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 handleSendMessage(inputValue);
               }}
-              className="p-3 border-t border-line bg-sand"
+              className="kai-input"
             >
-              <div className="relative flex items-center">
-                <input
+              <div className="kai-input__box">
+                <textarea
                   ref={inputRef}
-                  type="text"
+                  rows={1}
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  disabled={isTyping}
+                  onChange={(e) => setInputValue(e.target.value.slice(0, 600))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage(inputValue);
+                    }
+                  }}
                   aria-label="Ask Kamel AI a question"
-                  placeholder={isTyping ? 'Thinking…' : 'Ask a question…'}
-                  className="w-full bg-paper text-ink text-xs sm:text-sm placeholder:text-muted/70 rounded-full pl-3.5 pr-10 py-2.5 border border-line focus:outline-none focus:border-ink transition-colors"
+                  placeholder={listening ? 'Listening…' : 'Ask anything…'}
                 />
-                <button
-                  type="submit"
-                  disabled={!inputValue.trim() || isTyping}
-                  className="absolute right-1.5 w-7 h-7 flex items-center justify-center bg-ink rounded-full text-paper hover:bg-ink-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Send Message"
-                >
-                  <Send size={12} />
+                {Speech && (
+                  <button type="button" className={`kai-mic${listening ? ' is-on' : ''}`} onClick={toggleMic} aria-label={listening ? 'Stop voice input' : 'Speak your question'} aria-pressed={listening}>
+                    {listening ? <MicOff size={16} /> : <Mic size={16} />}
+                  </button>
+                )}
+                <button type="submit" className="kai-send" disabled={!inputValue.trim() || isTyping} aria-label="Send message">
+                  <ArrowUp size={17} />
                 </button>
               </div>
+              <p className="kai-foot">Answers come from Kamel's portfolio. For anything else, message him directly.</p>
             </form>
-            
           </motion.div>
         )}
       </AnimatePresence>

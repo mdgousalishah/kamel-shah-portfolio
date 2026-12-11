@@ -46,6 +46,7 @@ export default function CommandPalette() {
       })),
       { id: 'p-hire', group: 'Pages', label: 'Hire me for a website', hint: '/hire', run: () => go('/hire') },
       { id: 'p-rec', group: 'Pages', label: 'For recruiters', hint: '/recruiters', run: () => go('/recruiters') },
+      { id: 'p-league', group: 'Pages', label: 'Football league tools', hint: '/league', run: () => go('/league') },
       { id: 'p-case', group: 'Pages', label: 'CampusOne case study', hint: '/work/campusone', run: () => go('/work/campusone') },
       { id: 'p-prof', group: 'Pages', label: 'Full profile', hint: '/kamel-shah', run: () => go('/kamel-shah') },
       {

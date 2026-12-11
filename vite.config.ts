@@ -58,6 +58,7 @@ export default defineConfig(({ mode }) => {
           campusone: path.resolve(__dirname, 'work/campusone/index.html'),
           recruiters: path.resolve(__dirname, 'recruiters/index.html'),
           hire: path.resolve(__dirname, 'hire/index.html'),
+          league: path.resolve(__dirname, 'league/index.html'),
         },
         output: {
           manualChunks(id) {

@@ -1,0 +1,131 @@
+import { useEffect, useState } from 'react';
+
+/** Data model for the /league tools. Everything is saved in this browser (localStorage). */
+
+export type Stats = { pac: number; sho: number; pas: number; dri: number; def: number; phy: number };
+export type CardTheme = 'gold' | 'royal' | 'crimson' | 'silver' | 'emerald';
+
+export type Player = {
+  id: string;
+  name: string;
+  rating: number;
+  position: string;
+  stats: Stats;
+  photo?: string; // downscaled data URL
+  photoZoom: number; // 1 = fit
+  photoY: number; // -50..50 (% shift)
+  theme: CardTheme;
+  team: string;
+  showFlag: boolean;
+};
+
+export type Team = { id: string; name: string; short: string; color: string; logo?: string };
+export type Match = { id: string; home: string; away: string; hg: number; ag: number; date: string };
+
+export type League = { name: string; season: string; logo?: string; win: number; draw: number; loss: number };
+
+export type LeagueData = { league: League; teams: Team[]; matches: Match[]; players: Player[] };
+
+export const uid = () => Math.random().toString(36).slice(2, 10);
+
+export const POSITIONS = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'LW', 'RW', 'CF', 'ST'];
+
+export const newPlayer = (): Player => ({
+  id: uid(),
+  name: 'Player Name',
+  rating: 80,
+  position: 'ST',
+  stats: { pac: 80, sho: 78, pas: 72, dri: 79, def: 45, phy: 74 },
+  photoZoom: 1,
+  photoY: 0,
+  theme: 'gold',
+  team: '',
+  showFlag: true,
+});
+
+const DEFAULT: LeagueData = {
+  league: { name: 'Your League', season: '2026', win: 3, draw: 1, loss: 0 },
+  teams: [
+    { id: 't1', name: 'Team A', short: 'TMA', color: '#E8622C' },
+    { id: 't2', name: 'Team B', short: 'TMB', color: '#2F7BEA' },
+    { id: 't3', name: 'Team C', short: 'TMC', color: '#1FA45B' },
+    { id: 't4', name: 'Team D', short: 'TMD', color: '#9B4DE0' },
+  ],
+  matches: [],
+  players: [],
+};
+
+const KEY = 'ks-league-v1';
+
+function load(): LeagueData {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return DEFAULT;
+    const d = JSON.parse(raw) as LeagueData;
+    return { ...DEFAULT, ...d, league: { ...DEFAULT.league, ...d.league } };
+  } catch {
+    return DEFAULT;
+  }
+}
+
+/** League data with automatic saving. `saveError` is set if the browser refuses to store it (e.g. full). */
+export function useLeague() {
+  const [data, setData] = useState<LeagueData>(load);
+  const [saveError, setSaveError] = useState('');
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      setSaveError('');
+    } catch {
+      setSaveError('Could not save in this browser (storage full or blocked). Download a backup to keep your work.');
+    }
+  }, [data]);
+  return { data, setData, saveError };
+}
+
+export type Row = { team: Team; p: number; w: number; d: number; l: number; gf: number; ga: number; gd: number; pts: number; form: ('W' | 'D' | 'L')[] };
+
+/** Points table from match results: points, then goal difference, then goals scored, then name. */
+export function computeTable(d: LeagueData): Row[] {
+  const rows = new Map<string, Row>();
+  d.teams.forEach((t) => rows.set(t.id, { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, form: [] }));
+  const sorted = [...d.matches].sort((a, b) => a.date.localeCompare(b.date));
+  for (const m of sorted) {
+    const h = rows.get(m.home);
+    const a = rows.get(m.away);
+    if (!h || !a) continue;
+    h.p++; a.p++;
+    h.gf += m.hg; h.ga += m.ag; a.gf += m.ag; a.ga += m.hg;
+    if (m.hg > m.ag) { h.w++; a.l++; h.form.push('W'); a.form.push('L'); }
+    else if (m.hg < m.ag) { a.w++; h.l++; a.form.push('W'); h.form.push('L'); }
+    else { h.d++; a.d++; h.form.push('D'); a.form.push('D'); }
+  }
+  const { win, draw, loss } = d.league;
+  return [...rows.values()]
+    .map((r) => ({ ...r, gd: r.gf - r.ga, pts: r.w * win + r.d * draw + r.l * loss, form: r.form.slice(-5) }))
+    .sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.team.name.localeCompare(y.team.name));
+}
+
+/** Read an uploaded image and shrink it so it fits comfortably in browser storage. */
+export function readImage(file: File, max = 640): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('That file is not an image'));
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        // Keep transparency for PNG logos/cut-outs, JPEG for photos.
+        resolve(file.type === 'image/png' || file.type === 'image/webp' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.86));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}

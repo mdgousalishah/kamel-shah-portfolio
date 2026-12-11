@@ -28,6 +28,7 @@ const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
 const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
 const HirePage = lazy(() => import('./pages/HirePage'));
+const LeaguePage = lazy(() => import('./pages/league/LeaguePage'));
 const HomeBackdrop = lazy(() => import('./components/dev/HomeBackdrop'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 
@@ -45,6 +46,7 @@ export default function App() {
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
   const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
   const isHireRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/hire';
+  const isLeagueRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/league';
 
   useEffect(() => {
     const handlePopState = () => {
@@ -109,14 +111,16 @@ export default function App() {
       {!isShowcaseRoute && <a className="skip-link" href="#main-content">Skip to main content</a>}
 
       {/* Thin reading-progress hairline */}
-      {!isShowcaseRoute && !isHireRoute && !isRecruitersRoute && <ScrollProgress />}
+      {!isShowcaseRoute && !isHireRoute && !isRecruitersRoute && !isLeagueRoute && <ScrollProgress />}
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && !isHireRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
-      {isHireRoute ? (
+      {isLeagueRoute ? (
+        <Suspense fallback={<div className="min-h-screen bg-[#10131A]" />}><LeaguePage /></Suspense>
+      ) : isHireRoute ? (
         /* Freelance page for clients */
         <Suspense fallback={<div className="min-h-screen bg-[#10131A]" />}><HirePage /></Suspense>
       ) : isRecruitersRoute ? (
@@ -156,7 +160,7 @@ export default function App() {
       )}
 
       {/* Portfolio assistant */}
-      {!isShowcaseRoute && <Suspense fallback={null}><Chatbot /></Suspense>}
+      {!isShowcaseRoute && !isLeagueRoute && <Suspense fallback={null}><Chatbot /></Suspense>}
     </div>
   );
 }

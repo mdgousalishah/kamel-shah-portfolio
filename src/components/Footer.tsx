@@ -75,6 +75,7 @@ export default function Footer() {
             <p className="text-[#A8A39A]">&copy; {year} Kamel Shah. All rights reserved.</p>
             <a href="/hire" className="transition-colors hover:text-white">Hire me for a website</a>
             <a href="/recruiters" className="transition-colors hover:text-white">For recruiters</a>
+            <a href="/league" className="transition-colors hover:text-white">League tools</a>
             <a href="/kamel-shah" className="transition-colors hover:text-white">Full profile</a>
             <a href="/privacy" className="transition-colors hover:text-white">Privacy policy</a>
           </div>

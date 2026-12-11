@@ -154,7 +154,11 @@ export function TableGraphic({ league, rows, accent }: { league: League; rows: R
 
 export type PosterStyle = 'night' | 'pitch' | 'split';
 export type PosterKind = 'next' | 'result';
-export type PosterInfo = { kind: PosterKind; style: PosterStyle; home?: Team; away?: Team; hg: number; ag: number; title: string; date: string; time: string; venue: string; note: string };
+export type PosterInfo = {
+  kind: PosterKind; style: PosterStyle; home?: Team; away?: Team; hg: number; ag: number; title: string; date: string; time: string; venue: string; note: string;
+  /** Poster header: logo, tournament name and organising committee (fall back to the league settings). */
+  logo?: string; leagueName?: string; committee?: string;
+};
 
 const fmtDate = (d: string) => {
   if (!d) return '';
@@ -204,8 +208,8 @@ export function Poster({ info, league }: { info: PosterInfo; league: League }) {
 
       {/* header */}
       <div style={{ position: 'absolute', top: 96, left: 0, right: 0, textAlign: 'center' }}>
-        {league.logo && <img src={league.logo} alt="" style={{ display: 'block', width: 110, height: 110, objectFit: 'contain', margin: '0 auto 18px' }} />}
-        <div style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', color: accent }}>{league.name}</div>
+        {(info.logo ?? league.logo) && <img src={info.logo ?? league.logo} alt="" style={{ display: 'block', width: 130, height: 130, objectFit: 'contain', margin: '0 auto 18px' }} />}
+        <div style={{ fontFamily: DISPLAY, fontSize: 32, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: accent, padding: '0 60px' }}>{info.leagueName ?? league.name}</div>
         <div style={{ fontFamily: DISPLAY, fontSize: 110, fontWeight: 700, letterSpacing: '-0.045em', lineHeight: 1, marginTop: 14, textShadow: '0 6px 30px rgba(0,0,0,.35)' }}>
           {info.title || (result ? 'Full Time' : 'Next Match')}
         </div>
@@ -246,6 +250,11 @@ export function Poster({ info, league }: { info: PosterInfo; league: League }) {
         )}
         {info.note && <div style={{ marginTop: 14, fontSize: 28, opacity: 0.75 }}>{info.note}</div>}
       </div>
+      {info.committee && (
+        <div style={{ position: 'absolute', left: 60, right: 60, bottom: 40, textAlign: 'center', fontSize: 24, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.8 }}>
+          Organised by {info.committee}
+        </div>
+      )}
     </div>
   );
 }

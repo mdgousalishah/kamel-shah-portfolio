@@ -22,9 +22,9 @@ const today = () => {
 
 const TABS: { id: Tab; label: string; file: string }[] = [
   { id: 'cards', label: 'Player cards', file: 'cards.tsx' },
+  { id: 'setup', label: 'League & teams', file: 'league.json' },
   { id: 'table', label: 'Points table', file: 'table.ts' },
   { id: 'posters', label: 'Match posters', file: 'posters.tsx' },
-  { id: 'setup', label: 'League & teams', file: 'league.json' },
 ];
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
@@ -259,61 +259,110 @@ function TableTool({ data, setData }: { data: LeagueData; setData: (fn: (d: Leag
   );
 }
 
-/* ───────────── Posters ───────────── */
-function PostersTool({ data }: { data: LeagueData }) {
-  const [info, setInfo] = useState<Omit<PosterInfo, 'home' | 'away'> & { homeId: string; awayId: string }>({
-    kind: 'next', style: 'night', homeId: data.teams[0]?.id ?? '', awayId: data.teams[1]?.id ?? '',
-    hg: 0, ag: 0, title: '', date: today(), time: '19:00', venue: '', note: '',
-  });
+/* ───────────── Posters (Canva-style: everything editable right here) ───────────── */
+const shortOf = (name: string) => {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  return (w.length > 1 ? w.map((x) => x[0]).join('') : (w[0] ?? '')).slice(0, 3).toUpperCase() || 'TM';
+};
+type PosterTeam = { name: string; color: string; logo?: string };
+
+function TeamEditor({ label, team, onChange, saved }: { label: string; team: PosterTeam; onChange: (t: PosterTeam) => void; saved: LeagueData['teams'] }) {
+  const [err, setErr] = useState('');
+  return (
+    <div className="lg-team">
+      <div className="lg-team__head">
+        <b>{label}</b>
+        {saved.length > 0 && (
+          <select
+            aria-label={`Pick a saved team for ${label}`}
+            value=""
+            onChange={(e) => {
+              const t = saved.find((x) => x.id === e.target.value);
+              if (t) onChange({ name: t.name, color: t.color, logo: t.logo });
+            }}
+          >
+            <option value="">Pick saved team…</option>
+            {saved.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        )}
+      </div>
+      <div className="lg-team__row">
+        <input aria-label={`${label} name`} value={team.name} maxLength={28} placeholder="Team name" onChange={(e) => onChange({ ...team, name: e.target.value })} />
+        <input aria-label={`${label} colour`} type="color" value={team.color} onChange={(e) => onChange({ ...team, color: e.target.value })} />
+      </div>
+      <Upload1 label="logo" has={!!team.logo} onClear={() => onChange({ ...team, logo: undefined })} onFile={(f) => readImage(f, 500).then((src) => { setErr(''); onChange({ ...team, logo: src }); }, (e: Error) => setErr(e.message))} />
+      {err && <p className="lg-error" role="alert">{err}</p>}
+    </div>
+  );
+}
+
+function PostersTool({ data, setData }: { data: LeagueData; setData: (fn: (d: LeagueData) => LeagueData) => void }) {
+  const pick = (i: number): PosterTeam => {
+    const t = data.teams[i];
+    return t ? { name: t.name, color: t.color, logo: t.logo } : { name: i ? 'Away Team' : 'Home Team', color: i ? '#2F7BEA' : '#E8622C' };
+  };
+  const [home, setHome] = useState<PosterTeam>(() => pick(0));
+  const [away, setAway] = useState<PosterTeam>(() => pick(1));
+  const [info, setInfo] = useState({ kind: 'next' as PosterInfo['kind'], style: 'night' as PosterInfo['style'], hg: 0, ag: 0, title: '', date: today(), time: '19:00', venue: '', note: '' });
+  const [logoErr, setLogoErr] = useState('');
   const set = (patch: Partial<typeof info>) => setInfo((i) => ({ ...i, ...patch }));
-  const home = data.teams.find((t) => t.id === info.homeId);
-  const away = data.teams.find((t) => t.id === info.awayId);
-  const last = [...data.matches].reverse()[0];
+  const setLeague = (patch: Partial<LeagueData['league']>) => setData((d) => ({ ...d, league: { ...d.league, ...patch } }));
+  const toTeam = (t: PosterTeam, id: string) => ({ id, name: t.name || 'Team', short: shortOf(t.name), color: t.color, logo: t.logo });
 
   return (
     <div className="lg-tool">
       <div className="lg-controls">
+        <h3 className="lg-h3">1. Poster top</h3>
+        <div className="lg-field">
+          <span>Logo</span>
+          <div className="lg-inline">
+            {data.league.logo && <img src={data.league.logo} alt="" className="lg-thumb" />}
+            <Upload1 label="logo" has={!!data.league.logo} onClear={() => setLeague({ logo: undefined })} onFile={(f) => readImage(f, 500).then((src) => { setLogoErr(''); setLeague({ logo: src }); }, (e: Error) => setLogoErr(e.message))} />
+          </div>
+          {logoErr && <p className="lg-error" role="alert">{logoErr}</p>}
+        </div>
+        <Field label="Tournament / league name"><input value={data.league.name} maxLength={40} onChange={(e) => setLeague({ name: e.target.value })} /></Field>
+        <Field label="Organised by" hint="(committee name, optional)"><input value={data.league.committee ?? ''} maxLength={48} placeholder="e.g. Youth Sports Committee" onChange={(e) => setLeague({ committee: e.target.value })} /></Field>
+
+        <h3 className="lg-h3">2. Teams</h3>
+        <div className="lg-row2 lg-teams2">
+          <TeamEditor label="Home team" team={home} onChange={setHome} saved={data.teams} />
+          <TeamEditor label="Away team" team={away} onChange={setAway} saved={data.teams} />
+        </div>
+
+        <h3 className="lg-h3">3. Match</h3>
         <div className="lg-seg" role="radiogroup" aria-label="Poster type">
           {([['next', 'Next match'], ['result', 'Match result']] as const).map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={info.kind === k} className={info.kind === k ? 'is-on' : ''} onClick={() => set({ kind: k })}>{l}</button>
           ))}
         </div>
-        <div className="lg-seg" role="radiogroup" aria-label="Poster style">
-          {([['night', 'Night'], ['pitch', 'Pitch'], ['split', 'Team colours']] as const).map(([k, l]) => (
-            <button key={k} type="button" role="radio" aria-checked={info.style === k} className={info.style === k ? 'is-on' : ''} onClick={() => set({ style: k })}>{l}</button>
-          ))}
-        </div>
-        <div className="lg-row2">
-          <Field label="Home team">
-            <select value={info.homeId} onChange={(e) => set({ homeId: e.target.value })}>{data.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-          </Field>
-          <Field label="Away team">
-            <select value={info.awayId} onChange={(e) => set({ awayId: e.target.value })}>{data.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-          </Field>
-        </div>
         {info.kind === 'result' && (
           <div className="lg-row2">
-            <Field label="Home goals"><input type="number" min={0} value={info.hg} onChange={(e) => set({ hg: Math.max(0, Number(e.target.value) || 0) })} /></Field>
-            <Field label="Away goals"><input type="number" min={0} value={info.ag} onChange={(e) => set({ ag: Math.max(0, Number(e.target.value) || 0) })} /></Field>
-            {last && (
-              <button type="button" className="lg-link" onClick={() => set({ homeId: last.home, awayId: last.away, hg: last.hg, ag: last.ag, date: last.date })}>
-                Use the last result from the points table
-              </button>
-            )}
+            <Field label={`${home.name || 'Home'} goals`}><input type="number" min={0} value={info.hg} onChange={(e) => set({ hg: Math.max(0, Number(e.target.value) || 0) })} /></Field>
+            <Field label={`${away.name || 'Away'} goals`}><input type="number" min={0} value={info.ag} onChange={(e) => set({ ag: Math.max(0, Number(e.target.value) || 0) })} /></Field>
           </div>
         )}
-        <Field label="Heading" hint="(empty = automatic)"><input value={info.title} maxLength={22} placeholder={info.kind === 'result' ? 'Full Time' : 'Next Match'} onChange={(e) => set({ title: e.target.value })} /></Field>
+        <Field label="Big heading"><input value={info.title} maxLength={22} placeholder={info.kind === 'result' ? 'Full Time' : 'Next Match'} onChange={(e) => set({ title: e.target.value })} /></Field>
         <div className="lg-row2">
           <Field label="Date"><input type="date" value={info.date} onChange={(e) => set({ date: e.target.value })} /></Field>
           {info.kind === 'next' && <Field label="Kick-off"><input type="time" value={info.time} onChange={(e) => set({ time: e.target.value })} /></Field>}
         </div>
         <Field label="Venue"><input value={info.venue} maxLength={48} placeholder="e.g. Town Turf Ground" onChange={(e) => set({ venue: e.target.value })} /></Field>
         <Field label="Extra line" hint="(optional)"><input value={info.note} maxLength={60} placeholder="e.g. Matchday 5 · Entry free" onChange={(e) => set({ note: e.target.value })} /></Field>
-        <p className="lg-note">Team names, colours and logos come from <b>League &amp; teams</b>.</p>
+
+        <h3 className="lg-h3">4. Style</h3>
+        <div className="lg-seg" role="radiogroup" aria-label="Poster style">
+          {([['night', 'Night'], ['pitch', 'Pitch'], ['split', 'Team colours']] as const).map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={info.style === k} className={info.style === k ? 'is-on' : ''} onClick={() => set({ style: k })}>{l}</button>
+          ))}
+        </div>
       </div>
       <div className="lg-stage">
-        <Scaled width={1080} height={1350} fileName={`${home?.short ?? 'home'}-vs-${away?.short ?? 'away'}-${info.kind}`}>
-          <Poster info={{ ...info, home, away }} league={data.league} />
+        <Scaled width={1080} height={1350} fileName={`${shortOf(home.name)}-vs-${shortOf(away.name)}-${info.kind}`}>
+          <Poster
+            info={{ ...info, home: toTeam(home, 'h'), away: toTeam(away, 'a'), logo: data.league.logo, leagueName: data.league.name, committee: data.league.committee }}
+            league={data.league}
+          />
         </Scaled>
       </div>
     </div>
@@ -357,6 +406,7 @@ function SetupTool({ data, setData }: { data: LeagueData; setData: (fn: (d: Leag
           <Field label="League name"><input value={data.league.name} maxLength={40} onChange={(e) => setLeague({ name: e.target.value })} /></Field>
           <Field label="Season"><input value={data.league.season} maxLength={16} onChange={(e) => setLeague({ season: e.target.value })} /></Field>
         </div>
+        <Field label="Organised by" hint="(committee name, optional)"><input value={data.league.committee ?? ''} maxLength={48} placeholder="e.g. Youth Sports Committee" onChange={(e) => setLeague({ committee: e.target.value })} /></Field>
         <div className="lg-row3">
           <Field label="Points for a win"><input type="number" min={0} value={data.league.win} onChange={(e) => setLeague({ win: Number(e.target.value) || 0 })} /></Field>
           <Field label="Draw"><input type="number" min={0} value={data.league.draw} onChange={(e) => setLeague({ draw: Number(e.target.value) || 0 })} /></Field>
@@ -460,7 +510,7 @@ export default function LeaguePage() {
         <div role="tabpanel">
           {tab === 'cards' && <CardsTool data={data} setData={setData} />}
           {tab === 'table' && <TableTool data={data} setData={setData} />}
-          {tab === 'posters' && <PostersTool data={data} />}
+          {tab === 'posters' && <PostersTool data={data} setData={setData} />}
           {tab === 'setup' && <SetupTool data={data} setData={setData} />}
         </div>
 

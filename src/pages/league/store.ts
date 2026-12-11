@@ -22,7 +22,7 @@ export type Player = {
 export type Team = { id: string; name: string; short: string; color: string; logo?: string };
 export type Match = { id: string; home: string; away: string; hg: number; ag: number; date: string };
 
-export type League = { name: string; season: string; logo?: string; win: number; draw: number; loss: number };
+export type League = { name: string; season: string; logo?: string; committee?: string; win: number; draw: number; loss: number };
 
 export type LeagueData = { league: League; teams: Team[]; matches: Match[]; players: Player[] };
 

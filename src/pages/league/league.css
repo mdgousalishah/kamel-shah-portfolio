@@ -113,3 +113,16 @@
   .lg-result > select:last-child { grid-area: a; }
 }
 @media (prefers-reduced-motion: reduce) { .lg-spin { animation: none; } }
+
+/* Poster editor: team blocks */
+.lg-team { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: #10131a; border: 1px solid var(--d-line); align-content: start; }
+.lg-team__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.lg-team__head b { font-size: .92rem; color: var(--d-text); }
+.lg-team__head select { width: auto !important; min-height: 34px !important; font-size: 13px !important; padding: 0 8px !important; }
+.lg-team__row { display: flex; gap: 8px; }
+.lg-team__row input:not([type='color']) { flex: 1; min-width: 0; width: auto !important; }
+.lg-team .lg-upload .hire-btn { min-height: 40px; padding: 0 12px; font-size: 13.5px; }
+.lg-controls > .lg-h3:not(:first-child) { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--d-line); }
+@media (max-width: 560px) { .lg-teams2 { grid-template-columns: 1fr; } }
+.lg-controls, .lg-stage, .lg-team, .lg-field { min-width: 0; }
+.lg-teams2 { grid-template-columns: 1fr; }

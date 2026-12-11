@@ -1,5 +1,5 @@
 import { ArrowLeft, Copy, ImagePlus, Plus, Trash2, Upload, X } from 'lucide-react';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SITE_CONFIG, whatsappHref } from '../../data/config';
 import { CARD_H, CARD_W, Poster, PlayerCard, TableGraphic, THEME_LIST, type PosterInfo } from './designs';
 import { Badge, Scaled } from './Scaled';
@@ -479,6 +479,14 @@ export default function LeaguePage() {
     setTab(t);
     history.replaceState(null, '', `#${t}`);
   };
+  useEffect(() => {
+    const onHash = () => {
+      const h = window.location.hash.slice(1) as Tab;
+      if (TABS.some((t) => t.id === h)) setTab(h);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   return (
     <div className="dev-page lg-page">
@@ -502,9 +510,18 @@ export default function LeaguePage() {
           <h1 className="hire-h2 lg-title">League tools for organisers</h1>
           <p className="hire-sub">
             Make player cards, keep the points table and create match posters for your tournament — free, in one place.
-            Set up your league and teams once in <button type="button" className="lg-link" onClick={() => go('setup')}>League &amp; teams</button>, then download everything as images for WhatsApp and Instagram.
+            <span className="lg-hide-sm"> Set up your league and teams once in <button type="button" className="lg-link" onClick={() => go('setup')}>League &amp; teams</button>, then download everything as images for WhatsApp and Instagram.</span>
           </p>
           {saveError && <p className="lg-error" role="alert">{saveError}</p>}
+        </div>
+
+        {/* Phones: big, always-visible tool switcher */}
+        <div className="lg-mtabs" role="tablist" aria-label="League tools">
+          {TABS.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'is-on' : ''} onClick={() => go(t.id)}>
+              {t.label}
+            </button>
+          ))}
         </div>
 
         <div role="tabpanel">

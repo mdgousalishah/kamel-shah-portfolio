@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Briefcase, Download, MonitorSmartphone } from 'lucide-react';
 import {
   AnimatePresence,
   motion,
@@ -11,6 +11,7 @@ import {
 } from 'motion/react';
 import { SITE_CONFIG } from '../data/config';
 import { PROJECTS } from '../data/projects';
+import { CERTIFICATIONS } from '../data/certifications';
 import PortraitReveal from '../components/PortraitReveal';
 import { drawArmour } from '../components/heroArmour';
 
@@ -245,15 +246,68 @@ function HeroText() {
           <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
+
+      <HeroPaths />
     </>
   );
 }
 
-function Portrait({ pinned }: { pinned: boolean }) {
+/** Two clear routes for the two kinds of visitors: clients and recruiters. */
+function HeroPaths() {
+  return (
+    <nav aria-label="Start here" className="hero-paths rise d-5">
+      <a href="/hire" className="hero-path">
+        <MonitorSmartphone size={18} aria-hidden="true" className="hero-path__icon" />
+        <span className="hero-path__text">
+          <span className="hero-path__q">Need a website?</span>
+          <span className="hero-path__a">Services &amp; how we work</span>
+        </span>
+        <ArrowUpRight size={16} aria-hidden="true" className="hero-path__arrow" />
+      </a>
+      <a href="/recruiters" className="hero-path">
+        <Briefcase size={18} aria-hidden="true" className="hero-path__icon" />
+        <span className="hero-path__text">
+          <span className="hero-path__q">Hiring?</span>
+          <span className="hero-path__a">One-minute summary</span>
+        </span>
+        <ArrowUpRight size={16} aria-hidden="true" className="hero-path__arrow" />
+      </a>
+    </nav>
+  );
+}
+
+const LIVE_SITES = PROJECTS.filter((p) => p.link).length;
+
+/** Phone/tablet header: round photo, availability and quick numbers. */
+function MobileIntro() {
+  return (
+    <div className="hero-m rise">
+      <div className="hero-m__avatar">
+        <span aria-hidden="true" className="hero-m__ring" />
+        <Portrait variant="round" />
+        <span className="hero-m__dot" title="Available" aria-hidden="true" />
+      </div>
+      <div className="hero-m__meta">
+        <span className="hero-m__pill">
+          <span className="hero-m__pulse" aria-hidden="true" />
+          Available for projects
+        </span>
+        <dl className="hero-m__stats">
+          <div><dt>Projects</dt><dd>{PROJECTS.length}</dd></div>
+          <div><dt>Live sites</dt><dd>{LIVE_SITES}</dd></div>
+          <div><dt>Certificates</dt><dd>{CERTIFICATIONS.length}</dd></div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+function Portrait({ pinned = false, variant = 'card' }: { pinned?: boolean; variant?: 'card' | 'round' }) {
   // The pinned (desktop) portrait is large; phones and tablets get the 600px copy.
   const alt = pinned ? ALT_PORTRAIT : ALT_PORTRAIT_SMALL;
+  const round = variant === 'round';
   return (
-    <div className={`frame unveil aspect-[4/5] ${pinned ? 'hero-portrait--pinned' : ''}`}>
+    <div className={`frame unveil ${round ? 'hero-m__frame' : 'aspect-[4/5]'} ${pinned ? 'hero-portrait--pinned' : ''}`}>
       <PortraitReveal
         alt={alt}
         altLabel="red-lit studio portrait of Mohammed Gous Ali Shah with a holographic armour overlay"
@@ -265,7 +319,7 @@ function Portrait({ pinned }: { pinned: boolean }) {
         <picture>
           <source
             srcSet={`${SITE_CONFIG.images.heroWebpSmall} 600w, ${SITE_CONFIG.images.heroWebp} 1000w`}
-            sizes="(min-width: 1024px) 36vw, (min-width: 640px) 28rem, 92vw"
+            sizes={round ? '9rem' : '(min-width: 1024px) 36vw, (min-width: 640px) 28rem, 92vw'}
             type="image/webp"
           />
           <img
@@ -440,24 +494,28 @@ function MarqueeBand() {
 }
 
 function FlowHero() {
+  const wide = useMediaQuery('(min-width: 1024px)');
   return (
     <>
       <section id="home" aria-labelledby="hero-title" className="relative overflow-hidden">
         <Contours className="hero-contours" />
-        <div className="wrap relative pt-10 pb-12 sm:pt-14 md:pt-16">
+        <div className="wrap relative pt-8 pb-10 sm:pt-12 md:pt-16">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="min-w-0 lg:col-span-7">
+              {!wide && <MobileIntro />}
               <HeroText />
             </div>
-            <figure className="hero-figure relative isolate mx-auto w-full max-w-[26rem] sm:max-w-[28rem] lg:col-span-5 lg:max-w-none">
-              <span aria-hidden="true" className="hero-glow" />
-              <Portrait pinned={false} />
-              <BuildingChip />
-              <figcaption className="rise d-5 mt-3 flex items-center justify-between text-xs text-muted">
-                <span>Md. Gous Ali Shah</span>
-                <span className="font-serif italic">Kamel Shah</span>
-              </figcaption>
-            </figure>
+            {wide && (
+              <figure className="hero-figure relative isolate mx-auto w-full lg:col-span-5">
+                <span aria-hidden="true" className="hero-glow" />
+                <Portrait />
+                <BuildingChip />
+                <figcaption className="rise d-5 mt-3 flex items-center justify-between text-xs text-muted">
+                  <span>Md. Gous Ali Shah</span>
+                  <span className="font-serif italic">Kamel Shah</span>
+                </figcaption>
+              </figure>
+            )}
           </div>
         </div>
       </section>

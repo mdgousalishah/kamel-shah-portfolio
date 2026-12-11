@@ -126,3 +126,24 @@
 @media (max-width: 560px) { .lg-teams2 { grid-template-columns: 1fr; } }
 .lg-controls, .lg-stage, .lg-team, .lg-field { min-width: 0; }
 .lg-teams2 { grid-template-columns: 1fr; }
+
+/* Phones: tool switcher as a 2×2 grid; header tabs hidden */
+.lg-mtabs { display: none; }
+@media (max-width: 700px) {
+  .lg-page .dev-tabs__list { visibility: hidden; }
+  .lg-page .dev-tabs__back span { display: inline; }
+  .lg-mtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -8px 0 20px; position: sticky; top: 53px; z-index: 30; padding: 8px 0; background: var(--d-ground); }
+  .lg-mtabs button { min-height: 46px; border-radius: 12px; border: 1px solid var(--d-line-2); background: var(--d-panel); color: var(--d-muted); font: 600 14px var(--font-sans); cursor: pointer; }
+  .lg-mtabs button.is-on { background: var(--d-k); border-color: var(--d-k); color: #14100c; }
+  .lg-mtabs button:focus-visible { outline: 2px solid var(--d-f); outline-offset: 2px; }
+  .lg-hide-sm { display: none; }
+  .lg-head { padding: 22px 0 18px; }
+  .lg-title { font-size: 2rem; }
+  .lg-controls, .lg-card { padding: 16px; border-radius: 16px; }
+  .lg-preview { max-width: 340px !important; margin: 0 auto; }
+  .lg-page .hire-btn { min-height: 46px; }
+  .lg-teams li { padding: 10px; border-radius: 12px; background: #10131a; border: 1px solid var(--d-line); }
+}
+.lg-team { grid-template-columns: minmax(0, 1fr); }
+.lg-team__head select { max-width: 58%; }
+@media (max-width: 700px) { .lg-teams .lg-short { flex: 0 0 64px !important; } .lg-teams li > input:not([type='color']):not(.lg-short) { flex: 1 1 100%; } }

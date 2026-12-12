@@ -53,7 +53,7 @@ const HEX = 15; // hexagon radius in CSS px
 const REACH = 0.2; // trail influence radius, share of frame width
 const MAX_DOTS = 70;
 const GLYPHS = '01{}</>;=()[]#$*&+:|?ABCDEF';
-const ACCENT = '#E8622C';
+const ACCENT = '#C6F432';
 const INK = '#141413';
 
 const randGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];

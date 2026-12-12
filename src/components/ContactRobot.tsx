@@ -147,7 +147,7 @@ function meterFor(len: number, min: number): { bars: number; label: string } {
 const INK = '#242424';
 const PAPER = '#F8F6F0';
 const IVORY = '#F3F0E8';
-const ACCENT = '#E8622C'; // matches the orange in the logo
+const ACCENT = '#C6F432'; // matches the orange in the logo
 const BLUSH = '#E79A86';
 
 export default function ContactRobot(props: ContactRobotProps) {

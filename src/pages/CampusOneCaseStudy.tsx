@@ -142,8 +142,8 @@ function ArchitectureDiagram() {
           ))}
 
           {/* Supabase */}
-          <rect x={570} y={24} width={360} height={232} rx={12} fill="none" className="stroke-[#E8622C]" strokeWidth={1.5} strokeDasharray="6 5" />
-          <text x={750} y={48} textAnchor="middle" fontSize={13} fontWeight={600} fill="#E8622C">Supabase</text>
+          <rect x={570} y={24} width={360} height={232} rx={12} fill="none" className="stroke-[#C6F432]" strokeWidth={1.5} strokeDasharray="6 5" />
+          <text x={750} y={48} textAnchor="middle" fontSize={13} fontWeight={600} fill="#C6F432">Supabase</text>
           <rect x={595} y={62} width={150} height={52} rx={10} className={box} strokeWidth={1.5} />
           <text x={670} y={93} textAnchor="middle" fontSize={14} fontWeight={600}>Auth</text>
           <rect x={765} y={62} width={145} height={52} rx={10} className={box} strokeWidth={1.5} />
@@ -151,7 +151,7 @@ function ArchitectureDiagram() {
           <text x={837} y={104} textAnchor="middle" fontSize={11} className="fill-[var(--muted)]">Deno</text>
           <rect x={595} y={132} width={315} height={104} rx={10} className={box} strokeWidth={1.5} />
           <text x={752} y={160} textAnchor="middle" fontSize={15} fontWeight={700}>PostgreSQL</text>
-          <text x={752} y={184} textAnchor="middle" fontSize={13} fill="#E8622C" fontWeight={600}>Row-Level Security per school</text>
+          <text x={752} y={184} textAnchor="middle" fontSize={13} fill="#C6F432" fontWeight={600}>Row-Level Security per school</text>
           <text x={752} y={206} textAnchor="middle" fontSize={12} className="fill-[var(--muted)]">5 roles · audit logs · SQL security tests</text>
 
           {/* Outside services */}

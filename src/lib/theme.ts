@@ -6,7 +6,7 @@
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'ks-theme';
-const THEME_COLORS: Record<Theme, string> = { light: '#F3F0E8', dark: '#10131A' };
+const THEME_COLORS: Record<Theme, string> = { light: '#F3F0E8', dark: '#050606' };
 
 const themedRoute = () => {
   const path = window.location.pathname.toLowerCase();

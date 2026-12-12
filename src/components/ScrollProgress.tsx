@@ -19,9 +19,9 @@ export default function ScrollProgress() {
       {!reduce && (
         <motion.span className="fx-ball" style={{ left, rotate, opacity }}>
           <svg viewBox="0 0 24 24" width="18" height="18">
-            <circle cx="12" cy="12" r="11" fill="#F3F5F8" stroke="#0B0E13" strokeWidth="1.2" />
-            <path d="M12 6.6 L16.3 9.7 L14.6 14.6 L9.4 14.6 L7.7 9.7 Z" fill="#0B0E13" />
-            <path d="M12 6.6 V2 M16.3 9.7 L20.6 8 M14.6 14.6 L17.4 19 M9.4 14.6 L6.6 19 M7.7 9.7 L3.4 8" stroke="#0B0E13" strokeWidth="1.2" />
+            <circle cx="12" cy="12" r="11" fill="#F3F5F8" stroke="#020303" strokeWidth="1.2" />
+            <path d="M12 6.6 L16.3 9.7 L14.6 14.6 L9.4 14.6 L7.7 9.7 Z" fill="#020303" />
+            <path d="M12 6.6 V2 M16.3 9.7 L20.6 8 M14.6 14.6 L17.4 19 M9.4 14.6 L6.6 19 M7.7 9.7 L3.4 8" stroke="#020303" strokeWidth="1.2" />
           </svg>
         </motion.span>
       )}

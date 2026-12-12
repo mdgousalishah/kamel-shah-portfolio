@@ -1,12 +1,12 @@
 /* Kamel AI — futuristic assistant. Always dark, matches the developer design. */
 .kai-launcher, .kai-panel {
-  --k-bg: #0E1118;
-  --k-panel: rgba(19, 23, 32, 0.92);
+  --k-bg: #080909;
+  --k-panel: rgba(14, 16, 16, 0.92);
   --k-line: rgba(255, 255, 255, 0.08);
-  --k-text: #E6E8EE;
-  --k-muted: #8B93A7;
-  --k-dim: #5C6577;
-  --k-orange: #F0884F;
+  --k-text: #F5F3EF;
+  --k-muted: #8E8B85;
+  --k-dim: #5E5C58;
+  --k-orange: #C6F432;
   --k-blue: #7AB8FF;
   --k-violet: #C59BFF;
   font-family: var(--font-sans);
@@ -16,11 +16,11 @@
 .kai-orb { position: relative; display: inline-grid; place-items: center; flex: none; border-radius: 50%; isolation: isolate; }
 .kai-orb::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%; z-index: -2;
-  background: conic-gradient(from 0deg, var(--k-orange, #F0884F), #F2CC60, var(--k-blue, #7AB8FF), var(--k-violet, #C59BFF), var(--k-orange, #F0884F));
+  background: conic-gradient(from 0deg, var(--k-orange, #C6F432), #F2CC60, var(--k-blue, #7AB8FF), var(--k-violet, #C59BFF), var(--k-orange, #C6F432));
   animation: kai-spin 6s linear infinite;
 }
-.kai-orb__core { position: absolute; inset: 2px; border-radius: 50%; z-index: -1; background: radial-gradient(circle at 35% 30%, #2A3142, #0E1118 70%); }
-.kai-orb__icon { color: #fff; filter: drop-shadow(0 0 6px rgba(240, 136, 79, .8)); }
+.kai-orb__core { position: absolute; inset: 2px; border-radius: 50%; z-index: -1; background: radial-gradient(circle at 35% 30%, #2A3142, #080909 70%); }
+.kai-orb__icon { color: #fff; filter: drop-shadow(0 0 6px rgba(198, 244, 50, .8)); }
 .kai-orb.is-thinking::before { animation-duration: 1.4s; }
 .kai-orb.is-thinking .kai-orb__icon { animation: kai-pulse 1s ease-in-out infinite; }
 @keyframes kai-spin { to { transform: rotate(360deg); } }
@@ -31,7 +31,7 @@
   position: fixed; right: 16px; bottom: 16px; z-index: 40; display: inline-flex; align-items: center; gap: 10px;
   padding: 0; border: 0; background: none; cursor: pointer; transition: opacity .2s, transform .25s;
 }
-.kai-launcher .kai-orb { box-shadow: 0 0 0 6px rgba(240, 136, 79, .10), 0 14px 40px -10px rgba(240, 136, 79, .7); }
+.kai-launcher .kai-orb { box-shadow: 0 0 0 6px rgba(198, 244, 50, .10), 0 14px 40px -10px rgba(198, 244, 50, .7); }
 .kai-launcher__label {
   order: -1; padding: 9px 14px; border-radius: 999px; background: rgba(14, 17, 24, .9); border: 1px solid var(--k-line);
   color: var(--k-text); font-size: 13px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px);
@@ -50,15 +50,15 @@
   display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
   background: var(--k-panel); color: var(--k-text);
   border: 1px solid transparent;
-  background-image: linear-gradient(var(--k-panel), var(--k-panel)), linear-gradient(135deg, rgba(240,136,79,.55), rgba(122,184,255,.25) 40%, rgba(197,155,255,.45));
+  background-image: linear-gradient(var(--k-panel), var(--k-panel)), linear-gradient(135deg, rgba(198,244,50,.55), rgba(122,184,255,.25) 40%, rgba(197,155,255,.45));
   background-origin: border-box; background-clip: padding-box, border-box;
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 40px 100px -30px rgba(0,0,0,.85), 0 0 60px -20px rgba(240,136,79,.35);
+  box-shadow: 0 40px 100px -30px rgba(0,0,0,.85), 0 0 60px -20px rgba(198,244,50,.35);
 }
 .kai-panel::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
   background:
-    radial-gradient(420px 220px at 100% 0%, rgba(240,136,79,.12), transparent 70%),
+    radial-gradient(420px 220px at 100% 0%, rgba(198,244,50,.12), transparent 70%),
     radial-gradient(360px 260px at 0% 100%, rgba(122,184,255,.08), transparent 70%);
 }
 .kai-panel > * { position: relative; z-index: 1; }
@@ -83,10 +83,10 @@
 @media (min-width: 900px) { .kai-only-desktop { display: grid !important; } }
 
 /* ── Messages ────────────────────────────────────── */
-.kai-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: #2E3544 transparent; }
+.kai-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: #2A2E2E transparent; }
 
 .kai-welcome { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 10px 6px 4px; }
-.kai-welcome .kai-orb { box-shadow: 0 0 50px -6px rgba(240,136,79,.55); }
+.kai-welcome .kai-orb { box-shadow: 0 0 50px -6px rgba(198,244,50,.55); }
 .kai-welcome h4 { margin: 8px 0 0; font: 700 1.45rem/1.15 var(--font-serif); color: var(--k-text); letter-spacing: -0.02em; }
 .kai-welcome p { margin: 0; max-width: 30ch; color: var(--k-muted); font-size: .92rem; line-height: 1.5; }
 .kai-starters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px; }
@@ -96,7 +96,7 @@
   transition: border-color .2s, background .2s, transform .2s;
 }
 .kai-starters button svg { flex: none; color: var(--k-orange); }
-.kai-starters button:hover { border-color: rgba(240,136,79,.55); background: rgba(240,136,79,.07); transform: translateY(-1px); }
+.kai-starters button:hover { border-color: rgba(198,244,50,.55); background: rgba(198,244,50,.07); transform: translateY(-1px); }
 
 .kai-msg { display: flex; gap: 9px; align-items: flex-end; max-width: 100%; }
 .kai-msg--user { justify-content: flex-end; }
@@ -104,7 +104,7 @@
 .kai-msg--user .kai-msg__col { justify-items: end; }
 .kai-bubble { padding: 11px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .kai-msg--bot .kai-bubble { background: rgba(255,255,255,.045); border: 1px solid var(--k-line); border-bottom-left-radius: 5px; color: #D7DCE6; }
-.kai-msg--user .kai-bubble { background: linear-gradient(135deg, #F0884F, #E8622C); color: #1A0F08; font-weight: 500; border-bottom-right-radius: 5px; }
+.kai-msg--user .kai-bubble { background: linear-gradient(135deg, #D4FF4F, #A9DC22); color: #1A0F08; font-weight: 500; border-bottom-right-radius: 5px; }
 .kai-bubble strong { color: #fff; font-weight: 650; }
 .kai-msg--user .kai-bubble strong { color: inherit; }
 .kai-bubble a { color: var(--k-blue); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
@@ -118,7 +118,7 @@
 .kai-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .kai-action {
   display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid rgba(240,136,79,.45); background: rgba(240,136,79,.08); color: #FFD2B8; font-size: 12.5px; font-weight: 600; text-decoration: none;
+  border: 1px solid rgba(198,244,50,.45); background: rgba(198,244,50,.08); color: #E3FF9A; font-size: 12.5px; font-weight: 600; text-decoration: none;
   transition: background .2s, color .2s;
 }
 .kai-action:hover { background: var(--k-orange); color: #1A0F08; }
@@ -128,7 +128,7 @@
 .kai-thinking { display: inline-flex; align-items: center; gap: 4px; padding: 11px 14px; border-radius: 16px; border-bottom-left-radius: 5px; border: 1px solid var(--k-line); background: rgba(255,255,255,.045); }
 .kai-thinking span {
   margin-right: 4px; font-size: 13px; font-weight: 500;
-  background: linear-gradient(90deg, #5C6577, #E6E8EE, #5C6577); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(90deg, #5E5C58, #F5F3EF, #5E5C58); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: kai-shimmer 1.4s linear infinite;
 }
 .kai-thinking i { width: 5px; height: 5px; border-radius: 50%; background: var(--k-orange); animation: kai-dot 1s infinite; }
@@ -150,7 +150,7 @@
   display: flex; align-items: flex-end; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 16px;
   background: rgba(8,10,14,.6); border: 1px solid var(--k-line); transition: border-color .2s, box-shadow .2s;
 }
-.kai-input__box:focus-within { border-color: rgba(240,136,79,.6); box-shadow: 0 0 0 4px rgba(240,136,79,.12); }
+.kai-input__box:focus-within { border-color: rgba(198,244,50,.6); box-shadow: 0 0 0 4px rgba(198,244,50,.12); }
 .kai-input textarea {
   flex: 1; min-width: 0; max-height: 120px; padding: 9px 0; resize: none; border: 0; outline: none; background: transparent;
   color: var(--k-text); font: 400 15px/1.4 var(--font-sans); field-sizing: content;
@@ -161,7 +161,7 @@
 .kai-mic:hover { color: var(--k-text); background: rgba(255,255,255,.06); }
 .kai-mic.is-on { color: #fff; background: #DC2626; animation: kai-rec 1.2s infinite; }
 @keyframes kai-rec { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
-.kai-send { background: linear-gradient(135deg, #F0884F, #E8622C); color: #1A0F08; }
+.kai-send { background: linear-gradient(135deg, #D4FF4F, #A9DC22); color: #1A0F08; }
 .kai-send:disabled { opacity: .35; cursor: not-allowed; }
 .kai-foot { margin: 7px 2px 0; text-align: center; font-size: 10.5px; color: var(--k-dim); }
 
@@ -172,7 +172,7 @@
 /* Launcher orb with eyes that follow the cursor */
 .kai-eyes { --ex: 0px; --ey: 0px; position: relative; display: flex; gap: 6px; transform: translate(calc(var(--ex) * .5), calc(var(--ey) * .5)); }
 .kai-eye { position: relative; width: 11px; height: 14px; border-radius: 50%; background: #F3F5F8; overflow: hidden; animation: kai-blink-eye 5.5s infinite; transform-origin: 50% 50%; }
-.kai-pupil { position: absolute; left: 50%; top: 50%; width: 6px; height: 7px; margin: -3.5px 0 0 -3px; border-radius: 50%; background: #0E1118; transform: translate(var(--ex), var(--ey)); }
+.kai-pupil { position: absolute; left: 50%; top: 50%; width: 6px; height: 7px; margin: -3.5px 0 0 -3px; border-radius: 50%; background: #080909; transform: translate(var(--ex), var(--ey)); }
 .kai-pupil::after { content: ''; position: absolute; left: 1px; top: 1px; width: 2px; height: 2px; border-radius: 50%; background: #fff; }
 @keyframes kai-blink-eye { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 .kai-launcher:hover .kai-eye { height: 12px; }

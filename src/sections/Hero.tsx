@@ -184,10 +184,10 @@ function Signature({ length }: { length: MotionValue<number> }) {
       </defs>
       <path
         d={SIGNATURE_PATH}
-        fill="#E8622C"
+        fill="#C6F432"
         fillRule="evenodd"
         // A thin matching stroke thickens the ink a touch so it reads well at small sizes.
-        stroke="#E8622C"
+        stroke="#C6F432"
         strokeWidth="5"
         strokeLinejoin="round"
         mask={`url(#${mask})`}

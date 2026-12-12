@@ -18,7 +18,7 @@ export const SITE_CONFIG = {
   location: "Parbhani, Maharashtra, India",
   description: "Electronics & Computer Engineering professional focused on frontend web development with React, practical technology solutions, and institutional IT operations.",
   resume: "/Photos/MOHAMMED%20GOUS%20ALI%20SHAH%20RESUME.pdf",
-  logo: "/Photos/optimized/logo.webp",
+  logo: "/Photos/optimized/logo-lime.webp",
   images: {
     hero: "/Photos/hero-portrait.jpg",
     heroWebp: "/Photos/optimized/hero-portrait.webp",

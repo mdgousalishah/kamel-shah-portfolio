@@ -74,8 +74,59 @@ export const PROJECTS: Project[] = [
     imageWebp: "/Photos/optimized/WhatsApp-Bot.webp"
   },
   {
-    id: "decent-apparels",
+    id: "zemprolabs",
     number: "03",
+    title: "Zemprolabs",
+    category: "Agency Website · Digital Product & Growth Studio",
+    tagline: "The agency website for a digital product and growth studio.",
+    tech: ["Astro", "Lenis", "Vercel"],
+    description: [
+      "Built the Zemprolabs website: a studio that builds websites, apps and online stores, then grows them with SEO and ads.",
+      "Designed animated, stacked service cards for web apps, e-commerce, mobile apps, ads, managed ops and ServiceNow.",
+      "Added a client-work showcase and a clear “Start a project” path for businesses in the US, India, UK and GCC."
+    ],
+    link: "https://www.zemprolabs.com/",
+    featured: true,
+    image: "/Photos/Zemprolabs.png",
+    imageWebp: "/Photos/optimized/Zemprolabs.webp"
+  },
+  {
+    id: "baemeds",
+    number: "04",
+    title: "BaeMeds",
+    category: "Medical Equipment eCommerce · Sales & Rental",
+    tagline: "Medical equipment sales and rental, delivered across India.",
+    tech: ["React", "Vite", "Supabase", "Vercel"],
+    description: [
+      "Built an online store for a Hyderabad medical equipment business: oxygen concentrators, BiPAP/CPAP machines, patient monitors and hospital supplies.",
+      "Organised the catalogue by need, with search, product cards, offers and an oxygen and BiPAP rental guide.",
+      "Added trust details customers ask for: GST billing, delivery information, store location on Google Maps and rental FAQs."
+    ],
+    link: "https://www.baemeds.in/",
+    featured: true,
+    image: "/Photos/BaeMeds.png",
+    imageWebp: "/Photos/optimized/BaeMeds.webp"
+  },
+  {
+    id: "auvia",
+    number: "05",
+    title: "Auvia Behavior Centers",
+    category: "Healthcare Website · ABA Therapy",
+    tagline: "A warm, playful website that guides parents to autism therapy.",
+    tech: ["React", "React Router", "Vite", "Vercel"],
+    description: [
+      "Built the website for Auvia Behavior Centers, which provides ABA therapy for children with autism.",
+      "Designed a friendly, colourful interface with an interest form, accepted insurance plans and a “What should I do next?” guide for parents.",
+      "Added a centre map, parent resources and a newsletter sign-up, with a layout that works well on phones."
+    ],
+    link: "https://www.auviatherapy.com/",
+    featured: true,
+    image: "/Photos/Auvia.png",
+    imageWebp: "/Photos/optimized/Auvia.webp"
+  },
+  {
+    id: "decent-apparels",
+    number: "06",
     title: "Decent Apparels",
     category: "Full-Stack eCommerce Platform",
     tagline: "A full-stack storefront for a readymade garment retailer.",
@@ -93,7 +144,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "soap-soul",
-    number: "04",
+    number: "07",
     title: "The Soap & Soul",
     category: "Handmade Skincare & Luxury eCommerce",
     tagline: "An online storefront for a handmade skincare brand.",
@@ -111,7 +162,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "masjid",
-    number: "05",
+    number: "08",
     title: "Masjid Mehtab Ali Shah",
     category: "Community Trust & Institutional Portal",
     tagline: "A clear, fast home online for a community institution.",
@@ -128,7 +179,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "shah-construction",
-    number: "06",
+    number: "09",
     title: "Shah Construction",
     category: "Corporate EPC & Engineering Website",
     tagline: "A corporate web presence for an EPC firm.",
@@ -145,7 +196,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "who-will-pay",
-    number: "07",
+    number: "10",
     title: "Who Will Pay?",
     category: "Interactive Decision & Utility Web App",
     tagline: "Settling the group bill fairly — with a little drama.",

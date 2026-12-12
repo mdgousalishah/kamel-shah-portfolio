@@ -78,6 +78,24 @@ export const CHATBOT_KNOWLEDGE = {
       link: "https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot"
     },
     {
+      name: "Zemprolabs",
+      description: "The website Kamel built for Zemprolabs, a digital product and growth studio (websites, apps, online stores, SEO, ads and ServiceNow). It has animated service cards, a client-work showcase and a clear 'Start a project' path.",
+      technologies: ["Astro", "Lenis", "Vercel"],
+      link: "https://www.zemprolabs.com/"
+    },
+    {
+      name: "BaeMeds",
+      description: "An online store Kamel built for a Hyderabad medical equipment sales and rental business: oxygen concentrators, BiPAP/CPAP, patient monitors and hospital supplies, with a catalogue by need, rental guide, GST billing details, store map and FAQs.",
+      technologies: ["React", "Vite", "Supabase", "Vercel"],
+      link: "https://www.baemeds.in/"
+    },
+    {
+      name: "Auvia Behavior Centers",
+      description: "A website Kamel built for Auvia Behavior Centers, an ABA therapy provider for children with autism: interest form, accepted insurance plans, parent guidance, centre map and newsletter.",
+      technologies: ["React", "React Router", "Vite", "Vercel"],
+      link: "https://www.auviatherapy.com/"
+    },
+    {
       name: "Decent Apparels",
       description: "Full-stack apparel eCommerce platform with responsive interface, Zustand state management, product browsing, cart functionality, and Node/Express/MongoDB REST APIs.",
       technologies: ["React 19", "Vite 6", "Tailwind CSS", "TypeScript", "Node.js", "Express", "MongoDB", "Zustand", "Lucide React"],

@@ -57,7 +57,8 @@
   --line: #1F2323;
   --night: #020303;
   --accent: #C6F432;
-  --font-serif: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Fredoka', 'Quicksand', system-ui, sans-serif;
+  --font-sans: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Smooth colour change when the theme is toggled (class added briefly by the toggle). */
@@ -1368,3 +1369,7 @@ figcaption .gh-cal__day { --cell: 11px; }
 @media (prefers-reduced-motion: reduce) {
   [data-theme='dark'] .btn-primary::before, [data-theme='dark'] .btn-outline::before { transition: none; animation: none; }
 }
+
+/* Quicksand reads thin on black at small sizes — one step heavier for body copy. */
+[data-theme='dark'] body { font-weight: 500; }
+[data-theme='dark'] .font-light { font-weight: 500; }

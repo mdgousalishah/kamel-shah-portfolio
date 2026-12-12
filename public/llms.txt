@@ -26,6 +26,9 @@
 
 - CampusOne: one school ERP with three portals and strict tenant isolation.
 - WhatsApp Booking Bot: customers book appointments on WhatsApp.
+- [Zemprolabs](https://www.zemprolabs.com/): agency website for a digital product and growth studio.
+- [BaeMeds](https://www.baemeds.in/): online store for medical equipment sales and rental in Hyderabad.
+- [Auvia Behavior Centers](https://www.auviatherapy.com/): website for an ABA therapy provider for children with autism.
 - [Decent Apparels](https://decent-apparels.vercel.app/): full-stack storefront for a readymade garment retailer.
 - [The Soap & Soul](https://the-soap-soal.vercel.app/): online storefront for a handmade skincare brand.
 - [Masjid Mehtab Ali Shah](https://anh-parbhani.vercel.app/): website for a community institution.

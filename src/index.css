@@ -1373,3 +1373,7 @@ figcaption .gh-cal__day { --cell: 11px; }
 /* Quicksand reads thin on black at small sizes — one step heavier for body copy. */
 [data-theme='dark'] body { font-weight: 500; }
 [data-theme='dark'] .font-light { font-weight: 500; }
+
+/* Certificate filters scroll sideways on phones without a visible scrollbar. */
+.cert-filters { scrollbar-width: none; }
+.cert-filters::-webkit-scrollbar { display: none; }

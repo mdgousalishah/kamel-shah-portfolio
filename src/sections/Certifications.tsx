@@ -131,7 +131,7 @@ export default function Certifications() {
 
         {/* Filters + quick stats */}
         <div className="mt-12 flex flex-col gap-5 lg:mt-16 lg:flex-row lg:items-center lg:justify-between">
-          <div role="group" aria-label="Filter certificates" className="-mx-1 flex flex-wrap gap-2 px-1">
+          <div role="group" aria-label="Filter certificates" className="cert-filters -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:-mx-1 sm:flex-wrap sm:overflow-visible sm:px-1 sm:pb-0">
             {[{ key: 'all' as FilterKey, label: 'All', count: certificates.length }, ...GROUPS.map((g) => ({ key: g.key as FilterKey, label: g.label, count: g.ids.length }))].map((f) => {
               const on = filter === f.key;
               return (
@@ -140,7 +140,7 @@ export default function Certifications() {
                   type="button"
                   onClick={() => setFilter(f.key)}
                   aria-pressed={on}
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[0.8rem] font-medium transition-colors duration-300 ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[0.8rem] font-medium transition-colors duration-300 ${
                     on ? 'border-ink bg-ink text-ivory' : 'border-line text-muted hover:border-ink hover:text-ink'
                   }`}
                 >
@@ -160,7 +160,7 @@ export default function Certifications() {
           <motion.ul
             ref={gridRef}
             layout
-            className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+            className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3"
           >
             <AnimatePresence mode="popLayout" initial={false}>
               {visible.map((cert, i) => {
@@ -189,24 +189,24 @@ export default function Certifications() {
                       {/* The visible text names the certificate; this just says what the button does. */}
                       <span className="sr-only">View certificate: </span>
                       <Depth strength={5} tilt tiltStrength={4}>
-                      <div className="frame zoom-on-hover relative aspect-[4/3] bg-paper p-3 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.45)]">
+                      <div className="frame zoom-on-hover relative aspect-[4/3] bg-paper p-1.5 sm:p-3 shadow-[0_20px_50px_-36px_rgba(0,0,0,0.45)]">
                         <CertThumb cert={cert} />
                         <span
                           aria-hidden="true"
-                          className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-ivory/90 text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                          className="absolute right-3 top-3 hidden h-8 w-8 sm:inline-flex items-center justify-center rounded-full bg-ivory/90 text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                         >
                           <Maximize2 size={14} />
                         </span>
                       </div>
                       </Depth>
-                      <div className="mt-4 flex items-baseline justify-between gap-4">
-                        <span className="eyebrow truncate">{cert.category || 'Certificate'}</span>
-                        {cert.date && <span className="shrink-0 text-xs text-muted">{cert.date}</span>}
+                      <div className="mt-2.5 flex items-baseline justify-between gap-4 sm:mt-4">
+                        <span className="eyebrow hidden truncate sm:block">{cert.category || 'Certificate'}</span>
+                        {cert.date && <span className="shrink-0 font-mono text-[0.68rem] text-muted sm:font-sans sm:text-xs">{cert.date}</span>}
                       </div>
-                      <h3 className="mt-2 font-serif text-[1.2rem] leading-snug text-ink transition-colors group-hover:text-ink-soft">
+                      <h3 className="mt-1 font-serif text-[0.98rem] leading-tight text-ink transition-colors group-hover:text-ink-soft sm:mt-2 sm:text-[1.2rem] sm:leading-snug">
                         {cert.title}
                       </h3>
-                      <p className="mt-1 text-sm text-muted">{cert.issuer}</p>
+                      <p className="mt-1 text-[0.78rem] leading-snug text-muted sm:text-sm">{cert.issuer}</p>
                     </button>
                   </motion.li>
                 );

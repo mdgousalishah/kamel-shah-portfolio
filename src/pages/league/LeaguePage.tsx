@@ -1,9 +1,10 @@
-import { ArrowLeft, Copy, ImagePlus, Plus, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, Copy, ImagePlus, MessageCircle, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SITE_CONFIG, whatsappHref } from '../../data/config';
-import { CARD_H, CARD_W, Poster, PlayerCard, TableGraphic, THEME_LIST, type PosterInfo } from './designs';
+import { CARD_H, CARD_W, FixturesGraphic, Poster, PlayerCard, TableGraphic, THEME_LIST, type PosterInfo } from './designs';
 import { Badge, Scaled } from './Scaled';
-import { computeTable, newPlayer, POSITIONS, readImage, uid, useLeague, type LeagueData, type Player, type Stats } from './store';
+import { computeTable, generateFixtures, newPlayer, POSITIONS, readImage, uid, useLeague, type Fixture, type LeagueData, type Player, type Stats } from './store';
+import { niceDate, niceTime, reminderMessage, resultMessage, roundMessage, tableMessage, waLink } from './whatsapp';
 import '../../components/dev/dev.css';
 import '../hire/hire.css';
 import './league.css';
@@ -14,7 +15,10 @@ import './league.css';
  * All data stays in the organiser's browser; a backup file moves it between devices.
  */
 
-type Tab = 'cards' | 'table' | 'posters' | 'setup';
+type Tab = 'cards' | 'table' | 'posters' | 'setup' | 'fixtures';
+type SetData = (fn: (d: LeagueData) => LeagueData) => void;
+/** Opens the poster editor already filled in for a fixture or result. */
+type PosterPreset = { homeId: string; awayId: string; date: string; time: string; venue: string; kind: 'next' | 'result'; hg: number; ag: number };
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -23,6 +27,7 @@ const today = () => {
 const TABS: { id: Tab; label: string; file: string }[] = [
   { id: 'cards', label: 'Player cards', file: 'cards.tsx' },
   { id: 'setup', label: 'League & teams', file: 'league.json' },
+  { id: 'fixtures', label: 'Fixtures', file: 'fixtures.ts' },
   { id: 'table', label: 'Points table', file: 'table.ts' },
   { id: 'posters', label: 'Match posters', file: 'posters.tsx' },
 ];
@@ -249,9 +254,10 @@ function TableTool({ data, setData }: { data: LeagueData; setData: (fn: (d: Leag
           </table>
         </div>
         <Field label="Graphic colour"><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} /></Field>
+        {rows.length > 0 && <WaMessage title="Points table message" text={tableMessage(data)} />}
       </div>
       <div className="lg-stage">
-        <Scaled width={1080} height={1350} fileName={`${data.league.name}-points-table`}>
+        <Scaled width={1080} height={1350} fileName={`${data.league.name}-points-table`} caption={tableMessage(data)}>
           <TableGraphic league={data.league} rows={rows} accent={accent} />
         </Scaled>
       </div>
@@ -296,14 +302,17 @@ function TeamEditor({ label, team, onChange, saved }: { label: string; team: Pos
   );
 }
 
-function PostersTool({ data, setData }: { data: LeagueData; setData: (fn: (d: LeagueData) => LeagueData) => void }) {
-  const pick = (i: number): PosterTeam => {
-    const t = data.teams[i];
+function PostersTool({ data, setData, preset }: { data: LeagueData; setData: SetData; preset?: PosterPreset | null }) {
+  const pick = (i: number, id?: string): PosterTeam => {
+    const t = (id && data.teams.find((x) => x.id === id)) || data.teams[i];
     return t ? { name: t.name, color: t.color, logo: t.logo } : { name: i ? 'Away Team' : 'Home Team', color: i ? '#2F7BEA' : '#E8622C' };
   };
-  const [home, setHome] = useState<PosterTeam>(() => pick(0));
-  const [away, setAway] = useState<PosterTeam>(() => pick(1));
-  const [info, setInfo] = useState({ kind: 'next' as PosterInfo['kind'], style: 'night' as PosterInfo['style'], hg: 0, ag: 0, title: '', date: today(), time: '19:00', venue: '', note: '' });
+  const [home, setHome] = useState<PosterTeam>(() => pick(0, preset?.homeId));
+  const [away, setAway] = useState<PosterTeam>(() => pick(1, preset?.awayId));
+  const [info, setInfo] = useState({
+    kind: (preset?.kind ?? 'next') as PosterInfo['kind'], style: 'night' as PosterInfo['style'], hg: preset?.hg ?? 0, ag: preset?.ag ?? 0, title: '',
+    date: preset?.date ?? today(), time: preset?.time ?? '19:00', venue: preset?.venue ?? '', note: '',
+  });
   const [logoErr, setLogoErr] = useState('');
   const set = (patch: Partial<typeof info>) => setInfo((i) => ({ ...i, ...patch }));
   const setLeague = (patch: Partial<LeagueData['league']>) => setData((d) => ({ ...d, league: { ...d.league, ...patch } }));
@@ -358,12 +367,196 @@ function PostersTool({ data, setData }: { data: LeagueData; setData: (fn: (d: Le
         </div>
       </div>
       <div className="lg-stage">
-        <Scaled width={1080} height={1350} fileName={`${shortOf(home.name)}-vs-${shortOf(away.name)}-${info.kind}`}>
+        <Scaled
+          width={1080}
+          height={1350}
+          fileName={`${shortOf(home.name)}-vs-${shortOf(away.name)}-${info.kind}`}
+          caption={info.kind === 'result'
+            ? `*${data.league.name}* — Full time\n*${home.name} ${info.hg} – ${info.ag} ${away.name}*`
+            : `*${data.league.name}* — ${info.title || 'Next match'}\n*${home.name}* vs *${away.name}*\n📅 ${niceDate(info.date)} · ${niceTime(info.time)}${info.venue ? `\n📍 ${info.venue}` : ''}`}
+        >
           <Poster
             info={{ ...info, home: toTeam(home, 'h'), away: toTeam(away, 'a'), logo: data.league.logo, leagueName: data.league.name, committee: data.league.committee }}
             league={data.league}
           />
         </Scaled>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── WhatsApp message box ───────────── */
+function WaMessage({ title, text }: { title: string; text: string }) {
+  const [value, setValue] = useState(text);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setValue(text), [text]);
+  return (
+    <div className="lg-wa-box">
+      <div className="lg-wa-box__head">
+        <MessageCircle size={16} aria-hidden="true" />
+        <b>{title}</b>
+      </div>
+      <textarea aria-label={title} value={value} onChange={(e) => setValue(e.target.value)} rows={Math.min(12, value.split('\n').length + 1)} />
+      <div className="lg-actions">
+        <a className="hire-btn lg-wa" href={waLink(value)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" /> Open in WhatsApp</a>
+        <button
+          type="button"
+          className="hire-btn"
+          onClick={() => navigator.clipboard?.writeText(value).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }, () => undefined)}
+        >
+          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {copied ? 'Copied' : 'Copy text'}
+        </button>
+      </div>
+      <p className="lg-note">Pick your group or contact in WhatsApp and press send. You can edit the text above first.</p>
+    </div>
+  );
+}
+
+/* ───────────── Fixtures ───────────── */
+function FixtureRow({ f, data, setData, onPoster }: { f: Fixture; data: LeagueData; setData: SetData; onPoster: (p: PosterPreset) => void }) {
+  const result = data.matches.find((m) => m.fixtureId === f.id);
+  const [hg, setHg] = useState(0);
+  const [ag, setAg] = useState(0);
+  const [edit, setEdit] = useState(false);
+  const name = (id: string) => data.teams.find((t) => t.id === id)?.name ?? 'TBC';
+  const update = (patch: Partial<Fixture>) => setData((d) => ({ ...d, fixtures: d.fixtures.map((x) => (x.id === f.id ? { ...x, ...patch } : x)) }));
+  const save = () => setData((d) => ({ ...d, matches: [...d.matches, { id: uid(), home: f.home, away: f.away, hg, ag, date: f.date, fixtureId: f.id }] }));
+  const undo = () => setData((d) => ({ ...d, matches: d.matches.filter((m) => m.fixtureId !== f.id) }));
+
+  return (
+    <li className={`lg-fx${result ? ' is-played' : ''}`}>
+      <div className="lg-fx__when">
+        {edit ? (
+          <>
+            <input type="date" aria-label="Match date" value={f.date} onChange={(e) => update({ date: e.target.value })} />
+            <input type="time" aria-label="Kick-off" value={f.time} onChange={(e) => update({ time: e.target.value })} />
+          </>
+        ) : (
+          <>
+            <span>{niceDate(f.date)}</span>
+            <b>{niceTime(f.time)}</b>
+          </>
+        )}
+      </div>
+      <div className="lg-fx__teams">
+        <span>{name(f.home)}</span>
+        {result ? <b className="lg-fx__score">{result.hg} – {result.ag}</b> : <em>vs</em>}
+        <span>{name(f.away)}</span>
+      </div>
+      <div className="lg-fx__actions">
+        {result ? (
+          <>
+            <button type="button" className="lg-chipbtn" onClick={() => onPoster({ homeId: f.home, awayId: f.away, date: f.date, time: f.time, venue: f.venue, kind: 'result', hg: result.hg, ag: result.ag })}>Result poster</button>
+            <a className="lg-chipbtn lg-chipbtn--wa" href={waLink(resultMessage(data, result))} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} aria-hidden="true" /> Share result</a>
+            <button type="button" className="lg-chipbtn" onClick={undo} aria-label="Remove this result">Undo result</button>
+          </>
+        ) : (
+          <>
+            <span className="lg-fx__score-in">
+              <input type="number" min={0} aria-label={`${name(f.home)} goals`} value={hg} onChange={(e) => setHg(Math.max(0, Number(e.target.value) || 0))} />
+              <span>–</span>
+              <input type="number" min={0} aria-label={`${name(f.away)} goals`} value={ag} onChange={(e) => setAg(Math.max(0, Number(e.target.value) || 0))} />
+              <button type="button" className="lg-chipbtn lg-chipbtn--on" onClick={save}>Save score</button>
+            </span>
+            <button type="button" className="lg-chipbtn" onClick={() => onPoster({ homeId: f.home, awayId: f.away, date: f.date, time: f.time, venue: f.venue, kind: 'next', hg: 0, ag: 0 })}>Poster</button>
+            <a className="lg-chipbtn lg-chipbtn--wa" href={waLink(reminderMessage(data, f))} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} aria-hidden="true" /> Reminder</a>
+            <button type="button" className="lg-icon lg-icon--sm" onClick={() => setEdit((v) => !v)} aria-label={edit ? 'Done editing date and time' : 'Change date or time'} title="Change date or time">
+              {edit ? <Check size={14} /> : <Pencil size={14} />}
+            </button>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function FixturesTool({ data, setData, onPoster }: { data: LeagueData; setData: SetData; onPoster: (p: PosterPreset) => void }) {
+  const [o, setO] = useState({ start: today(), daysBetween: 7, firstKickoff: '17:00', gapMinutes: 60, venue: '', doubleRound: false });
+  const rounds = useMemo(() => [...new Set(data.fixtures.map((f) => f.round))].sort((a, b) => a - b), [data.fixtures]);
+  const nextRound = rounds.find((r) => data.fixtures.some((f) => f.round === r && !data.matches.some((m) => m.fixtureId === f.id))) ?? rounds[0] ?? 1;
+  const [round, setRound] = useState(nextRound);
+  const [accent, setAccent] = useState('#F0884F');
+  const shown = rounds.includes(round) ? round : nextRound;
+  const roundFixtures = data.fixtures.filter((f) => f.round === shown);
+  const enough = data.teams.length >= 2;
+  const perRound = Math.floor(data.teams.length / 2);
+  const totalRounds = (data.teams.length % 2 ? data.teams.length : data.teams.length - 1) * (o.doubleRound ? 2 : 1);
+
+  const create = () => {
+    if (data.fixtures.length && !window.confirm('Replace the current fixtures? Results already saved stay in the points table.')) return;
+    const list = generateFixtures(data.teams.map((t) => t.id), o);
+    setData((d) => ({ ...d, fixtures: list }));
+    setRound(1);
+  };
+
+  const generator = (
+    <div className="lg-controls">
+      <h3 className="lg-h3"><CalendarDays size={18} aria-hidden="true" /> Create the match schedule</h3>
+      <p className="lg-note">
+        Every team plays every other team{o.doubleRound ? ' twice (home and away)' : ' once'}. With your {data.teams.length} teams that's{' '}
+        <b>{totalRounds} matchdays</b> with up to {perRound} matches each{data.teams.length % 2 ? ' — one team rests each matchday' : ''}.
+      </p>
+      <div className="lg-row2">
+        <Field label="First matchday"><input type="date" value={o.start} onChange={(e) => setO({ ...o, start: e.target.value })} /></Field>
+        <Field label="Then every">
+          <select value={o.daysBetween} onChange={(e) => setO({ ...o, daysBetween: Number(e.target.value) })}>
+            {[1, 2, 3, 7, 14].map((n) => <option key={n} value={n}>{n === 1 ? 'day' : n === 7 ? 'week' : n === 14 ? '2 weeks' : `${n} days`}</option>)}
+          </select>
+        </Field>
+      </div>
+      <div className="lg-row2">
+        <Field label="First kick-off"><input type="time" value={o.firstKickoff} onChange={(e) => setO({ ...o, firstKickoff: e.target.value })} /></Field>
+        <Field label="Next match starts after">
+          <select value={o.gapMinutes} onChange={(e) => setO({ ...o, gapMinutes: Number(e.target.value) })}>
+            {[30, 45, 60, 75, 90, 120].map((n) => <option key={n} value={n}>{n} minutes</option>)}
+          </select>
+        </Field>
+      </div>
+      <Field label="Ground / venue"><input value={o.venue} maxLength={48} placeholder="e.g. Town Turf Ground" onChange={(e) => setO({ ...o, venue: e.target.value })} /></Field>
+      <label className="lg-check">
+        <input type="checkbox" checked={o.doubleRound} onChange={(e) => setO({ ...o, doubleRound: e.target.checked })} />
+        Play each team twice (home and away)
+      </label>
+      <div className="lg-actions">
+        <button type="button" className="hire-btn hire-btn--primary" disabled={!enough} onClick={create}>
+          {data.fixtures.length ? 'Create new schedule' : 'Create fixtures'}
+        </button>
+      </div>
+      {!enough && <p className="lg-note">Add at least 2 teams in <b>League &amp; teams</b> first.</p>}
+    </div>
+  );
+
+  if (!data.fixtures.length) return <div className="lg-tool">{generator}<div className="lg-stage lg-empty">Your matchday poster appears here after you create the fixtures.</div></div>;
+
+  return (
+    <div className="lg-tool">
+      <div className="lg-controls">
+        <h3 className="lg-h3">Matchdays</h3>
+        <div className="lg-rounds" role="tablist" aria-label="Matchday">
+          {rounds.map((r) => {
+            const done = data.fixtures.filter((f) => f.round === r).every((f) => data.matches.some((m) => m.fixtureId === f.id));
+            return (
+              <button key={r} type="button" role="tab" aria-selected={r === shown} className={`${r === shown ? 'is-on' : ''}${done ? ' is-done' : ''}`} onClick={() => setRound(r)}>
+                {r}{done ? ' ✓' : ''}
+              </button>
+            );
+          })}
+        </div>
+        <ul className="lg-fxlist">
+          {roundFixtures.map((f) => <FixtureRow key={f.id} f={f} data={data} setData={setData} onPoster={onPoster} />)}
+        </ul>
+        <p className="lg-note">Saved scores go straight into the <b>Points table</b>.</p>
+        <WaMessage title={`Matchday ${shown} message`} text={roundMessage(data, shown)} />
+        <details className="lg-details">
+          <summary>Change the schedule</summary>
+          {generator}
+        </details>
+      </div>
+      <div className="lg-stage lg-stage--col">
+        <Scaled width={1080} height={1350} fileName={`${data.league.name}-matchday-${shown}`} caption={roundMessage(data, shown)}>
+          <FixturesGraphic league={data.league} teams={data.teams} fixtures={roundFixtures} round={shown} accent={accent} />
+        </Scaled>
+        <label className="lg-inline lg-colour"><span>Graphic colour</span><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} /></label>
       </div>
     </div>
   );
@@ -475,6 +668,7 @@ export default function LeaguePage() {
   const { data, setData, saveError } = useLeague();
   const initial = (typeof window !== 'undefined' && (window.location.hash.slice(1) as Tab)) || 'cards';
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === initial) ? initial : 'cards');
+  const [preset, setPreset] = useState<{ key: number; value: PosterPreset } | null>(null);
   const go = (t: Tab) => {
     setTab(t);
     history.replaceState(null, '', `#${t}`);
@@ -509,8 +703,8 @@ export default function LeaguePage() {
         <div className="lg-head">
           <h1 className="hire-h2 lg-title">League tools for organisers</h1>
           <p className="hire-sub">
-            Make player cards, keep the points table and create match posters for your tournament — free, in one place.
-            <span className="lg-hide-sm"> Set up your league and teams once in <button type="button" className="lg-link" onClick={() => go('setup')}>League &amp; teams</button>, then download everything as images for WhatsApp and Instagram.</span>
+            Player cards, fixtures, an automatic points table and match posters for your tournament — free, in one place, ready to send on WhatsApp.
+            <span className="lg-hide-sm"> Set up your league and teams once in <button type="button" className="lg-link" onClick={() => go('setup')}>League &amp; teams</button>, then download or send everything straight to WhatsApp.</span>
           </p>
           {saveError && <p className="lg-error" role="alert">{saveError}</p>}
         </div>
@@ -527,7 +721,18 @@ export default function LeaguePage() {
         <div role="tabpanel">
           {tab === 'cards' && <CardsTool data={data} setData={setData} />}
           {tab === 'table' && <TableTool data={data} setData={setData} />}
-          {tab === 'posters' && <PostersTool data={data} setData={setData} />}
+          {tab === 'posters' && <PostersTool key={preset?.key ?? 0} data={data} setData={setData} preset={preset?.value} />}
+          {tab === 'fixtures' && (
+            <FixturesTool
+              data={data}
+              setData={setData}
+              onPoster={(value) => {
+                setPreset({ key: Date.now(), value });
+                go('posters');
+                window.scrollTo({ top: 0 });
+              }}
+            />
+          )}
           {tab === 'setup' && <SetupTool data={data} setData={setData} />}
         </div>
 

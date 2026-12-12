@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Badge, IndiaFlag } from './Scaled';
-import type { CardTheme, League, Player, Row, Team } from './store';
+import type { CardTheme, Fixture, League, Player, Row, Team } from './store';
 
 /* ───────────────────────── Player card (600 × 840) ───────────────────────── */
 
@@ -253,6 +253,59 @@ export function Poster({ info, league }: { info: PosterInfo; league: League }) {
       {info.committee && (
         <div style={{ position: 'absolute', left: 60, right: 60, bottom: 40, textAlign: 'center', fontSize: 24, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.8 }}>
           Organised by {info.committee}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ───────────────────────── Matchday fixtures (1080 × 1350) ───────────────────────── */
+
+export function FixturesGraphic({ league, teams, fixtures, round, accent }: { league: League; teams: Team[]; fixtures: Fixture[]; round: number; accent: string }) {
+  const t = (id: string) => teams.find((x) => x.id === id) ?? { id, name: 'TBC', short: 'TBC', color: '#475569' };
+  const first = fixtures[0];
+  const rowH = Math.min(150, Math.floor(820 / Math.max(fixtures.length, 1)));
+  const badge = Math.min(84, rowH - 34);
+  return (
+    <div style={{ width: 1080, height: 1350, position: 'relative', overflow: 'hidden', color: '#F3F5F8', fontFamily: 'Inter, sans-serif', background: 'linear-gradient(165deg,#121A2B 0%,#0B0F17 55%,#0A0D14 100%)' }}>
+      <div style={{ position: 'absolute', left: -220, bottom: -220, width: 700, height: 700, borderRadius: '50%', background: accent, opacity: 0.16, filter: 'blur(50px)' }} />
+      <div style={{ position: 'absolute', right: 0, top: 0, width: 16, height: 1350, background: accent }} />
+      <div style={{ padding: '72px 80px 0', display: 'flex', alignItems: 'center', gap: 28 }}>
+        {league.logo && <img src={league.logo} alt="" style={{ width: 120, height: 120, objectFit: 'contain', flex: 'none' }} />}
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 600, color: accent, letterSpacing: '0.12em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{league.name}</div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 96, fontWeight: 700, letterSpacing: '-0.045em', lineHeight: 1, whiteSpace: 'nowrap' }}>Matchday {round}</div>
+        </div>
+      </div>
+      {first && (
+        <div style={{ margin: '30px 80px 0', display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 30, fontWeight: 600 }}>
+          <span style={{ padding: '10px 22px', borderRadius: 14, background: 'rgba(255,255,255,.07)', border: '2px solid rgba(255,255,255,.12)' }}>{fmtDate(first.date)}</span>
+          {first.venue && <span style={{ padding: '10px 22px', borderRadius: 14, background: 'rgba(255,255,255,.07)', border: '2px solid rgba(255,255,255,.12)' }}>{first.venue}</span>}
+        </div>
+      )}
+      <div style={{ margin: '40px 80px 0' }}>
+        {fixtures.map((f) => {
+          const h = t(f.home);
+          const a = t(f.away);
+          return (
+            <div key={f.id} style={{ height: rowH, display: 'grid', gridTemplateColumns: '150px 1fr 70px 1fr', alignItems: 'center', gap: 16, borderBottom: '1px solid #1C2333' }}>
+              <span style={{ fontFamily: DISPLAY, fontSize: 34, fontWeight: 700, color: accent }}>{fmtTime(f.time)}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+                <span style={{ flex: 1, minWidth: 0, fontSize: h.name.length > 16 ? 26 : 32, fontWeight: 700, lineHeight: 1.1, textAlign: 'right' }}>{h.name}</span>
+                <Badge name={h.name} short={h.short} color={h.color} logo={h.logo} size={badge} />
+              </span>
+              <span style={{ textAlign: 'center', fontFamily: DISPLAY, fontSize: 30, fontWeight: 700, color: '#8B93A7' }}>VS</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+                <Badge name={a.name} short={a.short} color={a.color} logo={a.logo} size={badge} />
+                <span style={{ flex: 1, minWidth: 0, fontSize: a.name.length > 16 ? 26 : 32, fontWeight: 700, lineHeight: 1.1 }}>{a.name}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {league.committee && (
+        <div style={{ position: 'absolute', left: 80, right: 80, bottom: 52, fontSize: 24, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#8B93A7' }}>
+          Organised by {league.committee}
         </div>
       )}
     </div>

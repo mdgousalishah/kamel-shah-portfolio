@@ -1,17 +1,20 @@
-import { toPng } from 'html-to-image';
-import { Download, Loader2 } from 'lucide-react';
+import { toBlob, toPng } from 'html-to-image';
+import { Download, Loader2, MessageCircle } from 'lucide-react';
+import { shareImage } from './whatsapp';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /**
  * Shows a fixed-size design (e.g. 1080×1350) scaled down to fit its column,
  * and downloads it as a full-size PNG.
  */
-export function Scaled({ width, height, children, fileName, maxWidth = 560 }: { width: number; height: number; children: ReactNode; fileName: string; maxWidth?: number }) {
+export function Scaled({ width, height, children, fileName, maxWidth = 560, caption }: { width: number; height: number; children: ReactNode; fileName: string; maxWidth?: number; caption?: string }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.4);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const [note, setNote] = useState('');
 
   useEffect(() => {
     const el = outer.current;
@@ -20,6 +23,26 @@ export function Scaled({ width, height, children, fileName, maxWidth = 560 }: { 
     ro.observe(el);
     return () => ro.disconnect();
   }, [width]);
+
+  const cleanName = `${fileName.replace(/[^\w-]+/g, '-').replace(/-+/g, '-').toLowerCase() || 'design'}.png`;
+
+  const share = async () => {
+    if (!inner.current) return;
+    setSharing(true);
+    setError('');
+    setNote('');
+    try {
+      await document.fonts?.ready;
+      const blob = await toBlob(inner.current, { width, height, pixelRatio: 1, cacheBust: true, style: { transform: 'none', transformOrigin: '0 0' } });
+      if (!blob) throw new Error('empty');
+      const how = await shareImage(blob, cleanName, caption ?? '');
+      if (how === 'fallback') setNote('Image downloaded — attach it in the WhatsApp chat that just opened.');
+    } catch {
+      setError('Could not create the image. Try again, or use a smaller photo.');
+    } finally {
+      setSharing(false);
+    }
+  };
 
   const download = async () => {
     if (!inner.current) return;
@@ -36,7 +59,7 @@ export function Scaled({ width, height, children, fileName, maxWidth = 560 }: { 
       });
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${fileName.replace(/[^\w-]+/g, '-').replace(/-+/g, '-').toLowerCase() || 'design'}.png`;
+      a.download = cleanName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -54,10 +77,18 @@ export function Scaled({ width, height, children, fileName, maxWidth = 560 }: { 
           {children}
         </div>
       </div>
-      <button type="button" className="hire-btn hire-btn--primary lg-download" onClick={download} disabled={busy}>
-        {busy ? <Loader2 size={17} className="lg-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
-        {busy ? 'Preparing…' : `Download PNG (${width}×${height})`}
-      </button>
+      <div className="lg-export">
+        <button type="button" className="hire-btn hire-btn--primary lg-download" onClick={download} disabled={busy || sharing}>
+          {busy ? <Loader2 size={17} className="lg-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+          {busy ? 'Preparing…' : `Download PNG`}
+        </button>
+        <button type="button" className="hire-btn lg-wa" onClick={share} disabled={busy || sharing}>
+          {sharing ? <Loader2 size={17} className="lg-spin" aria-hidden="true" /> : <MessageCircle size={17} aria-hidden="true" />}
+          {sharing ? 'Preparing…' : 'Send to WhatsApp'}
+        </button>
+      </div>
+      <p className="lg-size">{width}×{height} px</p>
+      {note && <p className="lg-note" role="status">{note}</p>}
       {error && <p className="lg-error" role="alert">{error}</p>}
     </div>
   );

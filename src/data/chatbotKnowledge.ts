@@ -135,7 +135,7 @@ export const CHATBOT_KNOWLEDGE = {
   pages: {
     hire: { url: "/hire", about: "Freelance page for clients: services, live work, a guide to choosing the right website, how the work happens, and a message builder for WhatsApp or email." },
     recruiters: { url: "/recruiters", about: "One-minute summary for hiring teams with resume download, skills, experience, projects and certificates." },
-    league: { url: "/league", about: "Free football league tools for organisers and committees: player rating cards, an automatic points table, and next-match / result posters with team names, logos and the organising committee. Everything downloads as images for WhatsApp and Instagram. Data stays in the organiser's browser, with a backup file." },
+    league: { url: "/league", about: "Free football league tools for organisers and committees: player rating cards, automatic fixtures (round-robin match schedule, once or home and away), an automatic points table, matchday fixture graphics, and next-match / result posters with team names, logos and the organising committee. One-tap WhatsApp: send any graphic straight to WhatsApp, plus ready-written messages for match reminders, matchday fixtures, results and the points table. Everything downloads as images for WhatsApp and Instagram. Data stays in the organiser's browser, with a backup file." },
     caseStudy: { url: "/work/campusone", about: "Detailed CampusOne case study: architecture and key decisions." },
     profile: { url: "/kamel-shah", about: "Full profile page." },
   },
@@ -205,7 +205,7 @@ export function getChatbotReply(query: string): ChatReply {
   // Football league tools
   if (hasAny(q, ['football', 'league', 'tournament', 'turf', 'points table', 'point table', 'player card', 'poster', 'match', 'fixture', 'committee', 'organiser', 'organizer'])) {
     return reply('league',
-      `**Football league tools** — free for organisers and committees:\n\n• **Player cards** with rating, position, stats and photo\n• **Points table** that calculates itself from results\n• **Match posters** (next match and full-time) with your logo, team names and "Organised by"\n\nEverything downloads as images for WhatsApp and Instagram. Need a full website for your league? Kamel can build that too.`,
+      `**Football league tools** — free for organisers and committees:\n\n• **Fixtures** — the full match schedule in one click\n• **Points table** that updates itself from scores\n• **Player cards** with rating, position, stats and photo\n• **Match posters** and **matchday graphics** with your logo and "Organised by"\n• **WhatsApp** — send any graphic in one tap, plus ready-made reminder, result and table messages Need a full website for your league? Kamel can build that too.`,
       [A.league, { label: 'League website on WhatsApp', href: WA('Hi Kamel, I organise a football league and would like a website.'), external: true }]);
   }
 

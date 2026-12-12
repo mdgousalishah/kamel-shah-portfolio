@@ -20,11 +20,12 @@ export type Player = {
 };
 
 export type Team = { id: string; name: string; short: string; color: string; logo?: string };
-export type Match = { id: string; home: string; away: string; hg: number; ag: number; date: string };
+export type Match = { id: string; home: string; away: string; hg: number; ag: number; date: string; fixtureId?: string };
+export type Fixture = { id: string; round: number; home: string; away: string; date: string; time: string; venue: string };
 
 export type League = { name: string; season: string; logo?: string; committee?: string; win: number; draw: number; loss: number };
 
-export type LeagueData = { league: League; teams: Team[]; matches: Match[]; players: Player[] };
+export type LeagueData = { league: League; teams: Team[]; matches: Match[]; players: Player[]; fixtures: Fixture[] };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
@@ -53,6 +54,7 @@ const DEFAULT: LeagueData = {
   ],
   matches: [],
   players: [],
+  fixtures: [],
 };
 
 const KEY = 'ks-league-v1';
@@ -62,7 +64,7 @@ function load(): LeagueData {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT;
     const d = JSON.parse(raw) as LeagueData;
-    return { ...DEFAULT, ...d, league: { ...DEFAULT.league, ...d.league } };
+    return { ...DEFAULT, ...d, league: { ...DEFAULT.league, ...d.league }, fixtures: Array.isArray(d.fixtures) ? d.fixtures : [] };
   } catch {
     return DEFAULT;
   }
@@ -128,4 +130,63 @@ export function readImage(file: File, max = 640): Promise<string> {
     };
     reader.readAsDataURL(file);
   });
+}
+
+export type ScheduleOptions = {
+  start: string; // YYYY-MM-DD
+  daysBetween: number; // days from one round to the next
+  firstKickoff: string; // HH:MM
+  gapMinutes: number; // between matches on the same day
+  venue: string;
+  doubleRound: boolean; // every pair plays home and away
+};
+
+const addDays = (date: string, n: number) => {
+  const d = new Date(`${date}T00:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const addMinutes = (time: string, n: number) => {
+  const [h, m] = time.split(':').map(Number);
+  const t = ((h || 0) * 60 + (m || 0) + n) % (24 * 60);
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+};
+
+/**
+ * Round-robin schedule (circle method): every team plays every other team once
+ * (or twice with doubleRound), one round per match day, no team plays twice in a round.
+ * With an odd number of teams one team rests each round.
+ */
+export function generateFixtures(teamIds: string[], o: ScheduleOptions): Fixture[] {
+  if (teamIds.length < 2) return [];
+  const ids: (string | null)[] = [...teamIds];
+  if (ids.length % 2) ids.push(null); // bye
+  const n = ids.length;
+  const rounds: [string, string][][] = [];
+  let rot = ids.slice(1);
+  for (let r = 0; r < n - 1; r++) {
+    const line = [ids[0], ...rot];
+    const pairs: [string, string][] = [];
+    for (let i = 0; i < n / 2; i++) {
+      const a = line[i];
+      const b = line[n - 1 - i];
+      if (!a || !b) continue;
+      // Alternate home/away so teams don't always play at "home".
+      pairs.push((r + i) % 2 === 0 ? [a, b] : [b, a]);
+    }
+    rounds.push(pairs);
+    rot = [rot[rot.length - 1], ...rot.slice(0, -1)];
+  }
+  const all = o.doubleRound ? [...rounds, ...rounds.map((pairs) => pairs.map(([a, b]) => [b, a] as [string, string]))] : rounds;
+  return all.flatMap((pairs, r) =>
+    pairs.map(([home, away], i) => ({
+      id: uid(),
+      round: r + 1,
+      home,
+      away,
+      date: addDays(o.start, r * Math.max(1, o.daysBetween)),
+      time: addMinutes(o.firstKickoff, i * Math.max(0, o.gapMinutes)),
+      venue: o.venue,
+    })),
+  );
 }

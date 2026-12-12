@@ -3,6 +3,7 @@ import { Headline } from '../components/Motion';
 import { PROJECTS } from '../data/projects';
 import { CERTIFICATIONS } from '../data/certifications';
 import GithubActivity from '../components/GithubActivity';
+import SkillKeyboard from '../components/fx/SkillKeyboard';
 import { ArrowUpRight } from 'lucide-react';
 
 const skillCategories = [
@@ -134,6 +135,7 @@ export default function Skills() {
           </Headline>
 
         <SkillMarquee />
+        <Reveal><SkillKeyboard /></Reveal>
 
         <div className="bento mt-12 lg:mt-16">
           {PROVEN.map((group, i) => (

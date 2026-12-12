@@ -7,6 +7,7 @@ import HeroAbout from './sections/HeroAbout';
 import SmoothScroll from './components/SmoothScroll';
 import { applyTheme, getStoredTheme } from './lib/theme';
 import { startPauseOffscreen } from './lib/pauseOffscreen';
+import { startMagnetic } from './lib/magnetic';
 // Loaded on demand so the home page ships less JavaScript up front.
 const Chatbot = lazy(() => import('./components/Chatbot'));
 // Sections below the hero/About load in their own chunk, right after the first paint.
@@ -32,6 +33,7 @@ const HirePage = lazy(() => import('./pages/HirePage'));
 const LeaguePage = lazy(() => import('./pages/league/LeaguePage'));
 const HomeBackdrop = lazy(() => import('./components/dev/HomeBackdrop'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const CursorSwarm = lazy(() => import('./components/fx/CursorSwarm'));
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,7 @@ export default function App() {
 
   // Looping decorative animations pause while off-screen.
   useEffect(() => startPauseOffscreen(), []);
+  useEffect(() => startMagnetic(), []);
 
   // Profile and showcase pages always stay light; the main page uses the saved theme.
   useEffect(() => {
@@ -151,6 +154,7 @@ export default function App() {
         <>
           <SmoothScroll />
           <Suspense fallback={null}><HomeBackdrop /></Suspense>
+          <Suspense fallback={null}><CursorSwarm /></Suspense>
           <Suspense fallback={null}><CommandPalette /></Suspense>
           <Navigation />
           <main id="main-content" tabIndex={-1} className="relative z-[1] w-full outline-none">

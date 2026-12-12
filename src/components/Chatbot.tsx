@@ -103,6 +103,52 @@ function Typed({ text, animate, onDone, onTick }: { text: string; animate: boole
   );
 }
 
+/** The launcher orb has eyes that follow the cursor and blink now and then. */
+function WatchingOrb() {
+  const eyes = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    const onMove = (e: PointerEvent) => {
+      const el = eyes.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.max(1, Math.hypot(dx, dy));
+      const k = Math.min(1, d / 260);
+      tx = (dx / d) * 3.2 * k;
+      ty = (dy / d) * 3.2 * k;
+    };
+    const tick = () => {
+      x += (tx - x) * 0.18;
+      y += (ty - y) * 0.18;
+      eyes.current?.style.setProperty('--ex', `${x.toFixed(2)}px`);
+      eyes.current?.style.setProperty('--ey', `${y.toFixed(2)}px`);
+      raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <span className="kai-orb kai-orb--eyes" style={{ width: 52, height: 52 }} aria-hidden="true">
+      <span className="kai-orb__core" />
+      <span ref={eyes} className="kai-eyes">
+        <span className="kai-eye"><span className="kai-pupil" /></span>
+        <span className="kai-eye"><span className="kai-pupil" /></span>
+      </span>
+    </span>
+  );
+}
+
 function Orb({ size = 36, thinking = false }: { size?: number; thinking?: boolean }) {
   return (
     <span className={`kai-orb${thinking ? ' is-thinking' : ''}`} style={{ width: size, height: size }} aria-hidden="true">
@@ -283,7 +329,7 @@ export default function Chatbot() {
         aria-expanded={isOpen}
         title="Ask Kamel AI"
       >
-        <Orb size={52} />
+        <WatchingOrb />
         <span className="kai-launcher__label">Ask Kamel AI</span>
       </button>
 

@@ -75,11 +75,28 @@ function useStickyTop(ref: React.RefObject<HTMLElement | null>, preferredTop: nu
   return top;
 }
 
+/** A cover sheet that slides off the screenshot when it scrolls into view ("dust sheet off the car"). */
+function Unveil() {
+  const reduce = useReducedMotion();
+  if (reduce) return null;
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="fx-sheet"
+      initial={{ y: '0%', rotate: 0, opacity: 1 }}
+      whileInView={{ y: '-112%', rotate: -5, opacity: 0.9 }}
+      viewport={{ once: true, amount: 0.45 }}
+      transition={{ duration: 1.15, ease: [0.65, 0, 0.25, 1], delay: 0.15 }}
+    />
+  );
+}
+
 function ProjectImage({ project }: { project: Project }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="frame zoom-on-hover aspect-[16/10] w-full">
+    <div className="frame zoom-on-hover relative aspect-[16/10] w-full">
+      <Unveil />
       {failed ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
           <span className="eyebrow">Screenshot unavailable</span>

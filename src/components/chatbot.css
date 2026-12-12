@@ -168,3 +168,12 @@
 @media (prefers-reduced-motion: reduce) {
   .kai-orb::before, .kai-orb__icon, .kai-caret, .kai-thinking span, .kai-thinking i, .kai-mic.is-on { animation: none !important; }
 }
+
+/* Launcher orb with eyes that follow the cursor */
+.kai-eyes { --ex: 0px; --ey: 0px; position: relative; display: flex; gap: 6px; transform: translate(calc(var(--ex) * .5), calc(var(--ey) * .5)); }
+.kai-eye { position: relative; width: 11px; height: 14px; border-radius: 50%; background: #F3F5F8; overflow: hidden; animation: kai-blink-eye 5.5s infinite; transform-origin: 50% 50%; }
+.kai-pupil { position: absolute; left: 50%; top: 50%; width: 6px; height: 7px; margin: -3.5px 0 0 -3px; border-radius: 50%; background: #0E1118; transform: translate(var(--ex), var(--ey)); }
+.kai-pupil::after { content: ''; position: absolute; left: 1px; top: 1px; width: 2px; height: 2px; border-radius: 50%; background: #fff; }
+@keyframes kai-blink-eye { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.kai-launcher:hover .kai-eye { height: 12px; }
+@media (prefers-reduced-motion: reduce) { .kai-eye { animation: none; } }

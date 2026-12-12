@@ -1331,3 +1331,40 @@ figcaption .gh-cal__day { --cell: 11px; }
   .kb__key:hover .kb__cap { transform: none; }
   .kb__blink { animation: none; }
 }
+
+/* ── Liquid effects ─────────────────────────────────────────── */
+/* Glossy spheres behind the contact form (they merge like drops of water) */
+.fx-liquid { position: absolute; inset: -56px -48px -40px -48px; z-index: -1; width: calc(100% + 96px); height: calc(100% + 96px); pointer-events: none; overflow: visible; opacity: .85; filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+@media (max-width: 1023px) { .fx-liquid { inset: -24px -16px; width: calc(100% + 32px); height: calc(100% + 48px); opacity: .4; } }
+
+/* Liquid buttons: a wobbly drop fills the button from where the cursor came in */
+[data-theme='dark'] .btn-primary,
+[data-theme='dark'] .btn-outline { position: relative; overflow: hidden; isolation: isolate; }
+[data-theme='dark'] .btn-primary::before,
+[data-theme='dark'] .btn-outline::before {
+  content: ''; position: absolute; z-index: -1; left: var(--lx, 50%); top: var(--ly, 50%);
+  width: 260%; aspect-ratio: 1; pointer-events: none;
+  border-radius: 43% 57% 61% 39% / 47% 39% 61% 53%;
+  /* Separate translate / rotate / scale properties so the spin happens in place. */
+  translate: -50% -50%; scale: 0; transform-origin: 50% 50%;
+  transition: scale .6s cubic-bezier(.22, 1, .36, 1);
+  animation: fx-wobble 2.6s linear infinite; animation-play-state: paused;
+}
+[data-theme='dark'] .btn-primary::before { background: #FFC7A6; }
+[data-theme='dark'] .btn-outline::before { background: var(--accent); }
+[data-theme='dark'] .btn-primary:hover,
+[data-theme='dark'] .btn-primary:focus-visible { background: var(--accent); border-color: var(--accent); }
+[data-theme='dark'] .btn-outline:hover,
+[data-theme='dark'] .btn-outline:focus-visible { background: transparent; border-color: var(--accent); color: #14100c; transition: color .2s ease .18s, border-color .2s, transform .25s; }
+[data-theme='dark'] .btn-primary:hover::before,
+[data-theme='dark'] .btn-outline:hover::before,
+[data-theme='dark'] .btn-primary:focus-visible::before,
+[data-theme='dark'] .btn-outline:focus-visible::before { scale: 1; animation-play-state: running; }
+@keyframes fx-wobble {
+  0% { border-radius: 43% 57% 61% 39% / 47% 39% 61% 53%; rotate: 0deg; }
+  50% { border-radius: 58% 42% 38% 62% / 41% 58% 42% 59%; }
+  100% { border-radius: 43% 57% 61% 39% / 47% 39% 61% 53%; rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='dark'] .btn-primary::before, [data-theme='dark'] .btn-outline::before { transition: none; animation: none; }
+}

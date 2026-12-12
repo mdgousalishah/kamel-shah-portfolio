@@ -159,6 +159,7 @@ function Orb({ size = 36, thinking = false }: { size?: number; thinking?: boolea
 }
 
 export default function Chatbot() {
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [wide, setWide] = useState(false);
   const [messages, setMessages] = useState<Message[]>(load);
@@ -337,10 +338,10 @@ export default function Chatbot() {
         {isOpen && (
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, y: 24, scale: 0.94, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: 18, scale: 0.96, filter: 'blur(4px)' }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 1, clipPath: 'circle(26px at calc(100% - 42px) calc(100% - 42px))' }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, clipPath: 'circle(150% at calc(100% - 42px) calc(100% - 42px))' }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 1, clipPath: 'circle(26px at calc(100% - 42px) calc(100% - 42px))', transition: { duration: 0.35, ease: [0.55, 0, 0.75, 0.2] } }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-label="Kamel AI assistant"
             className={`kai-panel${wide ? ' is-wide' : ''}`}

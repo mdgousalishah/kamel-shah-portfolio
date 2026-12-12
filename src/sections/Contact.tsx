@@ -5,6 +5,7 @@ import { ArrowUpRight, CheckCircle, X, Loader2, AlertCircle } from 'lucide-react
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import ContactRobot, { PixelDock, type RobotField } from '../components/ContactRobot';
+import LiquidSpheres from '../components/fx/LiquidSpheres';
 
 // ── Success Toast ─────────────────────────────────────────────────────────────
 
@@ -277,7 +278,8 @@ export default function Contact() {
             </Reveal>
 
             {/* Form */}
-            <Reveal from="right" blur={false} className="lg:col-span-7" delay={0.08}>
+            <Reveal from="right" blur={false} className="relative isolate lg:col-span-7" delay={0.08}>
+              <LiquidSpheres merge={formState === 'success'} />
               <div ref={robotSpotRef} className="relative z-10 -mb-[7px]">
                 <ContactRobot
                   focused={focused}

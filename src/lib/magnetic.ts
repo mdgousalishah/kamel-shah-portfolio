@@ -16,9 +16,15 @@ export function startMagnetic() {
   const onMove = (e: PointerEvent) => {
     const el = (e.target as HTMLElement | null)?.closest<HTMLElement>(SELECTOR) ?? null;
     if (current && current !== el) release(current);
+    const entered = el !== current;
     current = el;
     if (!el) return;
     const r = el.getBoundingClientRect();
+    if (entered) {
+      // Where the cursor came in: the liquid fill starts from this point.
+      el.style.setProperty('--lx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      el.style.setProperty('--ly', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    }
     const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
     const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
     el.style.transition = 'transform .12s ease-out';

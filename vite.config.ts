@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { chatApiRouter } from './src/server/chatApi';
 import { contactApiRouter } from './src/server/contactApi';
 import { getGithubActivity } from './src/server/githubCore';
+import { hireSchema, leagueSchema } from './src/seo/structuredData';
 import { loadEnv } from 'vite';
 import path from 'path';
 import {defineConfig} from 'vite';
@@ -36,6 +37,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        // JSON-LD built from page content (FAQ, services) — see src/seo/structuredData.ts.
+        name: 'portfolio-structured-data',
+        transformIndexHtml(html, ctx) {
+          const file = (ctx.filename || '').replace(/\\/g, '/');
+          if (file.endsWith('/hire/index.html')) return html.replace('</head>', `    ${hireSchema()}\n  </head>`);
+          if (file.endsWith('/league/index.html')) return html.replace('</head>', `    ${leagueSchema()}\n  </head>`);
+          return html;
+        },
+      },
       {
         name: 'portfolio-chat-api',
         configureServer: attachChatApi,

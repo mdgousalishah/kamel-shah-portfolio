@@ -52,9 +52,37 @@ export const PROJECTS: Project[] = [
     imageWebp: "/Photos/optimized/CampusOne.webp"
   },
   {
+    id: "hireloop-ai",
+    number: "02",
+    title: "HireLoop AI",
+    category: "Hiring Platform & Interview Tracker · In development",
+    tagline: "A job board and interview platform where every candidate gets the same fair interview.",
+    tech: [
+      "React 19", "TypeScript", "Vite", "Tailwind CSS v4", "Express 5", "JWT", "bcrypt",
+      "OpenID Connect", "TOTP two-step", "Gemini / OpenAI", "Web Speech API"
+    ],
+    description: [
+      "Building a hiring platform with three portals: candidates find jobs and apply, recruiters run structured interviews, and admins verify companies.",
+      "Generates interview questions with AI for each role and seniority, with an offline question bank as a fallback when no AI key is set.",
+      "Candidates take timed online interviews by typing or speaking; copy and paste are blocked and tab switches are recorded as signals for the recruiter.",
+      "Recruiters score answers on scorecards and compare candidates with a skills heatmap, ranking and a 0–100 match score."
+    ],
+    modules: [
+      { title: "Job board", text: "Search and filters, company pages, apply in two clicks." },
+      { title: "Candidate profile", text: "Resume upload that fills the profile, application tracker." },
+      { title: "AI questions", text: "Technical, behavioural and situational, per role and level." },
+      { title: "Online interviews", text: "Timed answers, voice input, integrity signals." },
+      { title: "Scorecards", text: "1–5 scores, recommendations, AI debrief, CSV export." },
+      { title: "Admin portal", text: "Company verification, two-step sign-in, activity log." }
+    ],
+    featured: true,
+    image: "/Photos/HireLoop.png",
+    imageWebp: "/Photos/optimized/HireLoop.webp"
+  },
+  {
     id: "whatsapp-booking-bot",
     caseStudy: "/work/whatsapp-bot",
-    number: "02",
+    number: "03",
     title: "WhatsApp Booking Bot",
     category: "WhatsApp Automation · Working demo",
     tagline: "Customers book appointments on WhatsApp — even at midnight.",
@@ -75,7 +103,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "zemprolabs",
-    number: "03",
+    number: "04",
     title: "Zemprolabs",
     category: "Agency Website · Digital Product & Growth Studio",
     tagline: "The agency website for a digital product and growth studio.",
@@ -92,7 +120,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "baemeds",
-    number: "04",
+    number: "05",
     title: "BaeMeds",
     category: "Medical Equipment eCommerce · Sales & Rental",
     tagline: "Medical equipment sales and rental, delivered across India.",
@@ -109,7 +137,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "auvia",
-    number: "05",
+    number: "06",
     title: "Auvia Behavior Centers",
     category: "Healthcare Website · ABA Therapy",
     tagline: "A warm, playful website that guides parents to autism therapy.",
@@ -126,7 +154,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "decent-apparels",
-    number: "06",
+    number: "07",
     title: "Decent Apparels",
     category: "Full-Stack eCommerce Platform",
     tagline: "A full-stack storefront for a readymade garment retailer.",
@@ -144,7 +172,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "soap-soul",
-    number: "07",
+    number: "08",
     title: "The Soap & Soul",
     category: "Handmade Skincare & Luxury eCommerce",
     tagline: "An online storefront for a handmade skincare brand.",
@@ -162,7 +190,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "masjid",
-    number: "08",
+    number: "09",
     title: "Masjid Mehtab Ali Shah",
     category: "Community Trust & Institutional Portal",
     tagline: "A clear, fast home online for a community institution.",
@@ -179,7 +207,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "shah-construction",
-    number: "09",
+    number: "10",
     title: "Shah Construction",
     category: "Corporate EPC & Engineering Website",
     tagline: "A corporate web presence for an EPC firm.",
@@ -196,7 +224,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "who-will-pay",
-    number: "10",
+    number: "11",
     title: "Who Will Pay?",
     category: "Interactive Decision & Utility Web App",
     tagline: "Settling the group bill fairly — with a little drama.",

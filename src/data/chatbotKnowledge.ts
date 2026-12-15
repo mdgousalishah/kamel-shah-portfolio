@@ -78,6 +78,11 @@ export const CHATBOT_KNOWLEDGE = {
       link: "https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot"
     },
     {
+      name: "HireLoop AI",
+      description: "A hiring platform Kamel is building (in development): a public job board, candidate profiles with resume upload, AI-generated interview questions per role, timed online interviews with typed or spoken answers and integrity signals, recruiter scorecards with a skills heatmap and match scores, and a secure admin portal with two-step sign-in.",
+      technologies: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Express 5", "JWT", "Gemini / OpenAI"]
+    },
+    {
       name: "Zemprolabs",
       description: "The website Kamel built for Zemprolabs, a digital product and growth studio (websites, apps, online stores, SEO, ads and ServiceNow). It has animated service cards, a client-work showcase and a clear 'Start a project' path.",
       technologies: ["Astro", "Lenis", "Vercel"],

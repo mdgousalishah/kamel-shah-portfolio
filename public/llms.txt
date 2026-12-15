@@ -25,6 +25,7 @@
 ## Projects
 
 - CampusOne: one school ERP with three portals and strict tenant isolation.
+- HireLoop AI (in development): job board and interview platform with AI interview questions, online interviews and recruiter scorecards.
 - WhatsApp Booking Bot: customers book appointments on WhatsApp.
 - [Zemprolabs](https://www.zemprolabs.com/): agency website for a digital product and growth studio.
 - [BaeMeds](https://www.baemeds.in/): online store for medical equipment sales and rental in Hyderabad.

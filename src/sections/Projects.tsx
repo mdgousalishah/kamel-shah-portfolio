@@ -1,377 +1,340 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { PROJECTS, type Project } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
-import HoverPreview from '../components/HoverPreview';
 import LaptopScroll from '../components/LaptopScroll';
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
 const sourceLabel = (url: string) =>
   url.replace(/\/+$/, '') === SITE_CONFIG.socials.github.replace(/\/+$/, '') ? 'GitHub profile' : 'Source code';
 
-/** How many tech tags a card shows before collapsing the rest into "+N". */
-const MAX_TAGS = 6;
-/** Each stacked card sits this many px lower than the one before, so earlier cards peek out on top. */
-const STACK_STEP = 14;
-/** Fixed nav bar height (matches --nav-height in index.css). */
-const NAV_HEIGHT = 68;
-/** Space the pinned project switcher takes above the cards (desktop only). */
-const SWITCHER_SPACE = 76;
-/** Breathing room kept under a card that is pinned by its bottom edge. */
-const BOTTOM_GAP = 16;
-
-const SWITCHER_QUERY = '(min-width: 1024px)';
+const MAX_TAGS = 7;
+const TOTAL = PROJECTS.length;
+const pad = (n: number) => String(n).padStart(2, '0');
+/** Scroll distance (in viewport heights) spent on each project in the pinned 3D gallery. */
+const STEP_VH = 62;
 
 function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const on = () => setMatches(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
   }, [query]);
   return matches;
 }
 
-/**
- * Where a card pins. A card that fits on screen pins just under the nav/switcher
- * (a little lower than the card before it, so earlier cards peek out).
- * A card taller than the screen pins by its bottom edge instead, so it is
- * always read in full before the next card slides over it.
- */
-function useStickyTop(ref: React.RefObject<HTMLElement | null>, preferredTop: number) {
-  const [top, setTop] = useState(preferredTop);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => {
-      const fits = preferredTop + el.offsetHeight <= window.innerHeight - BOTTOM_GAP;
-      setTop(fits ? preferredTop : window.innerHeight - el.offsetHeight - BOTTOM_GAP);
-    };
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    window.addEventListener('resize', update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', update);
-    };
-  }, [ref, preferredTop]);
-
-  return top;
-}
-
-/** A cover sheet that slides off the screenshot when it scrolls into view ("dust sheet off the car"). */
-function Unveil() {
-  const reduce = useReducedMotion();
-  if (reduce) return null;
-  return (
-    <motion.span
-      aria-hidden="true"
-      className="fx-sheet"
-      initial={{ y: '0%', rotate: 0, opacity: 1 }}
-      whileInView={{ y: '-112%', rotate: -5, opacity: 0.9 }}
-      viewport={{ once: true, amount: 0.45 }}
-      transition={{ duration: 1.15, ease: [0.65, 0, 0.25, 1], delay: 0.15 }}
-    />
-  );
-}
-
-function ProjectImage({ project }: { project: Project }) {
+function Shot({ project, eager }: { project: Project; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
-
+  if (failed) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+        <span className="eyebrow">Screenshot unavailable</span>
+        <span className="font-serif text-xl text-ink">{project.title}</span>
+      </div>
+    );
+  }
   return (
-    <div className="frame zoom-on-hover relative aspect-[16/10] w-full">
-      <Unveil />
-      {failed ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
-          <span className="eyebrow">Screenshot unavailable</span>
-          <span className="font-serif text-xl text-ink">{project.title}</span>
-        </div>
-      ) : (
-        <picture>
-          {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
-          <img
-            src={project.image}
-            alt={`Screenshot of the ${project.title} website`}
-            width={1586}
-            height={992}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailed(true)}
-            className="object-contain object-top"
-          />
-        </picture>
-      )}
-    </div>
+    <picture>
+      {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
+      <img
+        src={project.image}
+        alt=""
+        width={1586}
+        height={992}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        draggable={false}
+        onError={() => setFailed(true)}
+      />
+    </picture>
   );
 }
 
-function ProjectModules({ project }: { project: Project }) {
-  if (!project.modules?.length) return null;
-  return (
-    <div className="mt-5">
-      <span className="eyebrow">Key modules</span>
-      <ul className="mt-3 grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
-        {project.modules.map((m) => (
-          <li key={m.title} className="border-t border-line pt-2.5">
-            <span className="block text-[0.8rem] font-semibold text-ink">{m.title}</span>
-            <span className="mt-0.5 block text-[0.78rem] leading-snug text-muted">{m.text}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ProjectBody({ project }: { project: Project }) {
+/** Details of the project in focus; swaps with a short slide when the focus changes. */
+function Details({ project, index }: { project: Project; index: number }) {
   const lines = Array.isArray(project.description) ? project.description : [project.description];
-  const [lead, ...rest] = lines;
-  const shownTags = project.tech.slice(0, MAX_TAGS);
-  const hiddenTags = project.tech.slice(MAX_TAGS);
-
+  const reduce = useReducedMotion();
+  const tags = project.tech.slice(0, MAX_TAGS);
+  const more = project.tech.length - tags.length;
   return (
-    <div className="flex min-w-0 flex-col">
-      <div className="flex items-baseline gap-3">
-        <span className="section-index text-sm">{project.number}</span>
-        <span className="eyebrow">{project.category}</span>
-      </div>
-
-      <h3
-        id={`project-${project.id}`}
-        className="mt-3 font-serif text-[clamp(1.85rem,3.2vw,2.6rem)] leading-[1.06] tracking-[-0.02em] text-ink"
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={project.id}
+        className="pg-details"
+        initial={reduce ? false : { opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce ? undefined : { opacity: 0, y: -12 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       >
-        {project.title}
-      </h3>
-
-      {project.tagline && (
-        <p className="mt-2 font-serif text-[1.1rem] italic leading-snug text-ink-soft">{project.tagline}</p>
-      )}
-
-      <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-soft">{lead}</p>
-
-      {rest.length > 0 && (
-        <ul className="mt-4 space-y-2.5">
-          {rest.map((line) => (
-            <li key={line} className="flex gap-3 text-sm leading-relaxed text-muted">
-              <span
-                aria-hidden="true"
-                className="mt-[0.2em] grid h-[1.15rem] w-[1.15rem] shrink-0 place-items-center rounded-full border border-line bg-ivory text-ink"
-              >
-                <Check size={11} strokeWidth={2.4} />
-              </span>
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
-        {shownTags.map((t) => (
-          <li key={t} className="tag">
-            {t}
-          </li>
-        ))}
-        {hiddenTags.length > 0 && (
-          <li className="tag text-muted" title={hiddenTags.join(', ')}>
-            +{hiddenTags.length} more
-            <span className="sr-only">: {hiddenTags.join(', ')}</span>
-          </li>
-        )}
-      </ul>
-
-      {(project.caseStudy || project.link || project.github) && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {project.caseStudy && (
-            <a
-              href={project.caseStudy}
-              className="btn btn-primary !min-h-[44px] !px-5"
-              aria-label={`Read case study: ${project.title}`}
-            >
-              Read case study
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          )}
-          {project.link && (
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary !min-h-[44px] !px-5"
-              aria-label={`Live site: ${project.title} (opens in a new tab)`}
-            >
-              Live site
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-          )}
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-quiet !min-h-[44px] !px-5"
-              aria-label={`${sourceLabel(project.github)} for ${project.title} (opens in a new tab)`}
-            >
-              {sourceLabel(project.github)}
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+        <div className="pg-details__head">
+          <p className="pg-count" aria-hidden="true">
+            <span>{pad(index + 1)}</span> / {pad(TOTAL)}
+          </p>
+          <p className="eyebrow">{project.category}</p>
+          <h3 id={`project-${project.id}`} className="pg-title">{project.title}</h3>
+          {project.tagline && <p className="pg-tagline">{project.tagline}</p>}
+        </div>
+        <div className="pg-details__body">
+          <p className="pg-lead">{lines[0]}</p>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
+            {tags.map((t) => <li key={t} className="tag">{t}</li>)}
+            {more > 0 && (
+              <li className="tag text-muted" title={project.tech.slice(MAX_TAGS).join(', ')}>
+                +{more}<span className="sr-only"> more: {project.tech.slice(MAX_TAGS).join(', ')}</span>
+              </li>
+            )}
+          </ul>
+          {(project.caseStudy || project.link || project.github) && (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {project.caseStudy && (
+                <a href={project.caseStudy} className="btn btn-primary !min-h-[44px] !px-5" aria-label={`Read case study: ${project.title}`}>
+                  Read case study <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+              {project.link && (
+                <a href={project.link} target="_blank" rel="noopener noreferrer" className={`btn ${project.caseStudy ? 'btn-quiet' : 'btn-primary'} !min-h-[44px] !px-5`} aria-label={`Live site: ${project.title} (opens in a new tab)`}>
+                  Live site <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+              {project.github && (
+                <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn btn-quiet !min-h-[44px] !px-5" aria-label={`${sourceLabel(project.github)} for ${project.title} (opens in a new tab)`}>
+                  {sourceLabel(project.github)} <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+function Controls({ active, go }: { active: number; go: (i: number) => void }) {
+  return (
+    <div className="pg-controls">
+      <button type="button" className="pg-arrow" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous project">
+        <ArrowLeft size={18} aria-hidden="true" />
+      </button>
+      <div className="pg-dots" aria-hidden="true">
+        {PROJECTS.map((p, i) => <span key={p.id} className={i === active ? 'is-on' : ''} />)}
+      </div>
+      <button type="button" className="pg-arrow" onClick={() => go(active + 1)} disabled={active === TOTAL - 1} aria-label="Next project">
+        <ArrowRight size={18} aria-hidden="true" />
+      </button>
     </div>
   );
 }
 
-function ProjectCard({
-  project,
-  index,
-  total,
-  progress,
-  headerSpace,
-}: {
-  project: Project;
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-  headerSpace: number;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const top = useStickyTop(ref, headerSpace + index * STACK_STEP);
+/** Cards placed on a 3D ring from a continuous position `f` (0 … TOTAL-1). */
+function place(el: HTMLElement, d: number, spread: number, flat: boolean) {
+  const a = Math.abs(d);
+  const rot = flat ? 0 : Math.max(-62, Math.min(62, -d * 38));
+  const z = flat ? 0 : -Math.min(a, 4) * 230;
+  const scale = 1 - Math.min(a, 3) * (flat ? 0.08 : 0.04);
+  el.style.transform = `translateX(-50%) translateX(${d * spread}px) translateZ(${z}px) rotateY(${rot}deg) scale(${scale})`;
+  el.style.opacity = String(a > 3.4 ? 0 : 1 - Math.max(0, a - 2.2) * 0.8);
+  el.style.zIndex = String(100 - Math.round(a * 10));
+  el.style.filter = `brightness(${1 - Math.min(a, 2) * 0.28})`;
+  el.style.pointerEvents = a > 3 ? 'none' : 'auto';
+}
 
-  // Earlier cards shrink and dim slightly as later cards slide over them.
-  const targetScale = 1 - (total - 1 - index) * 0.035;
-  const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
-  const shade = useTransform(progress, [index / total, 1], [0, index === total - 1 ? 0 : 0.07]);
+/** Desktop: the gallery pins while you scroll, and scrolling turns the ring. */
+function PinnedGallery({ onActive, goRef }: { onActive: (i: number) => void; goRef: React.MutableRefObject<(i: number) => void> }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+
+  const render = useCallback((p: number) => {
+    const ring = ringRef.current;
+    if (!ring) return;
+    const f = Math.max(0, Math.min(1, p)) * (TOTAL - 1);
+    const cw = cards.current[0]?.offsetWidth ?? ring.clientWidth * 0.45;
+    const spread = Math.min(cw * 0.74, ring.clientWidth * 0.36);
+    cards.current.forEach((el, i) => el && place(el, i - f, spread, false));
+    const a = Math.round(f);
+    setActive((prev) => (prev === a ? prev : a));
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, 'change', render);
+  useEffect(() => {
+    render(scrollYProgress.get());
+    const ro = new ResizeObserver(() => render(scrollYProgress.get()));
+    if (ringRef.current) ro.observe(ringRef.current);
+    return () => ro.disconnect();
+  }, [render, scrollYProgress]);
+  useEffect(() => onActive(active), [active, onActive]);
+
+  const go = useCallback((i: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const idx = Math.max(0, Math.min(TOTAL - 1, i));
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    const run = track.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (run * idx) / (TOTAL - 1) + 2, behavior: 'smooth' });
+  }, []);
+  useEffect(() => { goRef.current = go; }, [go, goRef]);
 
   return (
-    <motion.article
-      ref={ref}
-      aria-labelledby={`project-${project.id}`}
-      className="work-card relative overflow-hidden rounded-[22px] border border-line bg-paper sm:rounded-[28px]"
-      style={{ top, ...(reduce ? {} : { scale, originY: 0 }) }}
-    >
-      <div className="grid w-full grid-cols-1 gap-7 p-5 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10 lg:py-8">
-        <div className="lg:col-span-6">
-          <ProjectBody project={project} />
+    <div ref={trackRef} className="pg-track" style={{ height: `calc(${(TOTAL - 1) * STEP_VH}vh + 100vh)` }}>
+      <div className="pg-stage">
+        <div ref={ringRef} className="pg-ring" role="group" aria-roledescription="carousel" aria-label="Projects">
+          {PROJECTS.map((p, i) => (
+            <button
+              key={p.id}
+              ref={(el) => { cards.current[i] = el; }}
+              type="button"
+              className={`pg-card${i === active ? ' is-active' : ''}`}
+              onClick={() => go(i)}
+              aria-label={`${p.title}${i === active ? ' (showing)' : ''}`}
+              aria-current={i === active ? 'true' : undefined}
+            >
+              <Shot project={p} eager={i < 3} />
+            </button>
+          ))}
         </div>
-        <div className="order-first lg:order-none lg:col-span-6">
-          <ProjectImage project={project} />
-          <ProjectModules project={project} />
+        <div className="wrap pg-bottom">
+          <div aria-live="polite"><Details project={PROJECTS[active]} index={active} /></div>
+          <Controls active={active} go={go} />
         </div>
       </div>
-      {!reduce && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-ink"
-          style={{ opacity: shade }}
-        />
-      )}
-    </motion.article>
+    </div>
+  );
+}
+
+/** Phones, tablets and reduced motion: a swipeable rail; cards turn as they leave the centre. */
+function RailGallery({ onActive, goRef, flat }: { onActive: (i: number) => void; goRef: React.MutableRefObject<(i: number) => void>; flat: boolean }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  const render = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const mid = rail.scrollLeft + rail.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    cards.current.forEach((el, i) => {
+      if (!el) return;
+      const c = el.offsetLeft + el.offsetWidth / 2;
+      const d = (c - mid) / el.offsetWidth;
+      if (Math.abs(d) < bestDist) { bestDist = Math.abs(d); best = i; }
+      const a = Math.abs(d);
+      const inner = el.firstElementChild as HTMLElement | null;
+      if (inner) {
+        inner.style.transform = flat ? '' : `perspective(900px) rotateY(${Math.max(-40, Math.min(40, -d * 32))}deg) scale(${1 - Math.min(a, 1.5) * 0.1})`;
+        inner.style.filter = `brightness(${1 - Math.min(a, 1.5) * 0.3})`;
+      }
+    });
+    setActive((prev) => (prev === best ? prev : best));
+  }, [flat]);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    render();
+    let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+    rail.addEventListener('scroll', on, { passive: true });
+    const ro = new ResizeObserver(on);
+    ro.observe(rail);
+    return () => { rail.removeEventListener('scroll', on); ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [render]);
+  useEffect(() => onActive(active), [active, onActive]);
+
+  const go = useCallback((i: number) => {
+    const rail = railRef.current;
+    const el = cards.current[Math.max(0, Math.min(TOTAL - 1, i))];
+    if (!rail || !el) return;
+    rail.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - rail.clientWidth / 2, behavior: flat ? 'auto' : 'smooth' });
+  }, [flat]);
+  useEffect(() => { goRef.current = go; }, [go, goRef]);
+
+  return (
+    <div className="pg-railwrap">
+      <div ref={railRef} className="pg-rail" role="group" aria-roledescription="carousel" aria-label="Projects">
+        {PROJECTS.map((p, i) => (
+          <button
+            key={p.id}
+            ref={(el) => { cards.current[i] = el; }}
+            type="button"
+            className={`pg-rcard${i === active ? ' is-active' : ''}`}
+            onClick={() => go(i)}
+            aria-label={`${p.title}${i === active ? ' (showing)' : ''}`}
+            aria-current={i === active ? 'true' : undefined}
+          >
+            <span className="pg-rcard__inner"><Shot project={p} eager={i < 2} /></span>
+          </button>
+        ))}
+      </div>
+      <div className="wrap">
+        <Controls active={active} go={go} />
+        <div aria-live="polite" className="mt-6"><Details project={PROJECTS[active]} index={active} /></div>
+      </div>
+    </div>
   );
 }
 
 export default function Projects() {
-  const stackRef = useRef<HTMLDivElement>(null);
-  const markerRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const showSwitcher = useMediaQuery(SWITCHER_QUERY);
-  const [active, setActive] = useState(0);
-  const total = PROJECTS.length;
-  const headerSpace = NAV_HEIGHT + (showSwitcher ? SWITCHER_SPACE : 16);
+  const reduce = useReducedMotion();
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const pinned = wide && !reduce;
+  const goRef = useRef<(i: number) => void>(() => {});
+  const sectionRef = useRef<HTMLElement>(null);
+  const onActive = useCallback(() => {}, []);
 
-  const { scrollYProgress } = useScroll({ target: stackRef, offset: ['start start', 'end end'] });
-
-  // The active project is the last one whose (un-pinned) position has reached the middle of the screen.
-  useMotionValueEvent(scrollYProgress, 'change', () => {
-    const line = window.innerHeight * 0.5;
-    let current = 0;
-    markerRefs.current.forEach((m, i) => {
-      if (m && m.getBoundingClientRect().top <= line) current = i;
-    });
-    setActive(current);
-  });
-
-  const jumpTo = (i: number) => {
-    const marker = markerRefs.current[i];
-    if (!marker) return;
-    const y = marker.getBoundingClientRect().top + window.scrollY - headerSpace - i * STACK_STEP;
-    window.scrollTo({ top: y, behavior: 'smooth' });
-  };
+  // Links like #project-decent-apparels (from the Skills chips) turn the gallery to that project.
+  useEffect(() => {
+    const jump = (hash: string) => {
+      const id = hash.replace(/^#project-/, '');
+      const i = PROJECTS.findIndex((p) => p.id === id);
+      if (i < 0) return false;
+      if (!pinned) sectionRef.current?.querySelector('.pg-railwrap')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      goRef.current(i);
+      return true;
+    };
+    const onClick = (e: MouseEvent) => {
+      const href = (e.target as HTMLElement).closest('a')?.getAttribute('href');
+      if (!href || !href.startsWith('#project-')) return;
+      if (jump(href)) { e.preventDefault(); history.replaceState(null, '', href); }
+    };
+    document.addEventListener('click', onClick, true);
+    if (window.location.hash.startsWith('#project-')) {
+      const h = window.location.hash;
+      window.setTimeout(() => jump(h), 400);
+    }
+    return () => document.removeEventListener('click', onClick, true);
+  }, [pinned, reduce]);
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="section">
+    <section ref={sectionRef} id="projects" aria-labelledby="projects-title" className="section">
       <div className="wrap">
-
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
           <Headline id="projects-title" kicker="Selected" className="h-section" wrapperClassName="lg:col-span-7">
             Selected work across <em className="italic">eCommerce</em>, institutions, and utilities.
           </Headline>
           <Reveal from="right" className="lg:col-span-5" delay={0.06}>
             <p className="body-muted max-w-[30rem] lg:ml-auto">
-              Seven real projects — each shown with a screenshot or interface preview, the stack it was built
-              with, and a link where one is publicly available.
+              {TOTAL} real projects. Scroll or swipe through them; each one shows the stack it was built with and a
+              link wherever one is public.
             </p>
           </Reveal>
         </div>
 
         <LaptopScroll />
+      </div>
 
-        <div ref={stackRef} className="work-stack relative mt-12 lg:mt-16">
-          {/* Pinned project switcher — mirrors the stack below and jumps to a card. */}
-          {showSwitcher && (
-            <nav aria-label="Jump to a project" className="work-switcher">
-              <ol className="flex items-center gap-1 rounded-full border border-line bg-paper/90 p-1 shadow-[0_8px_30px_-18px_rgba(36,36,36,0.35)] backdrop-blur">
-                {PROJECTS.map((p, i) => (
-                  <HoverPreview as="li" key={p.id} src={p.imageWebp ?? p.image}>
-                    <button
-                      type="button"
-                      onClick={() => jumpTo(i)}
-                      aria-current={active === i ? 'true' : undefined}
-                      className={`rounded-full px-3.5 py-1.5 text-[0.8rem] font-medium transition-colors duration-300 ${
-                        active === i ? 'bg-ink text-ivory' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {p.title}
-                    </button>
-                  </HoverPreview>
-                ))}
-              </ol>
-            </nav>
-          )}
-
-          {PROJECTS.map((project, i) => (
-            <Fragment key={project.id}>
-              <div
-                aria-hidden="true"
-                ref={(el) => {
-                  markerRefs.current[i] = el;
-                }}
-              />
-              <ProjectCard
-                project={project}
-                index={i}
-                total={total}
-                progress={scrollYProgress}
-                headerSpace={headerSpace}
-              />
-            </Fragment>
-          ))}
-        </div>
-
+      <div className="mt-12 lg:mt-16">
+        {pinned
+          ? <PinnedGallery onActive={onActive} goRef={goRef} />
+          : <RailGallery onActive={onActive} goRef={goRef} flat={!!reduce} />}
       </div>
     </section>
   );

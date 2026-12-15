@@ -1430,9 +1430,127 @@ figcaption .gh-cal__day { --cell: 11px; }
 .scroll-path__dot { fill: #f2ffc9; }
 .scroll-path__tip { transition: opacity 0.3s; }
 @media (max-width: 767px) {
+  .scroll-path { opacity: 0.55; }
   .scroll-path__line { stroke-width: 1.5; }
   .scroll-path__glow { stroke-width: 6; }
 }
 /* The line paints under the sections' content (its host is isolated), so cards cover it. */
 .scroll-path-host { isolation: isolate; }
 .band-dark--slide { box-shadow: 0 -30px 60px -30px rgba(198, 244, 50, 0.15); }
+
+/* ── About: 3D dot portrait ── */
+.p3d-frame {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(198, 244, 50, 0.10), transparent 70%),
+    #020303;
+  overflow: hidden;
+}
+.p3d-frame::after { /* faint scan lines */
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+.p3d, .p3d__canvas { width: 100%; height: 100%; display: block; }
+
+/* ── Projects: 3D gallery ── */
+.pg-track { position: relative; }
+.pg-stage {
+  position: sticky;
+  top: var(--nav-height);
+  height: calc(100vh - var(--nav-height));
+  height: calc(100svh - var(--nav-height));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 2.6vh, 2rem);
+  overflow: hidden;
+}
+.pg-ring {
+  position: relative;
+  height: min(52vh, 460px);
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  pointer-events: none; /* cards behind the ring's plane must still get clicks */
+}
+.pg-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.pg-card img, .pg-rcard img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.pg-card.is-active {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 50px 90px -40px rgba(198, 244, 50, 0.28);
+}
+.pg-card:focus-visible, .pg-rcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.pg-bottom { width: 100%; }
+.pg-details { display: grid; grid-template-columns: 1fr; gap: 1.25rem; min-height: 11rem; }
+@media (min-width: 1024px) {
+  .pg-details { grid-template-columns: 5fr 7fr; gap: 3rem; align-items: start; }
+}
+.pg-count { font: 500 0.8rem var(--font-mono); color: var(--muted); margin-bottom: 0.4rem; }
+.pg-count span { color: var(--accent); }
+.pg-title { margin-top: 0.4rem; font-family: var(--font-serif); font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.04; letter-spacing: -0.02em; color: var(--ink); }
+.pg-tagline { margin-top: 0.5rem; color: var(--ink-soft); font-size: 1rem; line-height: 1.45; }
+.pg-lead { color: var(--ink-soft); font-size: 0.96rem; line-height: 1.65; }
+.pg-controls { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; }
+.pg-arrow {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  transition: border-color 0.2s, color 0.2s, opacity 0.2s;
+}
+.pg-arrow:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pg-arrow:disabled { opacity: 0.35; cursor: default; }
+.pg-dots { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; justify-content: center; }
+.pg-dots span { width: 18px; height: 4px; border-radius: 4px; background: var(--line); transition: background 0.3s, width 0.3s; }
+.pg-dots span.is-on { width: 34px; background: var(--accent); }
+/* Rail (phones, tablets, reduced motion) */
+.pg-rail {
+  display: flex;
+  gap: 4vw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 1.5rem 11vw 1.75rem;
+  scrollbar-width: none;
+}
+.pg-rail::-webkit-scrollbar { display: none; }
+.pg-rcard {
+  flex: 0 0 78vw;
+  max-width: 560px;
+  scroll-snap-align: center;
+  padding: 0; border: 0; background: none; cursor: pointer;
+}
+.pg-rcard__inner {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  transition: border-color 0.3s;
+  will-change: transform;
+}
+.pg-rcard.is-active .pg-rcard__inner { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (max-height: 760px) and (min-width: 1024px) {
+  .pg-ring { height: 44vh; }
+  .pg-details { min-height: 9rem; }
+  .pg-lead { font-size: 0.9rem; }
+}

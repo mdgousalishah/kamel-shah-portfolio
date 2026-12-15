@@ -1,7 +1,6 @@
-import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
-import { Headline, PhotoReveal } from '../components/Motion';
-import Depth from '../components/Depth';
+import { Headline } from '../components/Motion';
+import ParticlePortrait from '../components/fx/ParticlePortrait';
 
 const DETAILS = [
   {
@@ -32,26 +31,11 @@ export default function About() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:self-start">
             <figure className="mx-auto w-full max-w-[26rem] lg:max-w-none">
-              <PhotoReveal from="left" radius={12}>
-              <Depth strength={6} tilt>
-              <div className="frame zoom-on-hover aspect-square rounded-xl border-0 bg-[#1b1622] shadow-[0_24px_60px_-28px_rgba(36,36,36,0.55)]">
-                <picture>
-                  <source srcSet={SITE_CONFIG.images.aboutWebp} type="image/webp" />
-                  <img
-                    src={SITE_CONFIG.images.about}
-                    alt="Illustrated portrait of Mohammed Gous Ali Shah at his desk, surrounded by his tech stack, projects, and studies"
-                    width={1000}
-                    height={1000}
-                    loading="lazy"
-                    decoding="async"
-                    className="object-cover"
-                  />
-                </picture>
+              <div className="p3d-frame">
+                <ParticlePortrait label="Portrait of Mohammed Gous Ali Shah, drawn as a 3D cloud of glowing dots from his photo" />
               </div>
-              </Depth>
-              </PhotoReveal>
               <figcaption className="mt-3 flex items-center justify-between text-xs text-muted">
-                <span>Illustrated portrait</span>
+                <span className="hidden lg:inline">Move your cursor to turn it</span><span className="lg:hidden">3D portrait from my photo</span>
                 <span>Parbhani, Maharashtra</span>
               </figcaption>
             </figure>

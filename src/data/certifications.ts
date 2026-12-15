@@ -84,6 +84,20 @@ export const CERTIFICATIONS: Certification[] = [
     skills: ["Software Engineering", "System Design", "Technical Communication", "Code Review"]
   },
   {
+    id: "cert-python-bootcamp",
+    title: "Complete 2025 Python Bootcamp: Learn Python from Scratch",
+    issuer: "CodeWithHarry",
+    type: "Course Certificate",
+    date: "2025",
+    datetime: "2025",
+    category: "Programming",
+    recipient: "Mohammed Gous Ali Shah",
+    verificationAvailable: true,
+    certificateFile: "/certificates/CodeWithHarry Complete 2025 Python Bootcamp Certificate.pdf",
+    image: "/Photos/codewithharry-python-bootcamp.jpg",
+    skills: ["Python", "Programming Fundamentals"]
+  },
+  {
     id: "cert-ai-masterclass",
     title: "The AI Masterclass",
     issuer: "Dhruv Rathee Academy",

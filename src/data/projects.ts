@@ -80,9 +80,39 @@ export const PROJECTS: Project[] = [
     imageWebp: "/Photos/optimized/HireLoop.webp"
   },
   {
+    id: "aws-cloud-projects",
+    caseStudy: "/work/aws-cloud",
+    number: "03",
+    title: "AWS Cloud Projects",
+    category: "Cloud Infrastructure · AWS · Infrastructure as Code",
+    tagline: "Three AWS builds, each deployed with one command, tested and torn down cleanly.",
+    tech: [
+      "AWS CloudFormation", "AWS SAM", "VPC", "Application Load Balancer", "EC2 Auto Scaling",
+      "API Gateway", "AWS Lambda", "Python", "DynamoDB", "CloudWatch", "SNS", "IAM",
+      "React 19", "TypeScript", "Tailwind CSS v4", "pytest + moto"
+    ],
+    description: [
+      "Built a highly available web tier across two Availability Zones: a load balancer in public subnets and an Auto Scaling group of private EC2 instances that replaces unhealthy servers.",
+      "Built a serverless users REST API with API Gateway, Lambda (Python) and DynamoDB, with input validation, least-privilege IAM, CORS and throttling, plus a React + TypeScript front end.",
+      "Added monitoring with the CloudWatch agent, log metric filters, nine CloudWatch alarms and a dashboard, sending email alerts through SNS.",
+      "Defined everything as code with bash scripts to deploy, test and delete each stack; the Lambda is covered by 14 unit tests."
+    ],
+    modules: [
+      { title: "High availability", text: "Two AZs, ALB, Auto Scaling 2–4, self-healing." },
+      { title: "Private by default", text: "No public IPs or SSH; Session Manager access." },
+      { title: "Serverless API", text: "API Gateway, Lambda and DynamoDB CRUD." },
+      { title: "React front end", text: "TypeScript UI to create, edit and delete users." },
+      { title: "Monitoring", text: "Nine alarms, log metric filter, dashboard." },
+      { title: "Email alerts", text: "SNS alerts with a scripted end-to-end test." }
+    ],
+    featured: true,
+    image: "/Photos/AwsCloud.png",
+    imageWebp: "/Photos/optimized/AwsCloud.webp"
+  },
+  {
     id: "whatsapp-booking-bot",
     caseStudy: "/work/whatsapp-bot",
-    number: "03",
+    number: "04",
     title: "WhatsApp Booking Bot",
     category: "WhatsApp Automation · Working demo",
     tagline: "Customers book appointments on WhatsApp — even at midnight.",
@@ -103,7 +133,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "zemprolabs",
-    number: "04",
+    number: "05",
     title: "Zemprolabs",
     category: "Agency Website · Digital Product & Growth Studio",
     tagline: "The agency website for a digital product and growth studio.",
@@ -120,7 +150,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "baemeds",
-    number: "05",
+    number: "06",
     title: "BaeMeds",
     category: "Medical Equipment eCommerce · Sales & Rental",
     tagline: "Medical equipment sales and rental, delivered across India.",
@@ -137,7 +167,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "auvia",
-    number: "06",
+    number: "07",
     title: "Auvia Behavior Centers",
     category: "Healthcare Website · ABA Therapy",
     tagline: "A warm, playful website that guides parents to autism therapy.",
@@ -154,7 +184,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "decent-apparels",
-    number: "07",
+    number: "08",
     title: "Decent Apparels",
     category: "Full-Stack eCommerce Platform",
     tagline: "A full-stack storefront for a readymade garment retailer.",
@@ -172,7 +202,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "soap-soul",
-    number: "08",
+    number: "09",
     title: "The Soap & Soul",
     category: "Handmade Skincare & Luxury eCommerce",
     tagline: "An online storefront for a handmade skincare brand.",
@@ -190,7 +220,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "masjid",
-    number: "09",
+    number: "10",
     title: "Masjid Mehtab Ali Shah",
     category: "Community Trust & Institutional Portal",
     tagline: "A clear, fast home online for a community institution.",
@@ -207,7 +237,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "shah-construction",
-    number: "10",
+    number: "11",
     title: "Shah Construction",
     category: "Corporate EPC & Engineering Website",
     tagline: "A corporate web presence for an EPC firm.",
@@ -224,7 +254,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "who-will-pay",
-    number: "11",
+    number: "12",
     title: "Who Will Pay?",
     category: "Interactive Decision & Utility Web App",
     tagline: "Settling the group bill fairly — with a little drama.",

@@ -83,6 +83,12 @@ export const CHATBOT_KNOWLEDGE = {
       technologies: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Express 5", "JWT", "Gemini / OpenAI"]
     },
     {
+      name: "AWS Cloud Projects",
+      description: "Three hands-on AWS projects Kamel built as infrastructure as code (CloudFormation and SAM) with scripts to deploy, test and delete each one: (1) a highly available web app across two Availability Zones with a VPC, an Application Load Balancer, an EC2 Auto Scaling group in private subnets and the CloudWatch agent; (2) a serverless users REST API with API Gateway, Lambda (Python) and DynamoDB, with input validation, least-privilege IAM, CORS, throttling, 14 unit tests and a React + TypeScript front end; (3) monitoring with nine CloudWatch alarms, a log metric filter, a dashboard and SNS email alerts. The code is complete and tested locally; it is deployed to AWS only while being demonstrated, to avoid running costs.",
+      technologies: ["AWS CloudFormation", "AWS SAM", "VPC", "ALB", "EC2 Auto Scaling", "API Gateway", "Lambda", "Python", "DynamoDB", "CloudWatch", "SNS", "IAM", "React", "TypeScript"],
+      link: "https://kamel-shah-portfolio.vercel.app/work/aws-cloud"
+    },
+    {
       name: "Zemprolabs",
       description: "The website Kamel built for Zemprolabs, a digital product and growth studio (websites, apps, online stores, SEO, ads and ServiceNow). It has animated service cards, a client-work showcase and a clear 'Start a project' path.",
       technologies: ["Astro", "Lenis", "Vercel"],

@@ -28,6 +28,7 @@ const KamelShahProfile = lazy(() => import('./pages/KamelShahProfile'));
 const Showcase = lazy(() => import('./pages/Showcase'));
 const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
 const WhatsAppBotCaseStudy = lazy(() => import('./pages/WhatsAppBotCaseStudy'));
+const AwsCloudCaseStudy = lazy(() => import('./pages/AwsCloudCaseStudy'));
 const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
 const HirePage = lazy(() => import('./pages/HirePage'));
 const LeaguePage = lazy(() => import('./pages/league/LeaguePage'));
@@ -48,6 +49,7 @@ export default function App() {
   const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
   const isBotCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/whatsapp-bot';
+  const isAwsCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/aws-cloud';
   const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
   const isHireRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/hire';
   const isLeagueRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/league';
@@ -120,7 +122,7 @@ export default function App() {
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isBotCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isBotCaseStudyRoute && !isAwsCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
       {isLeagueRoute ? (
@@ -136,6 +138,12 @@ export default function App() {
         <>
           <SmoothScroll />
           <Suspense fallback={<div className="min-h-screen" />}><WhatsAppBotCaseStudy /></Suspense>
+        </>
+      ) : isAwsCaseStudyRoute ? (
+        /* AWS cloud projects case study */
+        <>
+          <SmoothScroll />
+          <Suspense fallback={<div className="min-h-screen" />}><AwsCloudCaseStudy /></Suspense>
         </>
       ) : isCaseStudyRoute ? (
         /* Project case study page */

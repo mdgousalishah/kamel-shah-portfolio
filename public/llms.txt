@@ -20,12 +20,14 @@
 - [Full profile](https://kamel-shah-portfolio.vercel.app/kamel-shah): detailed biography.
 - [CampusOne case study](https://kamel-shah-portfolio.vercel.app/work/campusone): multi-tenant school ERP built with React, TypeScript and Supabase.
 - [WhatsApp booking bot](https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot): appointment-booking bot for salons, clinics and coaching classes.
+- [AWS Cloud Projects](https://kamel-shah-portfolio.vercel.app/work/aws-cloud): highly available web app, serverless REST API with React UI, and CloudWatch + SNS monitoring, all as infrastructure as code.
 - [Football league tools](https://kamel-shah-portfolio.vercel.app/league): free browser tools for player cards, points tables, fixtures and match posters.
 
 ## Projects
 
 - CampusOne: one school ERP with three portals and strict tenant isolation.
 - HireLoop AI (in development): job board and interview platform with AI interview questions, online interviews and recruiter scorecards.
+- AWS Cloud Projects: highly available web app (ALB + Auto Scaling), serverless API (API Gateway, Lambda, DynamoDB) and monitoring with email alerts, deployed with CloudFormation.
 - WhatsApp Booking Bot: customers book appointments on WhatsApp.
 - [Zemprolabs](https://www.zemprolabs.com/): agency website for a digital product and growth studio.
 - [BaeMeds](https://www.baemeds.in/): online store for medical equipment sales and rental in Hyderabad.

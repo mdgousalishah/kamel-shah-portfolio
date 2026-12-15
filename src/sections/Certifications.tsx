@@ -120,7 +120,7 @@ export default function Certifications() {
       <div className="wrap">
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <Headline id="certifications-title" className="h-section" wrapperClassName="lg:col-span-7">Certifications &amp; training.</Headline>
+          <Headline id="certifications-title" kicker="Always learning" className="h-section" wrapperClassName="lg:col-span-7">Certifications &amp; training.</Headline>
           <Reveal from="right" className="lg:col-span-5" delay={0.06}>
             <p className="body-muted max-w-[30rem] lg:ml-auto">
               Coursework, job simulations, and programmes across cloud, software development, AI, and SEO.

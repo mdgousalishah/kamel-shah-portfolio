@@ -96,7 +96,7 @@ export default function Experience() {
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
-            <Headline id="experience-title" className="h-section">
+            <Headline id="experience-title" kicker="My journey" className="h-section">
               Hands‑on roles in development and IT support.
             </Headline>
 

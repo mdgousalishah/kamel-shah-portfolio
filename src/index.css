@@ -1400,3 +1400,39 @@ figcaption .gh-cal__day { --cell: 11px; }
 .px-screen__bar i:first-child { background: var(--accent); }
 .px-screen__bar span { margin-left: 8px; }
 .px-canvas { display: block; width: 100%; padding: 0; }
+
+/* ── Handwritten kicker above section headings ── */
+.h-kicker {
+  display: inline-block;
+  margin-bottom: 0.15em;
+  font-family: 'Yellowtail', cursive;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  color: var(--accent);
+  transform: rotate(-4deg);
+  transform-origin: left bottom;
+  padding-right: 0.2em;
+}
+
+/* ── Glowing line that draws itself down the page ── */
+.scroll-path {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+.scroll-path path { fill: none; stroke-linecap: round; }
+.scroll-path__track { stroke: rgba(198, 244, 50, 0.06); stroke-width: 2; }
+.scroll-path__glow { stroke: rgba(198, 244, 50, 0.35); stroke-width: 9; filter: blur(7px); }
+.scroll-path__line { stroke: var(--accent); stroke-width: 2.25; }
+.scroll-path__halo { fill: rgba(198, 244, 50, 0.22); filter: blur(4px); }
+.scroll-path__dot { fill: #f2ffc9; }
+.scroll-path__tip { transition: opacity 0.3s; }
+@media (max-width: 767px) {
+  .scroll-path__line { stroke-width: 1.5; }
+  .scroll-path__glow { stroke-width: 6; }
+}
+/* The line paints under the sections' content (its host is isolated), so cards cover it. */
+.scroll-path-host { isolation: isolate; }
+.band-dark--slide { box-shadow: 0 -30px 60px -30px rgba(198, 244, 50, 0.15); }

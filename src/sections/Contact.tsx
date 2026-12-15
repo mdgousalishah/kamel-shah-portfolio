@@ -226,7 +226,7 @@ export default function Contact() {
       <section id="contact" aria-labelledby="contact-title" className="section">
         <div className="wrap">
 
-          <Headline id="contact-title" className="display max-w-[14ch] text-[clamp(2.6rem,7vw,5.75rem)] text-ink">
+          <Headline id="contact-title" kicker="Say hello" className="display max-w-[14ch] text-[clamp(2.6rem,7vw,5.75rem)] text-ink">
               Let&rsquo;s build something useful together.
             </Headline>
           <Reveal from="left" delay={0.06}>

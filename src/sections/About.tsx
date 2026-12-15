@@ -58,7 +58,7 @@ export default function About() {
           </div>
 
           <div className="lg:col-span-7 min-w-0">
-            <Headline id="about-title" className="h-section max-w-[18ch]">
+            <Headline id="about-title" kicker="Hello!" className="h-section max-w-[18ch]">
                 Engineering for the web, grounded in everyday IT practice.
               </Headline>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import Skills from './Skills';
 import Projects from './Projects';
 import About from './About';
@@ -9,6 +9,8 @@ import Contact from './Contact';
 import Footer from '../components/Footer';
 
 // Work first: recruiters see projects right after the hero.
+const ScrollPath = lazy(() => import('../components/fx/ScrollPath'));
+
 const SECTIONS: ComponentType[] = [Projects, About, Skills, ExperienceBand, Certifications, Services, Contact];
 
 /** Waits for an idle moment (or a short timeout on browsers without requestIdleCallback). */
@@ -28,6 +30,7 @@ const whenIdle = (cb: () => void) => {
  * Arriving with a hash (e.g. /#contact) mounts everything immediately so the jump works.
  */
 export default function BelowFold() {
+  const hostRef = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState(() => (window.location.hash.length > 1 ? SECTIONS.length : 1));
 
   useEffect(() => {
@@ -62,11 +65,16 @@ export default function BelowFold() {
   }, [done]);
 
   return (
-    <>
+    <div ref={hostRef} className="scroll-path-host relative">
+      {done && (
+        <Suspense fallback={null}>
+          <ScrollPath host={hostRef} />
+        </Suspense>
+      )}
       {SECTIONS.slice(0, count).map((Section, i) => (
         <Section key={i} />
       ))}
-    </>
+    </div>
   );
 }
 

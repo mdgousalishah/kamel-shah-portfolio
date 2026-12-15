@@ -317,7 +317,7 @@ export default function Projects() {
       <div className="wrap">
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <Headline id="projects-title" className="h-section" wrapperClassName="lg:col-span-7">
+          <Headline id="projects-title" kicker="Selected" className="h-section" wrapperClassName="lg:col-span-7">
             Selected work across <em className="italic">eCommerce</em>, institutions, and utilities.
           </Headline>
           <Reveal from="right" className="lg:col-span-5" delay={0.06}>

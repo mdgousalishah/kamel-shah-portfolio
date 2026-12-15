@@ -51,7 +51,7 @@ export default function Education() {
       <div className="wrap">
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-          <Headline id="education-title" className="h-section" wrapperClassName="lg:col-span-4">Academic background.</Headline>
+          <Headline id="education-title" kicker="Studies" className="h-section" wrapperClassName="lg:col-span-4">Academic background.</Headline>
 
           <ol className="lg:col-span-8 border-t border-ink">
             {educationData.map((edu, i) => (

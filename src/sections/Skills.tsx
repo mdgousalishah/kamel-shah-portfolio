@@ -131,7 +131,7 @@ export default function Skills() {
     <section id="skills" aria-labelledby="skills-title" className="section">
       <div className="wrap">
 
-        <Headline id="skills-title" className="h-section max-w-[22ch]">
+        <Headline id="skills-title" kicker="My toolkit" className="h-section max-w-[22ch]">
             Every skill, matched to the work that used it.
           </Headline>
 

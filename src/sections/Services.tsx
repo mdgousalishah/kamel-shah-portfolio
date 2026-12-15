@@ -164,7 +164,7 @@ export default function Services() {
     <section id="services" aria-labelledby="services-title" className="section">
       <div className="wrap">
 
-        <Headline id="services-title" className="h-section max-w-[18ch]">
+        <Headline id="services-title" kicker="What I offer" className="h-section max-w-[18ch]">
             How I can help with your next project.
           </Headline>
         <a

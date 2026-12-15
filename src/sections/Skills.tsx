@@ -3,6 +3,7 @@ import { Headline } from '../components/Motion';
 import { PROJECTS } from '../data/projects';
 import { CERTIFICATIONS } from '../data/certifications';
 import GithubActivity from '../components/GithubActivity';
+import PixelProfile from '../components/fx/PixelProfile';
 import SkillKeyboard from '../components/fx/SkillKeyboard';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -187,6 +188,7 @@ export default function Skills() {
           </Reveal>
 
           <div className="bento-card bento-card--github">
+            <PixelProfile />
             <GithubActivity />
           </div>
 

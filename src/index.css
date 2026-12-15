@@ -1015,7 +1015,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ── Selected Work: GitHub activity ────────────────────── */
 .gh-accent { color: #b8461a; font-style: italic; }
-[data-theme='dark'] .gh-accent { color: #f08a5d; }
+[data-theme='dark'] .gh-accent { color: var(--accent); }
 .gh-skeleton {
   height: clamp(420px, 46vw, 560px); /* close to the loaded card, so nothing jumps */
   border-radius: 12px;
@@ -1037,11 +1037,11 @@ figcaption .gh-cal__day { --cell: 11px; }
 .gh-cal__day[data-level='2'] { background: #ec9a72; }
 .gh-cal__day[data-level='3'] { background: #e26a35; }
 .gh-cal__day[data-level='4'] { background: #b8461a; }
-[data-theme='dark'] .gh-cal__day[data-level='0'] { background: #2b2a27; }
-[data-theme='dark'] .gh-cal__day[data-level='1'] { background: #5c2c18; }
-[data-theme='dark'] .gh-cal__day[data-level='2'] { background: #8f3f1d; }
-[data-theme='dark'] .gh-cal__day[data-level='3'] { background: #d0582a; }
-[data-theme='dark'] .gh-cal__day[data-level='4'] { background: #f08a5d; }
+[data-theme='dark'] .gh-cal__day[data-level='0'] { background: #1A1D1D; }
+[data-theme='dark'] .gh-cal__day[data-level='1'] { background: #34420f; }
+[data-theme='dark'] .gh-cal__day[data-level='2'] { background: #5c7a14; }
+[data-theme='dark'] .gh-cal__day[data-level='3'] { background: #93c21f; }
+[data-theme='dark'] .gh-cal__day[data-level='4'] { background: #c6f432; }
 .gh-repo {
   display: flex;
   flex-direction: column;
@@ -1377,3 +1377,26 @@ figcaption .gh-cal__day { --cell: 11px; }
 /* Certificate filters scroll sideways on phones without a visible scrollbar. */
 .cert-filters { scrollbar-width: none; }
 .cert-filters::-webkit-scrollbar { display: none; }
+
+/* ── Pixel profile: a README screen that builds itself out of squares ── */
+.px-stage { perspective: 1600px; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.px-screen {
+  transform-origin: 50% 100%;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #020303;
+  overflow: hidden;
+  box-shadow: 0 40px 80px -40px rgba(198, 244, 50, 0.18), 0 0 0 1px rgba(198, 244, 50, 0.04) inset;
+  will-change: transform;
+}
+.px-screen__bar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font: 500 0.75rem var(--font-mono);
+  color: var(--muted);
+}
+.px-screen__bar i { width: 10px; height: 10px; border-radius: 50%; background: #2A2E2E; }
+.px-screen__bar i:first-child { background: var(--accent); }
+.px-screen__bar span { margin-left: 8px; }
+.px-canvas { display: block; width: 100%; padding: 0; }

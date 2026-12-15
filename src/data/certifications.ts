@@ -43,6 +43,20 @@ export const CERTIFICATIONS: Certification[] = [
     skills: ["Microsoft Azure", "Cloud Computing", "Identity & Access Management", "Cloud Architecture"]
   },
   {
+    id: "cert-aws-cloud-practitioner-prep",
+    title: "AWS Certified Cloud Practitioner (CLF-C02) Cert Prep",
+    issuer: "LinkedIn Learning",
+    type: "Course Certificate of Completion",
+    date: "October 15, 2026",
+    datetime: "2026-10-15",
+    category: "Cloud Computing",
+    recipient: "Mohammed Gous Ali Shah",
+    verificationAvailable: true,
+    certificateFile: "/certificates/CertificateOfCompletion_AWS Certified Cloud Practitioner (CLF-C02) Cert Prep.pdf",
+    image: "/Photos/aws-cloud-practitioner-prep.jpg",
+    skills: ["Amazon Web Services (AWS)", "Cloud Computing"]
+  },
+  {
     id: "cert-agentic-ai",
     title: "Agentic AI: Build Your First Agentic AI System",
     issuer: "LinkedIn Learning",

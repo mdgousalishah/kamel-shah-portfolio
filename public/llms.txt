@@ -10,7 +10,7 @@
 - Current work: IT & Technical Support Assistant at Kamel Education Society (June 2023 to present).
 - Previous: Developer Intern at Bilim Technologies (September to November 2025).
 - Education: B.Tech in Electronics & Computer Engineering (2022 to 2026); Advanced PG Certificate in AI Engineering on Cloud and AIOps (2026, in progress).
-- Certificates: 15, including NPTEL+ PostgreSQL for AI Applications and Microsoft Azure Essentials.
+- Certificates: 16, including NPTEL+ PostgreSQL for AI Applications, Microsoft Azure Essentials and an AWS Certified Cloud Practitioner (CLF-C02) prep course.
 
 ## Pages
 

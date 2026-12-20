@@ -109,7 +109,7 @@ export default function Navigation() {
               src={SITE_CONFIG.logo}
               alt=""
               width={320}
-              height={127}
+              height={130}
               className="h-6 w-auto"
             />
             <span className="text-[0.8125rem] font-semibold tracking-[0.2em] text-ink">

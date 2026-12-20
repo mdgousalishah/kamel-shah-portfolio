@@ -1,5 +1,5 @@
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Download, Mail, Phone, Github, Linkedin, MapPin, FileText } from 'lucide-react';
+import { ArrowUpRight, Download, Mail, Phone, Github, Linkedin, MapPin, FileText, Instagram } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import CodeBackdrop, { useActiveSection } from '../components/dev/CodeBackdrop';
 import { StatusBar, TabBar } from '../components/dev/EditorChrome';
@@ -344,6 +344,7 @@ export default function RecruitersPage() {
                 <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               </li>
               <li><a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={18} aria-hidden="true" /> LinkedIn profile</a></li>
+              <li><a href={SITE_CONFIG.socials.instagram} target="_blank" rel="noopener noreferrer"><Instagram size={18} aria-hidden="true" /> Instagram</a></li>
               <li><a href={SITE_CONFIG.resume} download><FileText size={18} aria-hidden="true" /> Resume (PDF)</a></li>
             </ul>
           </Rise>

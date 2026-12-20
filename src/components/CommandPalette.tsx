@@ -80,6 +80,7 @@ export default function CommandPalette() {
       { id: 'a-wa', group: 'Actions', label: 'Message on WhatsApp', hint: SITE_CONFIG.phone, run: () => go(whatsappHref(), true) },
       { id: 'a-gh', group: 'Actions', label: 'Open GitHub', hint: 'github.com', run: () => go(SITE_CONFIG.socials.github, true) },
       { id: 'a-li', group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com', run: () => go(SITE_CONFIG.socials.linkedin, true) },
+      { id: 'a-ig', group: 'Actions', label: 'Open Instagram', hint: 'instagram.com', run: () => go(SITE_CONFIG.socials.instagram, true) },
     ],
     [],
   );

@@ -170,7 +170,8 @@ export const CHATBOT_KNOWLEDGE = {
   },
   links: {
     github: "https://github.com/mdgousalishah",
-    linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-mohammed-mushtaque-ahmed-988657214",
+    linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-988657214/",
+    instagram: "https://www.instagram.com/kamel_shah_/",
     x: "https://x.com/Kamelshah07",
     website: "https://kamel-shah-portfolio.vercel.app/",
     whatsapp: "https://wa.me/917588571899"
@@ -198,6 +199,7 @@ const A = {
   experience: { label: 'Experience section', href: '/#experience' },
   email: { label: 'Email Kamel', href: `mailto:${SITE_CONFIG.email}` },
   linkedin: { label: 'LinkedIn', href: CHATBOT_KNOWLEDGE.links.linkedin, external: true },
+  instagram: { label: 'Instagram', href: CHATBOT_KNOWLEDGE.links.instagram, external: true },
   skills: { label: 'Skills with proof', href: '/#skills' },
 } satisfies Record<string, ChatAction>;
 
@@ -305,8 +307,8 @@ export function getChatbotReply(query: string): ChatReply {
     return reply('certs', `Kamel has **${CHATBOT_KNOWLEDGE.certifications.length} certificates**. The strongest:\n\n${top}`, [A.certs]);
   }
 
-  if (hasAny(q, ['contact', 'email', 'mail', 'phone', 'number', 'call', 'reach', 'whatsapp', 'linkedin', 'github', 'social', 'baat'])) {
-    return reply('contact', `You can reach Kamel here:\n\n• **Email:** ${SITE_CONFIG.email}\n• **Phone / WhatsApp:** ${SITE_CONFIG.phone}\n• **Based in:** ${CHATBOT_KNOWLEDGE.profile.location}`, [A.whatsappProject, A.email, A.linkedin]);
+  if (hasAny(q, ['contact', 'email', 'mail', 'phone', 'number', 'call', 'reach', 'whatsapp', 'linkedin', 'github', 'instagram', 'insta', 'social', 'baat'])) {
+    return reply('contact', `You can reach Kamel here:\n\n• **Email:** ${SITE_CONFIG.email}\n• **Phone / WhatsApp:** ${SITE_CONFIG.phone}\n• **Instagram:** @kamel_shah_\n• **Based in:** ${CHATBOT_KNOWLEDGE.profile.location}`, [A.whatsappProject, A.email, A.linkedin, A.instagram]);
   }
 
   if (hasAny(q, ['skill', 'technology', 'tech', 'stack', 'programming', 'language', 'frontend', 'backend', 'database', 'react', 'node', 'python', 'php', 'typescript', 'tailwind', 'genai', 'agentic', 'rag']) || /\bai\b/.test(q)) {

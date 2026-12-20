@@ -140,7 +140,7 @@ export default function WhatsAppBotCaseStudy() {
             Back to portfolio
           </a>
           <a href="/" className="flex items-center gap-3" aria-label="Kamel Shah — home">
-            <img src={SITE_CONFIG.logo} alt="" width={320} height={127} className="h-6 w-auto" />
+            <img src={SITE_CONFIG.logo} alt="" width={320} height={130} className="h-6 w-auto" />
             <span className="hidden text-[0.8125rem] font-semibold tracking-[0.2em] text-ink sm:inline">KAMEL SHAH</span>
           </a>
           <span className="w-11" aria-hidden="true" />

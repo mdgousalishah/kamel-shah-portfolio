@@ -392,6 +392,7 @@ export default function HirePage() {
             <a href="/recruiters">For recruiters</a>
             <a href={SITE_CONFIG.socials.github} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href={SITE_CONFIG.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href={SITE_CONFIG.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
           </nav>
         </footer>
       </main>

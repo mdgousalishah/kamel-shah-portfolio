@@ -18,7 +18,7 @@ export const SITE_CONFIG = {
   location: "Parbhani, Maharashtra, India",
   description: "Electronics & Computer Engineering professional focused on frontend web development with React, practical technology solutions, and institutional IT operations.",
   resume: "/Photos/MOHAMMED%20GOUS%20ALI%20SHAH%20RESUME.pdf",
-  logo: "/Photos/optimized/logo-lime.webp",
+  logo: "/Photos/optimized/logo-kamel.webp",
   images: {
     hero: "/Photos/hero-portrait.jpg",
     heroWebp: "/Photos/optimized/hero-portrait.webp",
@@ -29,6 +29,7 @@ export const SITE_CONFIG = {
   socials: {
     github: "https://github.com/mdgousalishah",
     linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-988657214/",
+    instagram: "https://www.instagram.com/kamel_shah_/",
     x: "https://x.com/Kamelshah07",
     website: "https://kamelshah.ai.studio",
     portfolio: "https://kamel-shah-portfolio.vercel.app/",
@@ -54,6 +55,7 @@ export const whatsappHref = (message: string = SITE_CONFIG.whatsappMessage) =>
 export const SOCIAL_LINKS = [
   { key: 'github', label: 'GitHub', href: SITE_CONFIG.socials.github },
   { key: 'linkedin', label: 'LinkedIn', href: SITE_CONFIG.socials.linkedin },
+  { key: 'instagram', label: 'Instagram', href: SITE_CONFIG.socials.instagram },
   { key: 'x', label: 'X', href: SITE_CONFIG.socials.x },
   { key: 'website', label: 'Website', href: SITE_CONFIG.socials.website },
   { key: 'bluesky', label: 'Bluesky', href: SITE_CONFIG.socials.bluesky }

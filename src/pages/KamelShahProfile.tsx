@@ -83,7 +83,7 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 flex items-center justify-center">
               <img
-                src="/Photos/optimized/logo.webp"
+                src="/Photos/optimized/logo-kamel.webp"
                 alt="Kamel Shah Logo"
                 width={320}
                 height={127}

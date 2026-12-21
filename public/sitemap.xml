@@ -2,50 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/</loc>
+    <loc>https://kamelshah.in/</loc>
     <lastmod>2026-10-18</lastmod>
-    <image:image><image:loc>https://kamel-shah-portfolio.vercel.app/Photos/hero-portrait.jpg</image:loc></image:image>
+    <image:image><image:loc>https://kamelshah.in/Photos/hero-portrait.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/kamel-shah</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/privacy</loc>
+    <loc>https://kamelshah.in/kamel-shah</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/work/campusone</loc>
+    <loc>https://kamelshah.in/privacy</loc>
+    <lastmod>2026-10-18</lastmod>
+  </url>
+  <url>
+    <loc>https://kamelshah.in/work/campusone</loc>
     <lastmod>2026-10-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot</loc>
+    <loc>https://kamelshah.in/work/whatsapp-bot</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/work/aws-cloud</loc>
+    <loc>https://kamelshah.in/work/aws-cloud</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/recruiters</loc>
+    <loc>https://kamelshah.in/recruiters</loc>
     <lastmod>2026-10-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/hire</loc>
+    <loc>https://kamelshah.in/hire</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://kamel-shah-portfolio.vercel.app/league</loc>
+    <loc>https://kamelshah.in/league</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

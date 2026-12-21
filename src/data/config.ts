@@ -31,8 +31,9 @@ export const SITE_CONFIG = {
     linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-988657214/",
     instagram: "https://www.instagram.com/kamel_shah_/",
     x: "https://x.com/Kamelshah07",
-    website: "https://kamelshah.ai.studio",
-    portfolio: "https://kamel-shah-portfolio.vercel.app/",
+    // Old personal site link removed (it returned 404).
+    website: "",
+    portfolio: "https://kamelshah.in/",
     // Bluesky intentionally left empty until a real profile URL is supplied.
     bluesky: ""
   },

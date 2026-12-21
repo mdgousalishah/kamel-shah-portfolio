@@ -4,7 +4,7 @@
  */
 import { FAQ, SERVICES } from '../pages/hire/content';
 
-const SITE = 'https://kamel-shah-portfolio.vercel.app';
+const SITE = 'https://kamelshah.in';
 const PERSON = { '@id': `${SITE}/#person` };
 
 const json = (data: unknown) =>

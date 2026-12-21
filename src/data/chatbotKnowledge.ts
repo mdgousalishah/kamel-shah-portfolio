@@ -75,7 +75,7 @@ export const CHATBOT_KNOWLEDGE = {
       name: "WhatsApp Booking Bot",
       description: "A WhatsApp assistant that books, shows and cancels appointments for salons, clinics and coaching classes using WhatsApp buttons and lists. One TypeScript booking engine runs both the live demo at /work/whatsapp-bot and a Vercel webhook that receives messages through Kapso (WhatsApp Cloud API) after verifying their signature. It follows opening hours, lunch breaks, closed days, slot capacity and India time, and never double-books. It is a working demo with sample businesses; connecting it to a business needs that business's WhatsApp number, services and hours.",
       technologies: ["TypeScript", "React 19", "WhatsApp Cloud API", "Kapso", "Vercel Functions", "Node.js", "HMAC webhooks", "Node test runner"],
-      link: "https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot"
+      link: "https://kamelshah.in/work/whatsapp-bot"
     },
     {
       name: "HireLoop AI",
@@ -86,7 +86,7 @@ export const CHATBOT_KNOWLEDGE = {
       name: "AWS Cloud Projects",
       description: "Three hands-on AWS projects Kamel built as infrastructure as code (CloudFormation and SAM) with scripts to deploy, test and delete each one: (1) a highly available web app across two Availability Zones with a VPC, an Application Load Balancer, an EC2 Auto Scaling group in private subnets and the CloudWatch agent; (2) a serverless users REST API with API Gateway, Lambda (Python) and DynamoDB, with input validation, least-privilege IAM, CORS, throttling, 14 unit tests and a React + TypeScript front end; (3) monitoring with nine CloudWatch alarms, a log metric filter, a dashboard and SNS email alerts. The code is complete and tested locally; it is deployed to AWS only while being demonstrated, to avoid running costs.",
       technologies: ["AWS CloudFormation", "AWS SAM", "VPC", "ALB", "EC2 Auto Scaling", "API Gateway", "Lambda", "Python", "DynamoDB", "CloudWatch", "SNS", "IAM", "React", "TypeScript"],
-      link: "https://kamel-shah-portfolio.vercel.app/work/aws-cloud"
+      link: "https://kamelshah.in/work/aws-cloud"
     },
     {
       name: "Zemprolabs",
@@ -156,7 +156,7 @@ export const CHATBOT_KNOWLEDGE = {
   certifications: CERTIFICATIONS.map((c) => ({ name: c.title, issuer: c.issuer, date: c.date ?? '' })),
   services: SERVICES.map((s) => ({ name: s.title, summary: s.line, goodFor: s.goodFor, builtBefore: s.proof })),
   freelance: {
-    page: "https://kamel-shah-portfolio.vercel.app/hire",
+    page: "https://kamelshah.in/hire",
     pricing: "No fixed price list. Visitors send their requirements (WhatsApp or email) and Kamel replies with a clear quote before any work starts.",
     process: ["Talk and quote", "Design preview", "Build with a live preview link", "Launch and support"],
     location: "Works with clients in Parbhani and anywhere online.",
@@ -173,7 +173,7 @@ export const CHATBOT_KNOWLEDGE = {
     linkedin: "https://www.linkedin.com/in/mohammed-gous-ali-shah-988657214/",
     instagram: "https://www.instagram.com/kamel_shah_/",
     x: "https://x.com/Kamelshah07",
-    website: "https://kamel-shah-portfolio.vercel.app/",
+    website: "https://kamelshah.in/",
     whatsapp: "https://wa.me/917588571899"
   }
 };

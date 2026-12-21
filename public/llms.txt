@@ -14,14 +14,14 @@
 
 ## Pages
 
-- [Portfolio home](https://kamel-shah-portfolio.vercel.app/): projects, skills, experience, certificates and contact.
-- [Hire for a website](https://kamel-shah-portfolio.vercel.app/hire): freelance services for businesses, schools and events, with an FAQ.
-- [For recruiters](https://kamel-shah-portfolio.vercel.app/recruiters): one-page summary, resume and links.
-- [Full profile](https://kamel-shah-portfolio.vercel.app/kamel-shah): detailed biography.
-- [CampusOne case study](https://kamel-shah-portfolio.vercel.app/work/campusone): multi-tenant school ERP built with React, TypeScript and Supabase.
-- [WhatsApp booking bot](https://kamel-shah-portfolio.vercel.app/work/whatsapp-bot): appointment-booking bot for salons, clinics and coaching classes.
-- [AWS Cloud Projects](https://kamel-shah-portfolio.vercel.app/work/aws-cloud): highly available web app, serverless REST API with React UI, and CloudWatch + SNS monitoring, all as infrastructure as code.
-- [Football league tools](https://kamel-shah-portfolio.vercel.app/league): free browser tools for player cards, points tables, fixtures and match posters.
+- [Portfolio home](https://kamelshah.in/): projects, skills, experience, certificates and contact.
+- [Hire for a website](https://kamelshah.in/hire): freelance services for businesses, schools and events, with an FAQ.
+- [For recruiters](https://kamelshah.in/recruiters): one-page summary, resume and links.
+- [Full profile](https://kamelshah.in/kamel-shah): detailed biography.
+- [CampusOne case study](https://kamelshah.in/work/campusone): multi-tenant school ERP built with React, TypeScript and Supabase.
+- [WhatsApp booking bot](https://kamelshah.in/work/whatsapp-bot): appointment-booking bot for salons, clinics and coaching classes.
+- [AWS Cloud Projects](https://kamelshah.in/work/aws-cloud): highly available web app, serverless REST API with React UI, and CloudWatch + SNS monitoring, all as infrastructure as code.
+- [Football league tools](https://kamelshah.in/league): free browser tools for player cards, points tables, fixtures and match posters.
 
 ## Projects
 

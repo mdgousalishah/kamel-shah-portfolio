@@ -201,7 +201,7 @@ export default function Certifications() {
                       </Depth>
                       <div className="mt-2.5 flex items-baseline justify-between gap-4 sm:mt-4">
                         <span className="eyebrow hidden truncate sm:block">{cert.category || 'Certificate'}</span>
-                        {cert.date && <span className="shrink-0 font-mono text-[0.68rem] text-muted sm:font-sans sm:text-xs">{cert.date}</span>}
+                        {cert.date && <span className="shrink-0 font-mono text-xs text-muted sm:font-sans sm:text-xs">{cert.date}</span>}
                       </div>
                       <h3 className="mt-1 font-serif text-[0.98rem] leading-tight text-ink transition-colors group-hover:text-ink-soft sm:mt-2 sm:text-[1.2rem] sm:leading-snug">
                         {cert.title}

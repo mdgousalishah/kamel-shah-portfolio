@@ -13,6 +13,7 @@
     "test:bot": "tsx --test src/features/whatsapp-bot/engine.test.ts src/server/whatsappWebhook.test.ts"
   },
   "dependencies": {
+    "@lucasmarkes/hairline": "0.5.1",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "dotenv": "^17.2.3",

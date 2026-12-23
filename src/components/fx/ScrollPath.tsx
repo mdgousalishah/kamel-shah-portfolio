@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useReducedMotion, useScroll, useMotionValueEvent } from 'motion/react';
 
 /**
- * A glowing line that winds down the page from section to section and draws
+ * A glowing line that runs down the page margins from section to section and draws
  * itself as you scroll, with a bright spark at its tip. It sits behind the
  * content and never takes clicks.
  */
@@ -26,24 +26,25 @@ export default function ScrollPath({ host }: { host: RefObject<HTMLElement | nul
         const w = el.clientWidth;
         const h = el.scrollHeight;
         if (w < 10 || h < 10) return;
-        const narrow = w < 768;
-        const left = narrow ? w * 0.035 : w * 0.06;
-        const right = narrow ? w * 0.965 : w * 0.94;
-        const sections = [...el.querySelectorAll(':scope > section, :scope > div > section, :scope > .band-dark')];
-        const ys = sections.map((s) => {
-          const r = s.getBoundingClientRect();
-          return r.top - box.top + r.height * 0.5;
-        });
-        const pts: [number, number][] = [[w * 0.5, 0]];
-        ys.forEach((y, i) => pts.push([i % 2 === 0 ? right : left, y]));
-        pts.push([w * 0.5, h]);
-        let d = `M ${pts[0][0]} ${pts[0][1]}`;
-        for (let i = 1; i < pts.length; i++) {
-          const [x0, y0] = pts[i - 1];
-          const [x1, y1] = pts[i];
-          const dy = (y1 - y0) * 0.55;
-          d += ` C ${x0} ${y0 + dy}, ${x1} ${y1 - dy}, ${x1} ${y1}`;
+        // Run down the page margins, and change sides only in the empty gap between sections,
+        // so the line never passes behind text.
+        const wrap = el.querySelector('.wrap');
+        const inset = wrap ? wrap.getBoundingClientRect().left - box.left + parseFloat(getComputedStyle(wrap).paddingLeft) : w * 0.1;
+        const left = inset / 2;
+        const right = w - left;
+        const gap = w < 768 ? 28 : 48;
+        const tops = [...el.children]
+          .filter((c) => !(c instanceof SVGElement))
+          .map((s) => s.getBoundingClientRect().top - box.top)
+          .slice(1);
+        let x = right;
+        let d = `M ${x} 0`;
+        for (const y of tops) {
+          const next = x === right ? left : right;
+          d += ` L ${x} ${y - gap} C ${x} ${y}, ${x} ${y}, ${(x + next) / 2} ${y} S ${next} ${y}, ${next} ${y + gap}`;
+          x = next;
         }
+        d += ` L ${x} ${h}`;
         setGeo({ w, h, d });
       });
     };

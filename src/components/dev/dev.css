@@ -55,6 +55,8 @@
   opacity: .42; white-space: pre; transition: opacity .6s;
 }
 .dev-bg__code.is-dim { opacity: .2; }
+/* The homepage has full-width text, so code behind it made sections hard to read. */
+.dev-bg--home .dev-bg__code { display: none; }
 .dev-bg__file { color: var(--d-dim); font-size: .8em; letter-spacing: .04em; margin: 0 0 14px 52px; }
 .dev-bg__line { display: flex; }
 .dev-bg__ln { width: 52px; flex: none; color: #3a4152; text-align: right; padding-right: 18px; user-select: none; }

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -53,6 +53,20 @@ export function PhotoReveal({
       </motion.div>
     </motion.div>
   );
+}
+
+/** Splits a plain heading into words that tip up into place in turn. Text stays selectable and readable. */
+const WORD = {
+  hidden: { opacity: 0, y: '0.55em', rotateX: -70 },
+  show: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.85, ease: EASE } },
+};
+function Words({ text }: { text: string }) {
+  return text.trim().split(/\s+/).map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="h-word"><motion.span variants={WORD}>{word}</motion.span></span>
+    </Fragment>
+  ));
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -112,13 +126,12 @@ export function Headline({
       <motion.h2
         id={id}
         className={className}
-        initial={{ opacity: 0, scale: 0.86, filter: 'blur(8px)' }}
-        whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        initial="hidden"
+        whileInView="show"
         viewport={{ once: true, margin: '0px 0px -10% 0px' }}
-        transition={{ duration: 1.1, ease: EASE, opacity: { duration: 1.4, ease: 'easeOut' } }}
-        style={{ originX: 0 }}
+        variants={typeof children === 'string' ? { show: { transition: { staggerChildren: 0.07 } } } : WORD}
       >
-        {children}
+        {typeof children === 'string' ? <Words text={children} /> : children}
       </motion.h2>
     </motion.div>
   );

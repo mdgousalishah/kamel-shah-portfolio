@@ -1,3 +1,4 @@
+import { lazy, Suspense, type PointerEvent } from 'react';
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
 import { PROJECTS } from '../data/projects';
@@ -6,6 +7,19 @@ import GithubActivity from '../components/GithubActivity';
 import PixelProfile from '../components/fx/PixelProfile';
 import SkillKeyboard from '../components/fx/SkillKeyboard';
 import { ArrowUpRight } from 'lucide-react';
+
+const CraftFigures = lazy(() => import('../components/fx/CraftFigures'));
+
+/** Gives every card the pointer's position so its border can light up on the nearest side. */
+function trackSpotlight(e: PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== 'mouse') return;
+  const cards = [...e.currentTarget.children] as HTMLElement[];
+  const rects = cards.map((c) => c.getBoundingClientRect());
+  cards.forEach((card, i) => {
+    card.style.setProperty('--mx', `${e.clientX - rects[i].left}px`);
+    card.style.setProperty('--my', `${e.clientY - rects[i].top}px`);
+  });
+}
 
 const skillCategories = [
   {
@@ -138,7 +152,7 @@ export default function Skills() {
         <SkillMarquee />
         <Reveal><SkillKeyboard /></Reveal>
 
-        <div className="bento mt-12 lg:mt-16">
+        <div className="bento mt-12 lg:mt-16" onPointerMove={trackSpotlight}>
           {PROVEN.map((group, i) => (
             <Reveal key={group.title} delay={(i % 3) * 0.05} className={`bento-card bento-card--g${i}`}>
               <h3 className="bento-title">{group.title}</h3>
@@ -185,6 +199,13 @@ export default function Skills() {
             <a href="#certifications" className="link-quiet mt-4 inline-flex items-center gap-1.5 text-sm font-medium">
               See all certificates <ArrowUpRight size={14} aria-hidden="true" />
             </a>
+          </Reveal>
+
+          <Reveal className="bento-card bento-card--craft">
+            <h3 className="bento-title">What I work on</h3>
+            <Suspense fallback={<div className="craft-hold" aria-hidden="true" />}>
+              <CraftFigures />
+            </Suspense>
           </Reveal>
 
           <div className="bento-card bento-card--github">

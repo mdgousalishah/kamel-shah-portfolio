@@ -161,6 +161,7 @@ function Orb({ size = 36, thinking = false }: { size?: number; thinking?: boolea
 export default function Chatbot() {
   const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
+  const [overForm, setOverForm] = useState(false);
   const [wide, setWide] = useState(false);
   const [messages, setMessages] = useState<Message[]>(load);
   const [inputValue, setInputValue] = useState('');
@@ -199,6 +200,24 @@ export default function Chatbot() {
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 250);
     return () => window.clearTimeout(focusTimer);
   }, [isOpen]);
+
+  // On phones, step aside while the contact form's buttons are on screen.
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 639px)').matches) return;
+    let io: IntersectionObserver | undefined;
+    const watch = () => {
+      const submit = document.querySelector('#contact form button[type="submit"]');
+      if (!submit || io) return;
+      io = new IntersectionObserver(([e]) => setOverForm(e.isIntersecting), { rootMargin: '0px 0px 60px 0px' });
+      io.observe(submit);
+    };
+    watch();
+    window.addEventListener('ks-sections-ready', watch);
+    return () => {
+      window.removeEventListener('ks-sections-ready', watch);
+      io?.disconnect();
+    };
+  }, []);
 
   // Return focus to the launcher on close.
   useEffect(() => {
@@ -325,7 +344,8 @@ export default function Chatbot() {
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`kai-launcher ${isOpen ? 'is-hidden' : ''}`}
+        className={`kai-launcher ${isOpen || overForm ? 'is-hidden' : ''}`}
+        tabIndex={overForm ? -1 : undefined}
         aria-label="Open Kamel AI assistant"
         aria-expanded={isOpen}
         title="Ask Kamel AI"

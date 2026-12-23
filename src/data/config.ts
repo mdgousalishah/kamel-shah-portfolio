@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
   primaryName: "Kamel Shah",
-  fullName: "Mohammed Gous Ali Shah",
+  fullName: "Md. Gous Ali Shah",
   name: "Kamel Shah",
   alias: "Kamel Shah",
   legalName: "Mohammed Gous Ali Shah",

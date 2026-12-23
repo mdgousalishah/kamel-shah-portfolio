@@ -231,12 +231,12 @@ export default function Showcase() {
                 base={IMG.hero}
                 eager
                 className="sc-hero-portrait"
-                alt="Black-and-white portrait of Mohammed Gous Ali Shah, chin resting on his hand"
+                alt="Black-and-white portrait of Md. Gous Ali Shah, chin resting on his hand"
               />
             </div>
 
             <h1 id="sc-hero-title" className="sc-hero-title">
-              <span className="sc-line" style={{ ['--i' as string]: 0 }}>Mohammed</span>
+              <span className="sc-line" style={{ ['--i' as string]: 0 }}>Md.</span>
               <span className="sc-line" style={{ ['--i' as string]: 1 }}>Gous Ali</span>
               <span className="sc-line" style={{ ['--i' as string]: 2 }}>Shah</span>
             </h1>
@@ -260,7 +260,7 @@ export default function Showcase() {
           <h2 id="sc-profile-title" className="sr-only">Profile</h2>
           <dl className="sc-facts">
             <div data-reveal>
-              <dt>Mohammed Gous Ali Shah</dt>
+              <dt>Md. Gous Ali Shah</dt>
               <dd>Also known as Kamel Shah. Frontend developer focused on React web development.</dd>
             </div>
             <div data-reveal style={{ ['--d' as string]: '120ms' }}>

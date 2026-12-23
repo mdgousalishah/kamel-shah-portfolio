@@ -1,4 +1,4 @@
-# kamelshah.in — portfolio of Mohammed Gous Ali Shah (Kamel Shah)
+# kamelshah.in — portfolio of Md. Gous Ali Shah (Kamel Shah)
 User-agent: *
 Allow: /
 

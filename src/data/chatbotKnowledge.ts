@@ -5,13 +5,13 @@ import { SERVICES } from '../pages/hire/content.js';
 export const CHATBOT_KNOWLEDGE = {
   profile: {
     name: "Kamel Shah",
-    fullName: "Mohammed Gous Ali Shah",
+    fullName: "Md. Gous Ali Shah",
     preferredName: "Kamel Shah",
     role: "Frontend Developer (React)",
     positioning: "Electronics & Computer Engineer • Frontend Developer (React) • Agentic AI Developer",
     specialties: ["Frontend Web Development", "React 19", "TypeScript", "JavaScript", "Tailwind CSS", "Responsive UI", "Generative AI", "Agentic AI"],
     location: "Parbhani, Maharashtra, India",
-    summary: "Kamel Shah, also known professionally as Mohammed Gous Ali Shah, is an Electronics & Computer Engineering student at PES College of Engineering, Aurangabad (Expected 2026) concurrently pursuing an Online MBA in Artificial Intelligence & Machine Learning at Dr. D. Y. Patil Vidyapeeth, Pune (2026–2028), and an Advanced PG Certificate in AI Engineering on Cloud and AIOps at Indian Institute of Technology Roorkee (IIT Roorkee). He completed his B.A. from YCMOU (2026). He completed a software engineering job simulation with Deloitte / Forage (September 2026), builds React web applications and responsive interfaces, and has hands-on IT operations experience across 5 schools for Kamel Education Society."
+    summary: "Kamel Shah, also known professionally as Md. Gous Ali Shah, is an Electronics & Computer Engineering student at PES College of Engineering, Aurangabad (Expected 2026) concurrently pursuing an Online MBA in Artificial Intelligence & Machine Learning at Dr. D. Y. Patil Vidyapeeth, Pune (2026–2028), and an Advanced PG Certificate in AI Engineering on Cloud and AIOps at Indian Institute of Technology Roorkee (IIT Roorkee). He completed his B.A. from YCMOU (2026). He completed a software engineering job simulation with Deloitte / Forage (September 2026), builds React web applications and responsive interfaces, and has hands-on IT operations experience across 5 schools for Kamel Education Society."
   },
   experience: [
     {

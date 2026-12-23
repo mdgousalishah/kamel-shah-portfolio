@@ -31,7 +31,7 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const originalTitle = document.title;
-    document.title = "Mohammed Gous Ali Shah (Kamel Shah) – Profile";
+    document.title = "Md. Gous Ali Shah (Kamel Shah) – Profile";
 
     return () => {
       document.title = originalTitle;
@@ -114,7 +114,7 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
                   width={640}
                   height={794}
                   decoding="async"
-                  alt="Kamel Shah (Mohammed Gous Ali Shah)"
+                  alt="Kamel Shah (Md. Gous Ali Shah)"
                   className="w-full h-full object-cover object-[center_18%] filter grayscale contrast-[1.04]"
                 />
               </div>

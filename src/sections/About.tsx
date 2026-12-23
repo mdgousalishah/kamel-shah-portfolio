@@ -32,7 +32,7 @@ export default function About() {
           <div className="lg:col-span-5 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:self-start">
             <figure className="mx-auto w-full max-w-[26rem] lg:max-w-none">
               <div className="p3d-frame">
-                <ParticlePortrait label="Portrait of Mohammed Gous Ali Shah, drawn as a 3D cloud of glowing dots from his photo" />
+                <ParticlePortrait label="Portrait of Md. Gous Ali Shah, drawn as a 3D cloud of glowing dots from his photo" />
               </div>
               <figcaption className="mt-3 flex items-center justify-between text-xs text-muted">
                 <span className="hidden lg:inline">Move your cursor to turn it</span><span className="lg:hidden">3D portrait from my photo</span>

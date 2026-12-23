@@ -79,7 +79,7 @@ function Cutout({ className = '', priority = false }: { className?: string; prio
       src={CUTOUT}
       srcSet={`${CUTOUT_SMALL} 600w, ${CUTOUT} 1000w`}
       sizes="(min-width: 1024px) 34vw, 80vw"
-      alt={priority ? 'Portrait of Mohammed Gous Ali Shah in a navy blazer and white shirt' : ''}
+      alt={priority ? 'Portrait of Md. Gous Ali Shah in a navy blazer and white shirt' : ''}
       width={1000}
       height={1107}
       fetchPriority={priority ? 'high' : undefined}

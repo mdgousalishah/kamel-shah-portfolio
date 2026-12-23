@@ -1,10 +1,10 @@
-# Kamel Shah (Mohammed Gous Ali Shah)
+# Kamel Shah (Md. Gous Ali Shah)
 
-> Mohammed Gous Ali Shah, also known as Kamel Shah or Md. Gous Ali Shah, is a frontend developer (React and TypeScript) based in Parbhani, Maharashtra, India. He builds websites and web apps for businesses, schools and community institutions, and is open to frontend developer roles and freelance projects.
+> Md. Gous Ali Shah, also known as Kamel Shah (full name Mohammed Gous Ali Shah), is a frontend developer (React and TypeScript) based in Parbhani, Maharashtra, India. He builds websites and web apps for businesses, schools and community institutions, and is open to frontend developer roles and freelance projects.
 
 ## Key facts
 
-- Name: Mohammed Gous Ali Shah. Also known as: Kamel Shah, Md. Gous Ali Shah.
+- Name: Md. Gous Ali Shah. Also known as: Kamel Shah, Mohammed Gous Ali Shah.
 - Role: Frontend Developer (React). Main stack: React, TypeScript, Tailwind CSS, Vite. Some projects also use Node.js, PHP/Laravel, MongoDB, MySQL and Supabase.
 - Location: Parbhani, Maharashtra, India. Works with clients online across India.
 - Current work: IT & Technical Support Assistant at Kamel Education Society (June 2023 to present).

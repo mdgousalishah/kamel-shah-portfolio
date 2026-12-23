@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { PROJECTS, type Project } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
-import LaptopScroll from '../components/LaptopScroll';
 import './editorial.css';
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
@@ -12,7 +11,9 @@ const sourceLabel = (url: string) =>
   url.replace(/\/+$/, '') === SITE_CONFIG.socials.github.replace(/\/+$/, '') ? 'GitHub profile' : 'Source code';
 
 const MAX_TECH = 6;
-const TOTAL = PROJECTS.length;
+/** The four biggest builds get the full pinned "core projects" stage; every project is in the reel. */
+const CORE = PROJECTS.slice(0, 4);
+const TOTAL = CORE.length;
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Scroll distance (in viewport heights) spent on each project in the pinned stage. */
 const STEP_VH = 55;
@@ -152,7 +153,7 @@ function Index({ active, go }: { active: number; go: (i: number) => void }) {
   }, [active]);
   return (
     <ol ref={listRef} className="ed-index" aria-label="All projects">
-      {PROJECTS.map((p, i) => (
+      {CORE.map((p, i) => (
         <li key={p.id}>
           <button
             type="button"
@@ -194,7 +195,7 @@ function PinnedProjects({ goRef }: { goRef: React.MutableRefObject<(i: number) =
   }, []);
   useEffect(() => { goRef.current = go; }, [go, goRef]);
 
-  const project = PROJECTS[active];
+  const project = CORE[active];
   return (
     <div ref={trackRef} className="ed-track" style={{ height: `calc(${TOTAL * STEP_VH}vh + 100vh)` }}>
       <div className="ed-stage">
@@ -251,14 +252,14 @@ function PinnedProjects({ goRef }: { goRef: React.MutableRefObject<(i: number) =
 function ProjectList({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> }) {
   const reduce = useReducedMotion();
   const go = useCallback((i: number) => {
-    const el = document.getElementById(`project-card-${PROJECTS[i]?.id}`);
+    const el = document.getElementById(`project-card-${CORE[i]?.id}`);
     el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }, [reduce]);
   useEffect(() => { goRef.current = go; }, [go, goRef]);
 
   return (
     <div className="wrap ed-list">
-      {PROJECTS.map((p, i) => (
+      {CORE.map((p, i) => (
         <Reveal key={p.id} className="ed-card">
           <article id={`project-card-${p.id}`} aria-labelledby={`project-${p.id}`}>
             <Frame project={p} eager={i < 1} />
@@ -270,19 +271,150 @@ function ProjectList({ goRef }: { goRef: React.MutableRefObject<(i: number) => v
   );
 }
 
+
+/** Cards on the inside of a cylinder: the one in focus sits back in the middle, the others curve towards you. */
+function placeCard(el: HTMLElement, d: number, step: number, radius: number) {
+  const a = Math.abs(d);
+  const theta = d * step;
+  el.style.transform = `translate(-50%, -50%) translateZ(${radius}px) rotateY(${-theta}deg) translateZ(${-radius}px)`;
+  el.style.opacity = String(a > 3.2 ? 0 : 1 - Math.max(0, a - 2.2) * 0.9);
+  el.style.zIndex = String(100 - Math.round(a * 10));
+  el.style.filter = `brightness(${1 - Math.min(a, 2.5) * 0.22})`;
+  el.style.pointerEvents = a > 2.6 ? 'none' : 'auto';
+}
+
+/** "Selected work": every project rolls past on a curved, reflective stage as you scroll. */
+function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const N = PROJECTS.length;
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+
+  const render = useCallback((p: number) => {
+    const ring = ringRef.current;
+    if (!ring) return;
+    const f = Math.max(0, Math.min(1, p)) * (N - 1);
+    const w = ring.clientWidth;
+    const mobile = w < 768;
+    const radius = mobile ? w * 1.25 : Math.max(900, w * 0.95);
+    const step = mobile ? 34 : 24;
+    cards.current.forEach((el, i) => el && placeCard(el, i - f, step, radius));
+    const a = Math.round(f);
+    setActive((prev) => (prev === a ? prev : a));
+  }, [N]);
+
+  useMotionValueEvent(scrollYProgress, 'change', render);
+  useEffect(() => {
+    render(scrollYProgress.get());
+    const ro = new ResizeObserver(() => render(scrollYProgress.get()));
+    if (ringRef.current) ro.observe(ringRef.current);
+    return () => ro.disconnect();
+  }, [render, scrollYProgress]);
+
+  const go = useCallback((i: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const idx = Math.max(0, Math.min(N - 1, i));
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    const run = track.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (run * idx) / (N - 1) + 2, behavior: 'smooth' });
+  }, [N]);
+  useEffect(() => { goRef.current = go; }, [go, goRef]);
+
+  const p = PROJECTS[active];
+  const { kind } = splitCategory(p.category);
+  const href = p.caseStudy ?? p.link ?? p.github;
+  const external = !p.caseStudy && !!href;
+
+  return (
+    <div ref={trackRef} className="ed-reel" style={{ height: `calc(${(N - 1) * 34}vh + 100vh)` }}>
+      <div className="ed-reel__stage">
+        <div className="wrap ed-reel__top">
+          <p className="ed-mono"><span className="ed-kicker__dot" aria-hidden="true" /> Selected work</p>
+          <p className="ed-mono ed-hide-sm" aria-hidden="true"><span className="ed-reel__live" /> Now showing</p>
+          <p className="ed-reel__count" aria-hidden="true">{pad(active + 1)}<span>/{pad(N)}</span></p>
+        </div>
+
+        <div ref={ringRef} className="ed-reel__ring" role="group" aria-roledescription="carousel" aria-label="All projects">
+          <span aria-hidden="true" className="ed-reel__floor" />
+          {PROJECTS.map((proj, i) => (
+            <button
+              key={proj.id}
+              ref={(el) => { cards.current[i] = el; }}
+              type="button"
+              className={`ed-reel__card${i === active ? ' is-on' : ''}`}
+              onClick={() => go(i)}
+              aria-label={`${proj.title}${i === active ? ' (showing)' : ''}`}
+              aria-current={i === active ? 'true' : undefined}
+            >
+              <Shot project={proj} eager={i < 3} />
+            </button>
+          ))}
+        </div>
+
+        <div className="wrap ed-reel__caption" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={p.id}
+              className="ed-reel__text"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p className="ed-mono">{kind}</p>
+              <h3 className="ed-reel__title">{p.title}</h3>
+              {p.tagline && <p className="ed-reel__tag">{p.tagline}</p>}
+            </motion.div>
+          </AnimatePresence>
+          {href && (
+            <a
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="ed-btn ed-btn--ghost ed-btn--sm ed-reel__open"
+            >
+              {p.caseStudy ? 'Case study' : p.link ? 'Visit site' : 'Source'} <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Reduced motion: the same projects as a plain grid. */
+function ReelGrid() {
+  return (
+    <div className="wrap ed-reelgrid">
+      {PROJECTS.map((p) => (
+        <a key={p.id} href={p.caseStudy ?? p.link ?? `#project-${p.id}`} className="ed-reelgrid__item">
+          <Frame project={p} />
+          <span className="ed-mono">{splitCategory(p.category).kind}</span>
+          <span className="ed-reelgrid__t">{p.title}</span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export default function Projects() {
   const reduce = useReducedMotion();
   const wide = useMediaQuery('(min-width: 1024px) and (min-height: 640px)');
   const pinned = wide && !reduce;
-  const goRef = useRef<(i: number) => void>(() => {});
+  const coreGo = useRef<(i: number) => void>(() => {});
+  const reelGo = useRef<(i: number) => void>(() => {});
 
   // Links like #project-decent-apparels (hero cards, Skills chips) bring that project into view.
   useEffect(() => {
     const jump = (hash: string) => {
       const id = hash.replace(/^#project-/, '');
+      const core = CORE.findIndex((p) => p.id === id);
+      if (core >= 0) { coreGo.current(core); return true; }
       const i = PROJECTS.findIndex((p) => p.id === id);
       if (i < 0) return false;
-      goRef.current(i);
+      reelGo.current(i);
       return true;
     };
     const onClick = (e: MouseEvent) => {
@@ -302,25 +434,30 @@ export default function Projects() {
     <section id="projects" aria-labelledby="projects-title" className="ed-projects">
       <div className="wrap ed-projects__head">
         <Reveal>
-          <p className="ed-mono"><span className="ed-kicker__dot" aria-hidden="true" /> Selected work</p>
+          <p className="ed-mono"><span className="ed-kicker__dot" aria-hidden="true" /> Work</p>
           <h2 id="projects-title" className="ed-h2">
             Things I’ve <em>built</em>.
           </h2>
         </Reveal>
         <Reveal from="right" delay={0.06}>
           <p className="ed-projects__intro">
-            {TOTAL} real projects — school software, online stores, business sites and automation.
-            Each one shows the result, the stack it was built with, and a link wherever one is public.
+            {PROJECTS.length} real projects — school software, online stores, business sites and automation.
+            Scroll to roll through them all, then see the four biggest builds up close.
           </p>
         </Reveal>
       </div>
 
-      <div className="wrap">
-        <LaptopScroll />
+      <div className="mt-6 lg:mt-10">
+        {reduce ? <ReelGrid /> : <Reel goRef={reelGo} />}
       </div>
 
-      <div className="mt-10 lg:mt-14">
-        {pinned ? <PinnedProjects goRef={goRef} /> : <ProjectList goRef={goRef} />}
+      <div className="mt-16 lg:mt-24">
+        {pinned ? <PinnedProjects goRef={coreGo} /> : (
+          <>
+            <div className="wrap"><p className="ed-mono mb-8"><span className="ed-kicker__dot" aria-hidden="true" /> Core projects</p></div>
+            <ProjectList goRef={coreGo} />
+          </>
+        )}
       </div>
     </section>
   );

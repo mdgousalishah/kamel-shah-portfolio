@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Briefcase, Download, MonitorSmartphone } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { SITE_CONFIG } from '../data/config';
 import { PROJECTS } from '../data/projects';
 import { CERTIFICATIONS } from '../data/certifications';
 import './editorial.css';
 
 /**
- * Editorial hero (Dec 2026 redesign): deep navy stage, serif display type,
- * an arch-framed portrait with two floating project previews, and a row of real numbers.
+ * Editorial intro (Dec 2026).
+ * 1. Hero: a row of project screenshots rolls behind a cut-out portrait.
+ * 2. Scrolling lifts a blue panel up from the bottom over the hero.
+ * 3. The panel then closes into an arch; the portrait rises inside it and real numbers appear around it.
+ * The whole sequence is pinned while it plays. Reduced motion: everything in normal flow.
  */
 
 const LIVE_SITES = PROJECTS.filter((p) => p.link).length;
-const building = PROJECTS.find((p) => /in development/i.test(p.category));
-const previewA = PROJECTS.find((p) => p.id === 'campusone') ?? PROJECTS[0];
-const previewB = PROJECTS.find((p) => p.id === 'decent-apparels') ?? PROJECTS[1];
+const ROLL = PROJECTS.filter((p) => p.imageWebp);
 
 const STATS = [
   { value: String(PROJECTS.length), label: 'Projects designed\nand built' },
@@ -23,18 +24,19 @@ const STATS = [
   { value: '2023', label: 'In IT & technical\nsupport since' },
 ];
 
+const CUTOUT = '/Photos/optimized/hero-cutout.webp';
+const CUTOUT_SMALL = '/Photos/optimized/hero-cutout-600.webp';
+
 /** Cycles through the roles from SITE_CONFIG; static for reduced motion. */
 function RoleRotator() {
   const roles = SITE_CONFIG.roles;
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
-
   useEffect(() => {
     if (reduce || roles.length < 2) return;
     const id = window.setInterval(() => setI((n) => (n + 1) % roles.length), 2600);
     return () => window.clearInterval(id);
   }, [reduce, roles.length]);
-
   return (
     <span className="relative inline-flex h-[1.4em] overflow-hidden align-bottom">
       <span className="sr-only">{roles.join(', ')}</span>
@@ -55,151 +57,249 @@ function RoleRotator() {
   );
 }
 
-function Preview({ project, className }: { project: (typeof PROJECTS)[number]; className: string }) {
+/** Endless row of project screenshots behind the portrait (decorative). */
+function Roll() {
+  const cards = [...ROLL, ...ROLL];
   return (
-    <a href={`#project-${project.id}`} className={`ed-float ${className}`} aria-label={`See project: ${project.title}`}>
-      <span className="ed-float__bar" aria-hidden="true"><i /><i /><i /></span>
-      <picture>
-        {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
-        <img src={project.image} alt="" width={1586} height={992} loading="lazy" decoding="async" draggable={false} />
-      </picture>
-      <span className="ed-float__cap">{project.title}</span>
-    </a>
-  );
-}
-
-function Visual() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70]);
-
-  // Gentle mouse parallax for the floating cards (CSS variables, no re-render).
-  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    ref.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-  const onLeave = () => {
-    ref.current?.style.setProperty('--px', '0');
-    ref.current?.style.setProperty('--py', '0');
-  };
-
-  return (
-    <div ref={ref} className="ed-visual" onPointerMove={onMove} onPointerLeave={onLeave}>
-      <span aria-hidden="true" className="ed-visual__halo" />
-      <span aria-hidden="true" className="ed-visual__ring" />
-      <motion.figure className="ed-arch rise d-2" style={{ y }}>
-        <picture>
-          <source
-            srcSet={`${SITE_CONFIG.images.heroWebpSmall} 600w, ${SITE_CONFIG.images.heroWebp} 1000w`}
-            sizes="(min-width: 1024px) 26rem, (min-width: 640px) 22rem, 78vw"
-            type="image/webp"
-          />
-          <img
-            src={SITE_CONFIG.images.hero}
-            alt="Portrait of Mohammed Gous Ali Shah in a navy blazer and white shirt, photographed outdoors"
-            width={1000}
-            height={1250}
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
-        <figcaption className="ed-arch__cap">
-          <span>Md. Gous Ali Shah</span>
-          <span>Parbhani, IN</span>
-        </figcaption>
-      </motion.figure>
-
-      <Preview project={previewA} className="ed-float--a rise d-3" />
-      <Preview project={previewB} className="ed-float--b rise d-4" />
-
-      <blockquote className="ed-quote rise d-5">
-        “I like interfaces that feel simple, load fast, and work on every phone.”
-        <cite>— Kamel</cite>
-      </blockquote>
-
-      {building && (
-        <a href={`#project-${building.id}`} className="ed-chip rise d-5">
-          <span className="ed-chip__dot" aria-hidden="true" />
-          <span className="ed-chip__k">Building</span>
-          <span>{building.title}</span>
-        </a>
-      )}
+    <div className="ed-roll" aria-hidden="true">
+      <div className="ed-roll__track">
+        {cards.map((p, i) => (
+          <div key={`${p.id}-${i}`} className="ed-roll__card">
+            <img src={p.imageWebp} alt="" width={320} height={200} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-export default function Hero() {
+function Cutout({ className = '', priority = false }: { className?: string; priority?: boolean }) {
+  return (
+    <img
+      src={CUTOUT}
+      srcSet={`${CUTOUT_SMALL} 600w, ${CUTOUT} 1000w`}
+      sizes="(min-width: 1024px) 34vw, 80vw"
+      alt={priority ? 'Portrait of Mohammed Gous Ali Shah in a navy blazer and white shirt' : ''}
+      width={1000}
+      height={1107}
+      fetchPriority={priority ? 'high' : undefined}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      draggable={false}
+      className={className}
+    />
+  );
+}
+
+function Signature() {
+  const [sig, setSig] = useState<typeof import('../components/signaturePaths') | null>(null);
+  useEffect(() => {
+    let alive = true;
+    import('../components/signaturePaths').then((m) => alive && setSig(m));
+    return () => { alive = false; };
+  }, []);
+  if (!sig) return <span className="ed-sign" />;
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${sig.SIGNATURE_WIDTH} ${sig.SIGNATURE_HEIGHT}`} className="ed-sign">
+      <path d={sig.SIGNATURE_PATH} fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth="5" />
+    </svg>
+  );
+}
+
+function Paths({ className = '' }: { className?: string }) {
+  return (
+    <nav aria-label="Start here" className={`ed-paths ${className}`}>
+      <a href="/hire" className="ed-path">
+        <MonitorSmartphone size={17} aria-hidden="true" />
+        <span><b>Need a website?</b> Services &amp; how we work</span>
+        <ArrowUpRight size={15} aria-hidden="true" className="ed-path__arrow" />
+      </a>
+      <a href="/recruiters" className="ed-path">
+        <Briefcase size={17} aria-hidden="true" />
+        <span><b>Hiring?</b> One-minute summary</span>
+        <ArrowUpRight size={15} aria-hidden="true" className="ed-path__arrow" />
+      </a>
+    </nav>
+  );
+}
+
+function HeroContent() {
   return (
     <section id="home" aria-labelledby="hero-title" className="ed-hero">
-      <span aria-hidden="true" className="ed-hero__grid" />
-      <div className="wrap ed-hero__inner">
-        <div className="ed-hero__text">
-          <h1 id="hero-title" className="ed-hero__h1">
-            <span className="ed-kicker rise">
-              <span className="ed-kicker__dot" aria-hidden="true" />
-              Hi, I’m Md. Gous Ali Shah <span className="ed-kicker__alias">(Kamel)</span>
-            </span>
-            <span className="ed-display rise d-1">
-              Frontend &amp; <em>React</em> Developer
-            </span>
-          </h1>
-
-          <p className="ed-role rise d-2">
-            <span className="ed-role__k">Now</span>
-            <RoleRotator />
-          </p>
-
-          {/* No fade-in: this paragraph is the largest text on first load, so it should paint immediately. */}
-          <p className="ed-lead">
-            I turn ideas into clean, fast websites and React apps — from the first sketch to the last pixel,
-            for businesses, schools and people in Parbhani and beyond.
-          </p>
-
-          <div className="ed-actions rise d-3">
-            <a href="#projects" className="ed-btn ed-btn--solid">
-              <span className="ed-btn__icon" aria-hidden="true"><ArrowRight size={16} /></span>
-              See my work
-            </a>
-            <a href={SITE_CONFIG.resume} download className="ed-btn ed-btn--ghost">
-              Download resume
-              <Download size={15} aria-hidden="true" />
-            </a>
-            <a href="#contact" className="ed-link">
-              Contact me <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-
-          <nav aria-label="Start here" className="ed-paths rise d-4">
-            <a href="/hire" className="ed-path">
-              <MonitorSmartphone size={17} aria-hidden="true" />
-              <span><b>Need a website?</b> Services &amp; how we work</span>
-              <ArrowUpRight size={15} aria-hidden="true" className="ed-path__arrow" />
-            </a>
-            <a href="/recruiters" className="ed-path">
-              <Briefcase size={17} aria-hidden="true" />
-              <span><b>Hiring?</b> One-minute summary</span>
-              <ArrowUpRight size={15} aria-hidden="true" className="ed-path__arrow" />
-            </a>
-          </nav>
-        </div>
-
-        <Visual />
+      <Roll />
+      <span aria-hidden="true" className="ed-hero__glow" />
+      <div className="ed-hero__person rise d-1">
+        <Cutout priority className="ed-hero__cutout" />
       </div>
+      <blockquote className="ed-quote rise d-4">
+        “I like interfaces that feel simple, load fast, and work on every phone.”
+        <cite>— Kamel</cite>
+      </blockquote>
 
-      <div className="wrap">
-        <dl className="ed-stats rise d-5">
-          {STATS.map((s) => (
-            <div key={s.label} className="ed-stat">
-              <dt className="ed-stat__label">{s.label}</dt>
-              <dd className="ed-stat__value">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="ed-facts">B.Tech ECE · MBA in AI &amp; ML (in progress) · Parbhani, Maharashtra, India</p>
+      <div className="wrap ed-hero__text">
+        <h1 id="hero-title" className="ed-hero__h1">
+          <span className="ed-kicker rise">
+            <span className="ed-kicker__dot" aria-hidden="true" />
+            Hi, I’m Md. Gous Ali Shah <span className="ed-kicker__alias">(Kamel)</span>
+          </span>
+          <span className="ed-display rise d-1">
+            Frontend &amp; <em>React</em> Developer
+          </span>
+        </h1>
+        <p className="ed-role rise d-2">
+          <span className="ed-role__k">Now</span>
+          <RoleRotator />
+        </p>
+        {/* No fade-in: this paragraph is the largest text on first load, so it should paint immediately. */}
+        <p className="ed-lead">
+          Clean, fast websites and React apps — from the first sketch to the last pixel.
+        </p>
+        <div className="ed-actions rise d-3">
+          <a href="#projects" className="ed-btn ed-btn--solid">
+            <span className="ed-btn__icon" aria-hidden="true"><ArrowRight size={16} /></span>
+            See my work
+          </a>
+          <a href={SITE_CONFIG.resume} download className="ed-btn ed-btn--ghost">
+            Resume <Download size={15} aria-hidden="true" />
+          </a>
+          <a href="#contact" className="ed-link ed-hide-sm">
+            Contact me <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+        <Paths className="ed-only-lg rise d-4" />
       </div>
     </section>
+  );
+}
+
+function PanelText() {
+  return (
+    <div className="ed-panel__text">
+      <p className="ed-mono ed-panel__k"><span className="ed-kicker__dot" aria-hidden="true" /> Why me</p>
+      <h2 className="ed-panel__h">Clean code,<br /><em>real</em> results.</h2>
+      <p className="ed-panel__p">
+        I build practical web experiences, modern React applications and accessible interfaces —
+        engineering for the web, grounded in everyday IT practice.
+      </p>
+      <Signature />
+    </div>
+  );
+}
+
+function Stats({ style }: { style?: React.ComponentProps<typeof motion.dl>['style'] }) {
+  return (
+    <motion.dl className="ed-orbit" style={style}>
+      {STATS.map((s, i) => (
+        <div key={s.label} className={`ed-orbit__item ed-orbit__item--${i}`}>
+          <dd className="ed-orbit__v">{s.value}</dd>
+          <dt className="ed-orbit__l">{s.label}</dt>
+        </div>
+      ))}
+    </motion.dl>
+  );
+}
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** Pinned version: hero → rising panel → arch with portrait and numbers. */
+function Sequence() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const size = useRef({ w: 1200, h: 800 });
+  const [, force] = useState(0);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = stageRef.current;
+      if (!el) return;
+      size.current = { w: el.clientWidth, h: el.clientHeight };
+      force((n) => n + 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (stageRef.current) ro.observe(stageRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+  const p = useSpring(scrollYProgress, { stiffness: 240, damping: 36, mass: 0.3 });
+
+  // Hero recedes as the panel comes up.
+  const heroScale = useTransform(p, [0, 0.34], [1, 0.92]);
+  const heroDim = useTransform(p, [0, 0.34, 0.5, 0.62], [1, 0.35, 0.35, 0]);
+  // Panel rises from the bottom.
+  const panelY = useTransform(p, [0, 0.34], ['100%', '0%']);
+  // Then closes into an arch.
+  const clip = useTransform(p, (v) => {
+    const { w, h } = size.current;
+    const t = clamp01((v - 0.5) / 0.28);
+    const e = 1 - Math.pow(1 - t, 3);
+    const mobile = w < 768;
+    const aw = mobile ? Math.min(w * 0.56, 300) : Math.min(w * 0.26, 360);
+    const ah = aw * 1.32;
+    const cy = h * 0.5;
+    const top = lerp(0, cy - ah / 2, e);
+    const bottom = lerp(0, h - (cy + ah / 2), e);
+    const side = lerp(0, (w - aw) / 2, e);
+    const rStart = 44 * (1 - clamp01(v / 0.34));
+    const rTop = lerp(rStart, aw / 2, e);
+    const rBot = lerp(0, 22, e);
+    return `inset(${top}px ${side}px ${bottom}px ${side}px round ${rTop}px ${rTop}px ${rBot}px ${rBot}px)`;
+  });
+  const textOpacity = useTransform(p, [0.4, 0.52], [1, 0]);
+  const textY = useTransform(p, [0.4, 0.52], [0, -40]);
+  const personY = useTransform(p, [0.6, 0.86], ['60%', '0%']);
+  const personOpacity = useTransform(p, [0.6, 0.72], [0, 1]);
+  const statsOpacity = useTransform(p, [0.74, 0.9], [0, 1]);
+  const statsScale = useTransform(p, [0.74, 0.9], [0.94, 1]);
+
+  return (
+    <div ref={trackRef} className="ed-intro">
+      <div ref={stageRef} className="ed-intro__stage">
+        <motion.div className="ed-intro__hero" style={{ scale: heroScale, opacity: heroDim }}>
+          <HeroContent />
+        </motion.div>
+
+        <motion.div className="ed-panel" style={{ y: panelY, clipPath: clip }}>
+          <motion.div style={{ opacity: textOpacity, y: textY }} className="ed-panel__inner">
+            <PanelText />
+          </motion.div>
+          <motion.div className="ed-panel__person" style={{ y: personY, opacity: personOpacity }}>
+            <Cutout />
+          </motion.div>
+        </motion.div>
+
+        <Stats style={{ opacity: statsOpacity, scale: statsScale }} />
+      </div>
+    </div>
+  );
+}
+
+/** Reduced motion: hero, then the panel and numbers in normal flow. */
+function Flow() {
+  return (
+    <>
+      <div className="ed-intro__static"><HeroContent /></div>
+      <div className="ed-panel ed-panel--static">
+        <div className="ed-panel__inner"><PanelText /></div>
+      </div>
+      <div className="ed-orbit-static"><Stats /></div>
+    </>
+  );
+}
+
+export default function Hero() {
+  const reduce = useReducedMotion();
+  return (
+    <>
+      {reduce ? <Flow /> : <Sequence />}
+      <div className="ed-after">
+        <div className="wrap">
+          <Paths className="ed-hide-lg" />
+          <p className="ed-facts">B.Tech ECE · MBA in AI &amp; ML (in progress) · Parbhani, Maharashtra, India</p>
+        </div>
+      </div>
+    </>
   );
 }

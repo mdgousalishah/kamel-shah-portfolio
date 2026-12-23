@@ -1206,11 +1206,6 @@ figcaption .gh-cal__day { --cell: 11px; }
   .hero-m__stats dd { font-size: 1.3rem; }
   .hero-title { font-size: clamp(2.4rem, 12.5vw, 3.4rem); }
   #home .lead { font-size: 1rem; }
-  /* Buttons: primary full width, the other two side by side */
-  #home .rise.d-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  #home .rise.d-4 > .btn-primary { grid-column: 1 / -1; justify-content: center; }
-  #home .rise.d-4 > .btn-outline { justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
-  #home .rise.d-4 > .link-line { justify-self: center; margin-left: 0; }
   .hero-paths { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-m__ring, .hero-m__pulse { animation: none; } }

@@ -112,7 +112,7 @@ export default function LiquidSpheres({ merge = false }: { merge?: boolean }) {
         </radialGradient>
         <radialGradient id={`b-${id}`} cx="35%" cy="30%" r="75%">
           <stop offset="0" stopColor="#F2FFCC" />
-          <stop offset=".35" stopColor="#C6F432" />
+          <stop offset=".35" stopColor="#8FBAFF" />
           <stop offset="1" stopColor="#5E8A0A" />
         </radialGradient>
         <radialGradient id={`c-${id}`} cx="35%" cy="30%" r="75%">

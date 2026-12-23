@@ -128,8 +128,8 @@ function HeroContent() {
     <section id="home" aria-labelledby="hero-title" className="ed-hero">
       <Roll />
       <span aria-hidden="true" className="ed-hero__glow" />
-      <div className="ed-hero__person rise d-1">
-        <Cutout priority className="ed-hero__cutout" />
+      <div className="ed-hero__person">
+        <div className="rise d-1"><Cutout priority className="ed-hero__cutout" /></div>
       </div>
       <blockquote className="ed-quote rise d-4">
         “I like interfaces that feel simple, load fast, and work on every phone.”
@@ -202,6 +202,15 @@ function Stats({ style }: { style?: React.ComponentProps<typeof motion.dl>['styl
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
+/** Size and place of the arch the panel closes into. */
+function archBox(w: number, h: number) {
+  const mobile = w < 768;
+  const aw = mobile ? Math.min(w * 0.56, 300) : Math.min(w * 0.26, 360);
+  const ah = aw * 1.32;
+  const cy = h * 0.52;
+  return { aw, ah, top: cy - ah / 2, left: (w - aw) / 2 };
+}
+
 /** Pinned version: hero → rising panel → arch with portrait and numbers. */
 function Sequence() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -235,13 +244,11 @@ function Sequence() {
     const { w, h } = size.current;
     const t = clamp01((v - 0.5) / 0.28);
     const e = 1 - Math.pow(1 - t, 3);
-    const mobile = w < 768;
-    const aw = mobile ? Math.min(w * 0.56, 300) : Math.min(w * 0.26, 360);
-    const ah = aw * 1.32;
-    const cy = h * 0.5;
-    const top = lerp(0, cy - ah / 2, e);
-    const bottom = lerp(0, h - (cy + ah / 2), e);
-    const side = lerp(0, (w - aw) / 2, e);
+    const a = archBox(w, h);
+    const { aw } = a;
+    const top = lerp(0, a.top, e);
+    const bottom = lerp(0, h - (a.top + a.ah), e);
+    const side = lerp(0, a.left, e);
     const rStart = 44 * (1 - clamp01(v / 0.34));
     const rTop = lerp(rStart, aw / 2, e);
     const rBot = lerp(0, 22, e);
@@ -254,6 +261,16 @@ function Sequence() {
   const statsOpacity = useTransform(p, [0.74, 0.9], [0, 1]);
   const statsScale = useTransform(p, [0.74, 0.9], [0.94, 1]);
 
+  const box = archBox(size.current.w, size.current.h);
+  const personW = box.aw * 1.42;
+  const archPersonStyle: React.CSSProperties = {
+    left: box.left + box.aw / 2 - personW / 2,
+    width: personW,
+    // Bottom of the portrait sits on the bottom of the arch.
+    top: box.top + box.ah - personW * (1107 / 1000),
+    clipPath: `inset(-50% ${(personW - box.aw) / 2}px 0 ${(personW - box.aw) / 2}px round 0 0 22px 22px)`,
+  };
+
   return (
     <div ref={trackRef} className="ed-intro">
       <div ref={stageRef} className="ed-intro__stage">
@@ -265,10 +282,14 @@ function Sequence() {
           <motion.div style={{ opacity: textOpacity, y: textY }} className="ed-panel__inner">
             <PanelText />
           </motion.div>
-          <motion.div className="ed-panel__person" style={{ y: personY, opacity: personOpacity }}>
+        </motion.div>
+
+        {/* Portrait in the arch: clipped at the sides and bottom only, so the head rises out of the frame. */}
+        <div className="ed-archperson" style={archPersonStyle}>
+          <motion.div style={{ y: personY, opacity: personOpacity }}>
             <Cutout />
           </motion.div>
-        </motion.div>
+        </div>
 
         <Stats style={{ opacity: statsOpacity, scale: statsScale }} />
       </div>

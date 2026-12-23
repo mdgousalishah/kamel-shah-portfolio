@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 type Fish = { x: number; y: number; vx: number; vy: number; hue: string; tail: { x: number; y: number }[]; angle: number; speed: number };
 type Ripple = { x: number; y: number; r: number; a: number };
 
-const COLORS = ['#C6F432', '#F2CC60', '#7AB8FF', '#C59BFF', '#9FD48A', '#C6F432'];
+const COLORS = ['#8FBAFF', '#F2CC60', '#7AB8FF', '#C59BFF', '#9FD48A', '#8FBAFF'];
 
 export default function CursorSwarm() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -118,7 +118,7 @@ export default function CursorSwarm() {
           continue;
         }
         ctx.globalAlpha = r.a;
-        ctx.strokeStyle = '#C6F432';
+        ctx.strokeStyle = '#8FBAFF';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);

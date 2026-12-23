@@ -55,7 +55,7 @@ export default function ParticlePortrait({ label }: { label: string }) {
     if (!ctx) return;
 
     const pts = buildPoints();
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C6F432';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8FBAFF';
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     let w = 0;

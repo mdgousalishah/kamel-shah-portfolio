@@ -126,10 +126,10 @@ export default function App() {
       </AnimatePresence>
 
       {isLeagueRoute ? (
-        <Suspense fallback={<div className="min-h-screen bg-[#050606]" />}><LeaguePage /></Suspense>
+        <Suspense fallback={<div className="min-h-screen bg-[#070B18]" />}><LeaguePage /></Suspense>
       ) : isHireRoute ? (
         /* Freelance page for clients */
-        <Suspense fallback={<div className="min-h-screen bg-[#050606]" />}><HirePage /></Suspense>
+        <Suspense fallback={<div className="min-h-screen bg-[#070B18]" />}><HirePage /></Suspense>
       ) : isRecruitersRoute ? (
         /* One-page summary for recruiters */
         <Suspense fallback={<div className="min-h-screen" />}><RecruitersPage /></Suspense>

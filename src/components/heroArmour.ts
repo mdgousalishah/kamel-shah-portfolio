@@ -10,7 +10,7 @@
 
 const W = 1086;
 const H = 1448;
-const ACCENT = '#C6F432';
+const ACCENT = '#8FBAFF';
 const GLOW = 'rgba(232, 98, 44, 0.9)';
 
 type Map = (u: number, v: number) => [number, number];

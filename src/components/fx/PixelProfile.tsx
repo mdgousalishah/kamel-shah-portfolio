@@ -132,9 +132,9 @@ export default function PixelProfile() {
     let done = false;
 
     const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue('--accent').trim() || '#C6F432';
-    const ink = css.getPropertyValue('--ink').trim() || '#F5F3EF';
-    const muted = css.getPropertyValue('--muted').trim() || '#8E8B85';
+    const accent = css.getPropertyValue('--accent').trim() || '#8FBAFF';
+    const ink = css.getPropertyValue('--ink').trim() || '#EEF2FB';
+    const muted = css.getPropertyValue('--muted').trim() || '#8F9BB8';
     const mono = css.getPropertyValue('--font-mono').trim() || 'monospace';
 
     const size = () => {

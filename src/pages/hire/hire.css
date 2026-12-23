@@ -60,7 +60,7 @@
 }
 .hire-svc::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(198,244,50,.13), transparent 60%);
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(143, 186, 255,.13), transparent 60%);
 }
 .hire-svc:hover { border-color: #3a4357; transform: translateY(-3px); }
 .hire-svc:hover::before { opacity: 1; }
@@ -92,7 +92,7 @@
 .hire-work:focus-visible { outline: 2px solid var(--d-f); outline-offset: 3px; }
 .hire-work__shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #0c0f14; }
 .hire-work__bar { position: absolute; z-index: 1; inset: 0 0 auto; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: rgba(12,15,20,.92); }
-.hire-work__bar i { width: 8px; height: 8px; border-radius: 50%; background: #2A2E2E; }
+.hire-work__bar i { width: 8px; height: 8px; border-radius: 50%; background: #27325A; }
 .hire-work__bar span { margin-left: 10px; font: 500 11px var(--d-mono); color: var(--d-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hire-work__shot img { position: absolute; top: 30px; left: 0; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top; transition: transform 1.2s cubic-bezier(.22,1,.36,1); }
 .hire-work:hover .hire-work__shot img { transform: scale(1.04); }
@@ -118,7 +118,7 @@
 .hire-guide__call { margin: 0; font: 500 13.5px/1.6 var(--d-mono); color: #aab2c4; }
 .hire-guide__build { font-family: var(--d-display); font-weight: 600; font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.25; letter-spacing: -0.02em; margin: 18px 0 0; }
 .hire-guide__why { margin: 14px 0 0; color: #b7bdcb; line-height: 1.6; }
-.hire-guide__prep { margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #050606; border: 1px solid var(--d-line); }
+.hire-guide__prep { margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #070B18; border: 1px solid var(--d-line); }
 .hire-guide__prep p { margin: 0 0 8px; font: 600 12px var(--d-mono); color: var(--d-n); text-transform: uppercase; letter-spacing: .06em; }
 .hire-guide__prep ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; color: #c9cfdb; font-size: .95rem; }
 
@@ -147,18 +147,18 @@
 }
 .hire-pick input { position: absolute; opacity: 0; pointer-events: none; }
 .hire-pick:hover { color: var(--d-text); }
-.hire-pick.is-on { background: rgba(198,244,50,.14); border-color: var(--d-k); color: var(--d-text); }
+.hire-pick.is-on { background: rgba(143, 186, 255,.14); border-color: var(--d-k); color: var(--d-text); }
 .hire-pick:has(input:focus-visible) { outline: 2px solid var(--d-f); outline-offset: 2px; }
 .hire-brief__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .hire-brief__form input:not([type='checkbox']), .hire-brief__form textarea {
-  width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--d-line-2); background: #050606;
+  width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--d-line-2); background: #070B18;
   color: var(--d-text); font: 400 15px var(--font-sans); resize: vertical;
 }
 .hire-brief__form input:focus, .hire-brief__form textarea:focus { outline: none; border-color: var(--d-f); box-shadow: 0 0 0 3px rgba(122,184,255,.15); }
 
 .hire-term { border-radius: 18px; overflow: hidden; background: #0c0f14; border: 1px solid var(--d-line); position: sticky; top: 76px; }
 .hire-term__bar { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; background: var(--d-panel); border-bottom: 1px solid var(--d-line); }
-.hire-term__bar i { width: 9px; height: 9px; border-radius: 50%; background: #2A2E2E; }
+.hire-term__bar i { width: 9px; height: 9px; border-radius: 50%; background: #27325A; }
 .hire-term__bar span { margin-left: 10px; font: 500 12px var(--d-mono); color: var(--d-dim); }
 .hire-term__body { margin: 0; padding: 20px; min-height: 190px; font: 400 13.5px/1.75 var(--d-mono); color: #d5dae4; white-space: pre-wrap; word-break: break-word; }
 .hire-term__actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 20px; }

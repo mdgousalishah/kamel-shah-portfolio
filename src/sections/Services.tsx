@@ -5,7 +5,7 @@ import ServiceDoors, { type DoorService } from '../components/fx/ServiceDoors';
 const services: DoorService[] = [
   {
     title: 'Web Development',
-    color: '#C6F432',
+    color: '#8FBAFF',
     projects: ['zemprolabs', 'baemeds', 'auvia', 'masjid', 'shah-construction', 'soap-soul'],
     desc: 'Business websites and web applications built with React, TypeScript and Tailwind CSS: fast, responsive, and connected to the tools they need, such as contact forms and WhatsApp.',
     details: ['Business & institutional websites', 'eCommerce storefronts', 'Contact forms & integrations', 'Vercel deployment']

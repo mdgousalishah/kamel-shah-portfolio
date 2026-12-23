@@ -28,7 +28,7 @@
 .rec-skill { padding: 20px 22px; border-radius: 16px; background: rgba(22,26,35,.96); border: 1px solid var(--d-line); }
 .rec-skill h3 { margin: 0 0 12px; font: 600 12px var(--d-mono); color: var(--d-k); text-transform: uppercase; letter-spacing: .08em; }
 .rec-skill ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
-.rec-skill li { padding: 6px 11px; border-radius: 8px; background: #050606; border: 1px solid var(--d-line-2); font-size: .9rem; color: #d5dae4; }
+.rec-skill li { padding: 6px 11px; border-radius: 8px; background: #070B18; border: 1px solid var(--d-line-2); font-size: .9rem; color: #d5dae4; }
 
 /* experience */
 .rec-exp { margin-top: 40px; }
@@ -89,7 +89,7 @@
 /* contact */
 .rec-contact {
   display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: clamp(26px, 4vw, 48px);
-  border-radius: 22px; background: linear-gradient(135deg, rgba(198,244,50,.12), rgba(22,26,35,.97) 55%); border: 1px solid var(--d-line-2);
+  border-radius: 22px; background: linear-gradient(135deg, rgba(143, 186, 255,.12), rgba(22,26,35,.97) 55%); border: 1px solid var(--d-line-2);
 }
 .rec-contact ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .rec-contact a { display: inline-flex; align-items: center; gap: 12px; color: var(--d-text); text-decoration: none; font-size: 1rem; }

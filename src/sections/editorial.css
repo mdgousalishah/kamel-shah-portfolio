@@ -169,15 +169,22 @@
   bottom: 0;
   left: 58%;
   transform: translateX(-50%);
-  width: min(36vw, 34rem, calc((100svh - var(--nav-height)) * 0.74));
+  width: min(34vw, 32rem, calc((100svh - var(--nav-height)) * 0.72));
   z-index: 1;
   pointer-events: none;
+  /* Soft blue light behind the head (fades out well inside the box, so no edges show). */
+  background: radial-gradient(48% 40% at 50% 36%, rgba(92, 145, 255, 0.5), transparent 72%);
+  /* The photo is cropped at the shoulders: fade its sides and bottom into the stage. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, #000 70%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, #000 70%, transparent 98%);
+  mask-composite: intersect;
 }
 .ed-hero__cutout {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 36px rgba(76, 134, 255, 0.4));
+  filter: contrast(1.04);
 }
 .ed-hero__person::after {
   content: '';

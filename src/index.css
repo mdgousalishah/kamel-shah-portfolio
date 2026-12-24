@@ -1423,9 +1423,9 @@ figcaption .gh-cal__day { --cell: 11px; }
 }
 .scroll-path path { fill: none; stroke-linecap: round; }
 .scroll-path__track { stroke: rgba(143, 186, 255, 0.06); stroke-width: 2; }
-.scroll-path__glow { stroke: rgba(143, 186, 255, 0.35); stroke-width: 9; filter: blur(7px); }
+.scroll-path__glow { stroke: rgba(143, 186, 255, 0.13); stroke-width: 11; }
 .scroll-path__line { stroke: var(--accent); stroke-width: 2.25; }
-.scroll-path__halo { fill: rgba(143, 186, 255, 0.22); filter: blur(4px); }
+.scroll-path__halo { fill: rgba(143, 186, 255, 0.18); }
 .scroll-path__dot { fill: #f2ffc9; }
 .scroll-path__tip { transition: opacity 0.3s; }
 @media (max-width: 767px) {
@@ -1434,9 +1434,9 @@ figcaption .gh-cal__day { --cell: 11px; }
   .scroll-path__glow { stroke-width: 6; }
 }
 @media (pointer: coarse) {
-  /* A blurred line as tall as the whole page is too heavy to redraw while scrolling on phones. */
   .scroll-path__glow, .scroll-path__halo { display: none; }
 }
+/* No blur on this line: it is as tall as the page, and blurring it halved the frame rate even on laptops. */
 /* The line paints under the sections' content (its host is isolated), so cards cover it. */
 .scroll-path-host { isolation: isolate; }
 .band-dark--slide { box-shadow: 0 -30px 60px -30px rgba(143, 186, 255, 0.15); }

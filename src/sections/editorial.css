@@ -129,9 +129,11 @@
   right: 0;
   top: clamp(1rem, 6vh, 3.5rem);
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   perspective: 1200px;
 }
+/* Soft ends painted on top: a mask over a moving row is redrawn on every frame. */
+.ed-roll::before, .ed-roll::after { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 1; width: 10%; background: linear-gradient(90deg, var(--ed-bg-2), transparent); }
+.ed-roll::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 .ed-roll__track {
   display: flex;
   gap: clamp(0.75rem, 1.6vw, 1.5rem);
@@ -177,7 +179,6 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 36px rgba(76, 134, 255, 0.4));
 }
 .ed-hero__person::after {
   content: '';
@@ -287,6 +288,9 @@
 .ed-only-lg { display: none; }
 @media (min-width: 1024px) { .ed-only-lg { display: grid; } .ed-hide-lg { display: none; } }
 @media (max-width: 639px) { .ed-hide-sm { display: none !important; } }
+
+/* Short laptop screens: the text reaches the top, so the project row starts beside it. */
+@media (min-width: 1024px) and (max-height: 760px) { .ed-roll { left: 46%; } }
 
 /* Phones & tablets: portrait centred above the text, text on a dark fade */
 @media (max-width: 1023px) {
@@ -630,10 +634,9 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  perspective: 1100px;
-  perspective-origin: 50% 45%;
-  transform-style: preserve-3d;
+  isolation: isolate; /* keeps the cards' stacking order below the labels */
 }
+.ed-reel__top, .ed-reel__caption { position: relative; z-index: 1; }
 .ed-reel__floor {
   position: absolute;
   left: -10%;
@@ -648,17 +651,37 @@
   position: absolute;
   left: 50%;
   top: 44%;
-  width: clamp(15rem, 38vw, 36rem);
+  width: clamp(15rem, min(38vw, (100svh - 17rem) * 1.25), 36rem); /* shrinks on short laptop screens */
   aspect-ratio: 16 / 10;
   padding: 0;
   border-radius: 14px;
   overflow: visible;
   background: #0e1530;
   cursor: pointer;
-  transform-style: preserve-3d;
   will-change: transform;
-  -webkit-box-reflect: below 10px linear-gradient(transparent 55%, rgba(255, 255, 255, 0.22));
-  transition: box-shadow 0.3s;
+}
+/* Floor reflection: a flipped copy under a fade to the stage colour. */
+.ed-reel__mirror {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 10px);
+  height: 45%;
+  overflow: hidden;
+  opacity: 0.22;
+  pointer-events: none;
+}
+.ed-reel__mirror picture { height: 222.22%; transform: scaleY(-1); }
+.ed-reel__mirror::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, var(--ed-bg)); }
+/* Darkens cards as they turn away; covers the reflection too. */
+.ed-reel__shade {
+  position: absolute;
+  inset: 0 0 calc(-45% - 10px);
+  border-radius: 14px 14px 0 0;
+  background: var(--ed-bg);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
 }
 .ed-reel__card picture, .ed-reel__card img {
   display: block;
@@ -689,9 +712,9 @@
 }
 .ed-reel__tag { margin-top: 0.4rem; max-width: 32rem; font-size: 0.9rem; line-height: 1.5; color: var(--ed-soft); }
 .ed-reel__open { flex: none; }
+@media (min-width: 768px) and (max-width: 1439px) { .ed-reel__open { margin-right: 3.75rem; } } /* clear of the chat button */
 @media (max-width: 767px) {
   .ed-reel__card { width: 80vw; top: 44%; }
-  .ed-reel__ring { perspective: 700px; }
   .ed-reel__caption { flex-direction: column; align-items: flex-start; min-height: 10.5rem; }
   .ed-reel__tag { font-size: 0.85rem; }
 }
@@ -701,9 +724,5 @@
 
 /* Phones and tablets: the same look without effects that are recomputed on every frame. */
 @media (pointer: coarse) {
-  .ed-roll { mask-image: none; }
-  .ed-roll::before, .ed-roll::after { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 1; width: 10%; background: linear-gradient(90deg, var(--ed-bg-2), transparent); }
-  .ed-roll::after { inset: 0 0 0 auto; transform: scaleX(-1); }
-  .ed-hero__cutout { filter: none; }
   .ed-reel__card.is-on { box-shadow: none; }
 }

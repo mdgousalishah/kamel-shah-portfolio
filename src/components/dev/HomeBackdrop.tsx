@@ -101,7 +101,7 @@ function StillBackdrop() {
   return (
     <div className="dev-bg dev-bg--home" aria-hidden="true">
       <div className="dev-bg__grid" />
-      <div className="dev-bg__glow" style={{ left: '50%' }} />
+      <div className="dev-bg__glow" />
     </div>
   );
 }

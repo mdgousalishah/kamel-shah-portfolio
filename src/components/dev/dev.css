@@ -44,10 +44,9 @@
   mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 40%, transparent 100%);
 }
 .dev-bg__glow {
-  position: absolute; top: 18%; width: 60vw; height: 60vw; max-width: 900px; max-height: 900px;
+  position: absolute; top: 18%; left: 50%; width: 60vw; height: 60vw; max-width: 900px; max-height: 900px;
   transform: translateX(-50%);
   background: radial-gradient(circle, rgba(143, 186, 255,.13), rgba(122,184,255,.05) 45%, transparent 70%);
-  filter: blur(20px);
 }
 .dev-bg__code {
   position: absolute; top: 96px; left: max(48vw, 520px); right: 64px;
@@ -62,7 +61,7 @@
 .dev-bg__ln { width: 52px; flex: none; color: #3a4152; text-align: right; padding-right: 18px; user-select: none; }
 .dev-bg__src { display: inline-block; }
 .dev-bg__scan {
-  position: absolute; left: 0; right: 0; height: 2.1em; font-size: clamp(13px, 1.15vw, 17px);
+  position: absolute; left: 0; right: 0; top: 0; height: 2.1em; font-size: clamp(13px, 1.15vw, 17px);
   background: linear-gradient(90deg, transparent, rgba(122,184,255,.025) 30%, rgba(122,184,255,.035) 60%, transparent);
   
 }
@@ -78,7 +77,6 @@
 }
 @keyframes dev-blink { 50% { opacity: 0; } }
 
-@media (pointer: coarse) { .dev-bg__glow { filter: none; } }
 @media (max-width: 1023px) {
   .dev-bg__code, .dev-bg__code.is-dim { left: 12px; right: 12px; top: 120px; opacity: .16; font-size: 13px; }
   .dev-bg__minimap { display: none; }

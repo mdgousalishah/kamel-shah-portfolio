@@ -44,9 +44,9 @@ export default function CodeBackdrop({ snippets, active, className = '' }: { sni
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
   const drift = useTransform(smooth, [0, 1], [0, reduce ? 0 : -160]);
-  const scanY = useTransform(smooth, (v) => `${12 + ((v * 900) % 76)}%`);
+  const scanY = useTransform(smooth, (v) => `${12 + ((v * 900) % 76)}vh`);
   const thumbY = useTransform(smooth, [0, 1], ['0%', '78%']);
-  const glowX = useTransform(smooth, [0, 0.5, 1], ['70%', '30%', '65%']);
+  const glowX = useTransform(smooth, (v) => `calc(-50% + ${(v < 0.5 ? 20 - 80 * v : -20 + 70 * (v - 0.5)).toFixed(2)}vw)`);
 
   const index = Math.max(0, snippets.findIndex((s) => s.id === active));
   const snippet = snippets[index];
@@ -55,7 +55,7 @@ export default function CodeBackdrop({ snippets, active, className = '' }: { sni
   return (
     <div className={`dev-bg ${className}`} aria-hidden="true">
       <div className="dev-bg__grid" />
-      <motion.div className="dev-bg__glow" style={{ left: isTouch ? '50%' : glowX }} />
+      <motion.div className="dev-bg__glow" style={isTouch ? undefined : { x: glowX }} />
 
       <motion.div className={`dev-bg__code${index === 0 ? ' is-dim' : ''}`} style={{ y: drift }}>
         <AnimatePresence mode="wait">
@@ -85,7 +85,7 @@ export default function CodeBackdrop({ snippets, active, className = '' }: { sni
         </AnimatePresence>
       </motion.div>
 
-      {!reduce && !isTouch && <motion.div className="dev-bg__scan" style={{ top: scanY }} />}
+      {!reduce && !isTouch && <motion.div className="dev-bg__scan" style={{ y: scanY }} />}
 
       <div className="dev-bg__minimap">
         {snippets.map((s) => (

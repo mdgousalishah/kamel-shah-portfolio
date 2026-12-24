@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
-import { isTouch } from '../lib/device';
 import { PROJECTS, type Project } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
@@ -278,19 +277,20 @@ function ProjectList({ goRef }: { goRef: React.MutableRefObject<(i: number) => v
 
 
 /** Cards on the inside of a cylinder: the one in focus sits back in the middle, the others curve towards you. */
-function placeCard(el: HTMLElement, d: number, step: number, radius: number, reach: number) {
+function placeCard(el: HTMLElement, d: number, step: number, radius: number, reach: number, depth: number) {
   const a = Math.abs(d);
   const theta = d * step;
   // Cards outside the screen are not drawn at all.
-  const hidden = a > reach;
-  el.style.visibility = hidden ? 'hidden' : 'visible';
-  if (hidden) return;
-  el.style.transform = `translate(-50%, -50%) translateZ(${radius}px) rotateY(${-theta}deg) translateZ(${-radius}px)`;
-  el.style.opacity = String(a > 3.2 ? 0 : 1 - Math.max(0, a - 2.2) * 0.9);
-  el.style.zIndex = String(100 - Math.round(a * 10));
-  // Dimming needs a filter pass per card and frame; phones show one card at a time, so skip it there.
-  if (!isTouch) el.style.filter = `brightness(${1 - Math.min(a, 2.5) * 0.22})`;
-  el.style.pointerEvents = a > 2.6 ? 'none' : 'auto';
+  const vis = a > reach ? 'hidden' : 'visible';
+  if (el.style.visibility !== vis) el.style.visibility = vis;
+  if (vis === 'hidden') return;
+  // Each card carries its own perspective, so the browser moves it as one flat layer. A shared 3D scene,
+  // `filter: brightness` and `box-reflect` cost about 50ms a frame on a laptop with integrated graphics.
+  el.style.transform = `translate(-50%, -50%) perspective(${depth}px) translateZ(${radius}px) rotateY(${-theta}deg) translateZ(${-radius}px)`;
+  const z = String(100 - Math.round(a) * 10);
+  if (el.style.zIndex !== z) el.style.zIndex = z;
+  const shade = el.querySelector<HTMLElement>('.ed-reel__shade');
+  if (shade) shade.style.opacity = String(Math.min(1, a * 0.22 + Math.max(0, a - 2.2) * 0.6));
 }
 
 /** "Selected work": every project rolls past on a curved, reflective stage as you scroll. */
@@ -310,7 +310,7 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
     const mobile = w < 768;
     const radius = mobile ? w * 1.25 : Math.max(900, w * 0.95);
     const step = mobile ? 34 : 24;
-    cards.current.forEach((el, i) => el && placeCard(el, i - f, step, radius, mobile ? 1.6 : 3.2));
+    cards.current.forEach((el, i) => el && placeCard(el, i - f, step, radius, mobile ? 1.6 : 3, mobile ? 700 : 1100));
     const a = Math.round(f);
     setActive((prev) => (prev === a ? prev : a));
   }, [N]);
@@ -365,6 +365,8 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
               aria-current={i === active ? 'true' : undefined}
             >
               <Shot project={proj} eager={i < 3} />
+              <span className="ed-reel__mirror" aria-hidden="true"><Shot project={proj} /></span>
+              <span className="ed-reel__shade" aria-hidden="true" />
             </button>
           ))}
         </div>

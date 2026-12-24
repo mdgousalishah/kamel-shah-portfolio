@@ -1425,16 +1425,21 @@ figcaption .gh-cal__day { --cell: 11px; }
 .scroll-path__track { stroke: rgba(143, 186, 255, 0.06); stroke-width: 2; }
 .scroll-path__glow { stroke: rgba(143, 186, 255, 0.13); stroke-width: 11; }
 .scroll-path__line { stroke: var(--accent); stroke-width: 2.25; }
-.scroll-path__halo { fill: rgba(143, 186, 255, 0.18); }
-.scroll-path__dot { fill: #f2ffc9; }
-.scroll-path__tip { transition: opacity 0.3s; }
+.scroll-path svg { position: absolute; inset: 0 auto auto 0; overflow: visible; }
+.scroll-path__clip { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
+.scroll-path__clip svg { will-change: transform; }
+.scroll-path__tip {
+  position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+  background: radial-gradient(circle, #f2ffc9 4px, rgba(143, 186, 255, 0.3) 4.5px, transparent 14px);
+  opacity: 0; transition: opacity 0.3s; will-change: transform;
+}
 @media (max-width: 767px) {
   .scroll-path { opacity: 0.55; }
   .scroll-path__line { stroke-width: 1.5; }
   .scroll-path__glow { stroke-width: 6; }
 }
 @media (pointer: coarse) {
-  .scroll-path__glow, .scroll-path__halo { display: none; }
+  .scroll-path__glow { display: none; }
 }
 /* No blur on this line: it is as tall as the page, and blurring it halved the frame rate even on laptops. */
 /* The line paints under the sections' content (its host is isolated), so cards cover it. */

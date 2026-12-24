@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { isTouch } from '../lib/device';
 import { PROJECTS, type Project } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
@@ -37,7 +38,10 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-function Shot({ project, eager }: { project: Project; eager?: boolean }) {
+/** 720px copy for phones: about a quarter of the pixels to decode while scrolling. */
+const smallWebp = (src: string) => src.replace(/\.webp$/, '-720.webp');
+
+const Shot = memo(function Shot({ project, eager }: { project: Project; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
@@ -49,6 +53,7 @@ function Shot({ project, eager }: { project: Project; eager?: boolean }) {
   }
   return (
     <picture>
+      {project.imageWebp && <source media="(max-width: 767px)" srcSet={smallWebp(project.imageWebp)} type="image/webp" />}
       {project.imageWebp && <source srcSet={project.imageWebp} type="image/webp" />}
       <img
         src={project.image}
@@ -62,7 +67,7 @@ function Shot({ project, eager }: { project: Project; eager?: boolean }) {
       />
     </picture>
   );
-}
+});
 
 function Frame({ project, eager }: { project: Project; eager?: boolean }) {
   const host = project.link ? project.link.replace(/^https?:\/\//, '').replace(/\/$/, '') : `${project.id}.local`;
@@ -273,13 +278,18 @@ function ProjectList({ goRef }: { goRef: React.MutableRefObject<(i: number) => v
 
 
 /** Cards on the inside of a cylinder: the one in focus sits back in the middle, the others curve towards you. */
-function placeCard(el: HTMLElement, d: number, step: number, radius: number) {
+function placeCard(el: HTMLElement, d: number, step: number, radius: number, reach: number) {
   const a = Math.abs(d);
   const theta = d * step;
+  // Cards outside the screen are not drawn at all.
+  const hidden = a > reach;
+  el.style.visibility = hidden ? 'hidden' : 'visible';
+  if (hidden) return;
   el.style.transform = `translate(-50%, -50%) translateZ(${radius}px) rotateY(${-theta}deg) translateZ(${-radius}px)`;
   el.style.opacity = String(a > 3.2 ? 0 : 1 - Math.max(0, a - 2.2) * 0.9);
   el.style.zIndex = String(100 - Math.round(a * 10));
-  el.style.filter = `brightness(${1 - Math.min(a, 2.5) * 0.22})`;
+  // Dimming needs a filter pass per card and frame; phones show one card at a time, so skip it there.
+  if (!isTouch) el.style.filter = `brightness(${1 - Math.min(a, 2.5) * 0.22})`;
   el.style.pointerEvents = a > 2.6 ? 'none' : 'auto';
 }
 
@@ -287,28 +297,33 @@ function placeCard(el: HTMLElement, d: number, step: number, radius: number) {
 function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const width = useRef(0);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
   const N = PROJECTS.length;
   const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
 
   const render = useCallback((p: number) => {
-    const ring = ringRef.current;
-    if (!ring) return;
+    if (!width.current) return;
     const f = Math.max(0, Math.min(1, p)) * (N - 1);
-    const w = ring.clientWidth;
+    const w = width.current;
     const mobile = w < 768;
     const radius = mobile ? w * 1.25 : Math.max(900, w * 0.95);
     const step = mobile ? 34 : 24;
-    cards.current.forEach((el, i) => el && placeCard(el, i - f, step, radius));
+    cards.current.forEach((el, i) => el && placeCard(el, i - f, step, radius, mobile ? 1.6 : 3.2));
     const a = Math.round(f);
     setActive((prev) => (prev === a ? prev : a));
   }, [N]);
 
   useMotionValueEvent(scrollYProgress, 'change', render);
   useEffect(() => {
-    render(scrollYProgress.get());
-    const ro = new ResizeObserver(() => render(scrollYProgress.get()));
+    // Measured here only: reading the width while scrolling forces a layout on every frame.
+    const measure = () => {
+      width.current = ringRef.current?.clientWidth ?? 0;
+      render(scrollYProgress.get());
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
     if (ringRef.current) ro.observe(ringRef.current);
     return () => ro.disconnect();
   }, [render, scrollYProgress]);
@@ -355,20 +370,12 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
         </div>
 
         <div className="wrap ed-reel__caption" aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={p.id}
-              className="ed-reel__text"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <p className="ed-mono">{kind}</p>
-              <h3 className="ed-reel__title">{p.title}</h3>
-              {p.tagline && <p className="ed-reel__tag">{p.tagline}</p>}
-            </motion.div>
-          </AnimatePresence>
+          {/* Plain CSS fade on purpose: a motion element here made the library re-measure the whole page on every card. */}
+          <div key={p.id} className="ed-reel__text">
+            <p className="ed-mono">{kind}</p>
+            <h3 className="ed-reel__title">{p.title}</h3>
+            {p.tagline && <p className="ed-reel__tag">{p.tagline}</p>}
+          </div>
           {href && (
             <a
               href={href}

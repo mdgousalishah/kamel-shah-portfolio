@@ -43,7 +43,7 @@ const QUICK_LINKS = [
   { label: 'All projects', href: '/#projects', note: `${PROJECTS.length} projects with live links` },
   { label: 'Experience', href: '/#experience', note: 'Roles and responsibilities' },
   { label: 'Certificates', href: '/#certifications', note: `${CERTIFICATIONS.filter((c) => c.image).length} certificates, viewable` },
-  { label: 'Full profile', href: '/kamel-shah', note: 'Identity & background' },
+  { label: 'Full profile', href: '/profile', note: 'Identity & background' },
 ];
 
 const TOP_CERTS = CERTIFICATIONS.slice(0, 5);
@@ -356,7 +356,7 @@ export default function RecruitersPage() {
             <a href="/">Portfolio</a>
             <a href="/work/campusone">CampusOne case study</a>
             <a href="/hire">Hire me for a website</a>
-            <a href="/kamel-shah">Full profile</a>
+            <a href="/profile">Full profile</a>
           </nav>
         </footer>
       </main>

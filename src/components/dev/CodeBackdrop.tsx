@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { isTouch } from '../../lib/device';
 import './dev.css';
 import { useEffect, useState } from 'react';
 
@@ -54,7 +55,7 @@ export default function CodeBackdrop({ snippets, active, className = '' }: { sni
   return (
     <div className={`dev-bg ${className}`} aria-hidden="true">
       <div className="dev-bg__grid" />
-      <motion.div className="dev-bg__glow" style={{ left: glowX }} />
+      <motion.div className="dev-bg__glow" style={{ left: isTouch ? '50%' : glowX }} />
 
       <motion.div className={`dev-bg__code${index === 0 ? ' is-dim' : ''}`} style={{ y: drift }}>
         <AnimatePresence mode="wait">
@@ -84,7 +85,7 @@ export default function CodeBackdrop({ snippets, active, className = '' }: { sni
         </AnimatePresence>
       </motion.div>
 
-      {!reduce && <motion.div className="dev-bg__scan" style={{ top: scanY }} />}
+      {!reduce && !isTouch && <motion.div className="dev-bg__scan" style={{ top: scanY }} />}
 
       <div className="dev-bg__minimap">
         {snippets.map((s) => (

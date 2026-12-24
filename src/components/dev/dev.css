@@ -78,6 +78,7 @@
 }
 @keyframes dev-blink { 50% { opacity: 0; } }
 
+@media (pointer: coarse) { .dev-bg__glow { filter: none; } }
 @media (max-width: 1023px) {
   .dev-bg__code, .dev-bg__code.is-dim { left: 12px; right: 12px; top: 120px; opacity: .16; font-size: 13px; }
   .dev-bg__minimap { display: none; }

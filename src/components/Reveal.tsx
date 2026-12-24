@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { isTouch } from '../lib/device';
 
 type From = 'up' | 'left' | 'right' | 'zoom';
 
@@ -35,10 +36,11 @@ export default function Reveal({
 }: RevealProps) {
   const reduce = useReducedMotion();
   const Tag = as;
+  const soft = blur && !isTouch; // blurring large blocks stutters on phones
 
   if (reduce) return <Tag className={className}>{children}</Tag>;
 
-  const d = distance ?? y ?? (from === 'up' ? 22 : 56);
+  const d = distance ?? y ?? (from === 'up' ? 22 : isTouch ? 24 : 56);
   const start = {
     up: { y: d, rotateX: 10 },
     left: { x: -d, rotateY: 8 },
@@ -50,8 +52,8 @@ export default function Reveal({
   return (
     <MotionTag
       className={className}
-      initial={{ opacity: 0, ...start, filter: blur ? 'blur(6px)' : 'blur(0px)' }}
-      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, ...start, ...(soft && { filter: 'blur(6px)' }) }}
+      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, ...(soft && { filter: 'blur(0px)' }) }}
       style={{ transformPerspective: 1000, originY: 0 }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }}
       transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}

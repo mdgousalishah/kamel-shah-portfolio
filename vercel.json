@@ -1,5 +1,7 @@
 {
   "redirects": [
+    { "source": "/kamel-shah", "destination": "/", "permanent": true },
+    { "source": "/kamel-shah/", "destination": "/", "permanent": true },
     {
       "source": "/((?!api/).*)",
       "has": [{ "type": "host", "value": "kamel-shah-portfolio.vercel.app" }],

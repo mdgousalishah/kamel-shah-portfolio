@@ -65,7 +65,7 @@ function Roll() {
       <div className="ed-roll__track">
         {cards.map((p, i) => (
           <div key={`${p.id}-${i}`} className="ed-roll__card">
-            <img src={p.imageWebp} alt="" width={320} height={200} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+            <img src={p.imageWebp?.replace(/\.webp$/, '-720.webp')} alt="" width={320} height={200} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
           </div>
         ))}
       </div>
@@ -272,7 +272,7 @@ function Sequence() {
   };
 
   return (
-    <div ref={trackRef} className="ed-intro">
+    <div ref={trackRef} className="ed-intro" data-pause-offscreen>
       <div ref={stageRef} className="ed-intro__stage">
         <motion.div className="ed-intro__hero" style={{ scale: heroScale, opacity: heroDim }}>
           <HeroContent />

@@ -1433,6 +1433,10 @@ figcaption .gh-cal__day { --cell: 11px; }
   .scroll-path__line { stroke-width: 1.5; }
   .scroll-path__glow { stroke-width: 6; }
 }
+@media (pointer: coarse) {
+  /* A blurred line as tall as the whole page is too heavy to redraw while scrolling on phones. */
+  .scroll-path__glow, .scroll-path__halo { display: none; }
+}
 /* The line paints under the sections' content (its host is isolated), so cards cover it. */
 .scroll-path-host { isolation: isolate; }
 .band-dark--slide { box-shadow: 0 -30px 60px -30px rgba(143, 186, 255, 0.15); }

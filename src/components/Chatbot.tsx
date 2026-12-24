@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { X, ArrowUp, RotateCcw, Mic, MicOff, Copy, Check, ArrowUpRight, Download, Maximize2, Minimize2, Sparkles, MonitorSmartphone, FolderKanban, Trophy, Briefcase } from 'lucide-react';
 import { getChatbotReply, type ChatAction } from '../data/chatbotKnowledge';
 import './chatbot.css';
+import { isTouch } from '../lib/device';
 
 /**
  * Kamel AI — the portfolio assistant.
@@ -107,7 +108,7 @@ function Typed({ text, animate, onDone, onTick }: { text: string; animate: boole
 function WatchingOrb() {
   const eyes = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isTouch || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
     let tx = 0;
     let ty = 0;
@@ -123,16 +124,17 @@ function WatchingOrb() {
       const k = Math.min(1, d / 260);
       tx = (dx / d) * 3.2 * k;
       ty = (dy / d) * 3.2 * k;
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     const tick = () => {
       x += (tx - x) * 0.18;
       y += (ty - y) * 0.18;
       eyes.current?.style.setProperty('--ex', `${x.toFixed(2)}px`);
       eyes.current?.style.setProperty('--ey', `${y.toFixed(2)}px`);
-      raf = requestAnimationFrame(tick);
+      // Sleep once the eyes have settled; the next pointer move wakes them.
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.02 ? requestAnimationFrame(tick) : 0;
     };
     window.addEventListener('pointermove', onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
     return () => {
       window.removeEventListener('pointermove', onMove);
       cancelAnimationFrame(raf);

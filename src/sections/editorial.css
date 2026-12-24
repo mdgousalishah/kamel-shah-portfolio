@@ -678,7 +678,8 @@
   padding-bottom: clamp(1rem, 3vh, 2rem);
   min-height: 8.5rem;
 }
-.ed-reel__text { min-width: 0; }
+.ed-reel__text { min-width: 0; animation: ed-reel-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes ed-reel-in { from { opacity: 0; transform: translateY(12px); } }
 .ed-reel__title {
   margin-top: 0.4rem;
   font-family: var(--ed-serif);
@@ -697,3 +698,12 @@
 .ed-reelgrid { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .ed-reelgrid__item { display: flex; flex-direction: column; gap: 0.6rem; }
 .ed-reelgrid__t { font-family: var(--ed-serif); font-size: 1.6rem; color: var(--ed-ink); }
+
+/* Phones and tablets: the same look without effects that are recomputed on every frame. */
+@media (pointer: coarse) {
+  .ed-roll { mask-image: none; }
+  .ed-roll::before, .ed-roll::after { content: ''; position: absolute; inset: 0 auto 0 0; z-index: 1; width: 10%; background: linear-gradient(90deg, var(--ed-bg-2), transparent); }
+  .ed-roll::after { inset: 0 0 0 auto; transform: scaleX(-1); }
+  .ed-hero__cutout { filter: none; }
+  .ed-reel__card.is-on { box-shadow: none; }
+}

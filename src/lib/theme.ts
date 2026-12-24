@@ -1,7 +1,7 @@
 /**
  * Light / dark theme for the main portfolio page.
  * The portfolio is always dark (developer design, Dec 2026).
- * The /kamel-shah and /showcase pages have their own fixed styling and always stay light.
+ * The /profile and /showcase pages have their own fixed styling and always stay light.
  */
 export type Theme = 'light' | 'dark';
 
@@ -10,7 +10,7 @@ const THEME_COLORS: Record<Theme, string> = { light: '#F3F0E8', dark: '#070B18' 
 
 const themedRoute = () => {
   const path = window.location.pathname.toLowerCase();
-  return !path.includes('kamel-shah') && !path.startsWith('/showcase');
+  return !path.startsWith('/profile') && !path.startsWith('/showcase');
 };
 
 /** The site now always uses the dark "developer" design; the stored choice is kept for compatibility only. */

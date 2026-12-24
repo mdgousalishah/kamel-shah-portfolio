@@ -43,13 +43,6 @@
     <image:image><image:loc>https://kamelshah.in/Photos/AwsCloud.png</image:loc></image:image>
   </url>
   <url>
-    <loc>https://kamelshah.in/kamel-shah</loc>
-    <lastmod>2026-12-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <image:image><image:loc>https://kamelshah.in/Photos/hero-portrait.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://kamelshah.in/league</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>

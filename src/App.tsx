@@ -45,7 +45,7 @@ export default function App() {
     return '/';
   });
 
-  const isProfileRoute = currentPath.toLowerCase().includes('kamel-shah');
+  const isProfileRoute = currentPath.toLowerCase().startsWith('/profile');
   const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
   const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
   const isBotCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/whatsapp-bot';
@@ -60,31 +60,17 @@ export default function App() {
     };
     window.addEventListener('popstate', handlePopState);
 
-    // Global intercept for internal links to /kamel-shah or /
+    // Links to / glide to the top when already home. Every other page is a separate document with its
+    // own fonts and head, so those links load normally instead of swapping the content in place.
     const handleLinkClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest('a');
       if (!target) return;
       const href = target.getAttribute('href');
       if (!href) return;
 
-      if (href === '/kamel-shah' || href === '/kamel-shah/') {
+      if (href === '/' && window.location.pathname === '/') {
         e.preventDefault();
-        window.history.pushState({}, '', '/kamel-shah');
-        setCurrentPath('/kamel-shah');
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (href === '/' || (href.startsWith('/#') && isProfileRoute)) {
-        e.preventDefault();
-        const hash = href.includes('#') ? href.substring(href.indexOf('#')) : '';
-        window.history.pushState({}, '', '/' + hash);
-        setCurrentPath('/');
-        if (hash) {
-          setTimeout(() => {
-            const el = document.querySelector(hash);
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
       }
     };
 
@@ -94,13 +80,9 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
       document.removeEventListener('click', handleLinkClick);
     };
-  }, [isProfileRoute]);
+  }, []);
 
-  const navigateToHome = () => {
-    window.history.pushState({}, '', '/');
-    setCurrentPath('/');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const navigateToHome = () => window.location.assign('/');
 
   // Looping decorative animations pause while off-screen.
   useEffect(() => startPauseOffscreen(), []);
@@ -114,7 +96,7 @@ export default function App() {
   const finishLoading = useCallback(() => setLoading(false), []);
 
   return (
-    <div className="relative min-h-screen w-full bg-ivory font-sans text-ink">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-ivory font-sans text-ink">
       {!isShowcaseRoute && <a className="skip-link" href="#main-content">Skip to main content</a>}
 
       {/* Thin reading-progress hairline */}

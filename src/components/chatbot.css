@@ -23,6 +23,7 @@
 .kai-orb__icon { color: #fff; filter: drop-shadow(0 0 6px rgba(143, 186, 255, .8)); }
 .kai-orb.is-thinking::before { animation-duration: 1.4s; }
 .kai-orb.is-thinking .kai-orb__icon { animation: kai-pulse 1s ease-in-out infinite; }
+@media (pointer: coarse) { .kai-launcher .kai-orb::before { animation: none; } }
 @keyframes kai-spin { to { transform: rotate(360deg); } }
 @keyframes kai-pulse { 50% { transform: scale(.82); opacity: .7; } }
 

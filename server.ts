@@ -17,7 +17,8 @@ if (!existsSync(path.join(distDirectory, 'index.html'))) {
 app.disable('x-powered-by');
 app.use('/api', chatApiRouter);
 app.use('/api/contact', contactApiRouter);
-app.get('/kamel-shah', (_req, res) => res.sendFile(path.join(distDirectory, 'kamel-shah', 'index.html')));
+app.get('/kamel-shah', (_req, res) => res.redirect(308, '/'));
+app.get('/profile', (_req, res) => res.sendFile(path.join(distDirectory, 'profile', 'index.html')));
 app.use(express.static(distDirectory, {
   setHeaders(res, filePath) {
     if (filePath.includes(`${path.sep}assets${path.sep}`)) {

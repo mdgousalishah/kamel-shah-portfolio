@@ -98,7 +98,7 @@ export default function Navigation() {
       <header
         className={`sticky top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
           scrolled || isOpen
-            ? 'bg-ivory/92 backdrop-blur-md border-line'
+            ? 'bg-ivory/92 backdrop-blur-md border-line pointer-coarse:bg-ivory/97 pointer-coarse:backdrop-blur-none'
             : 'bg-ivory border-transparent'
         }`}
       >

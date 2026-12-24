@@ -64,7 +64,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          profile: path.resolve(__dirname, 'kamel-shah/index.html'),
+          profile: path.resolve(__dirname, 'profile/index.html'),
           showcase: path.resolve(__dirname, 'showcase/index.html'),
           campusone: path.resolve(__dirname, 'work/campusone/index.html'),
           whatsappbot: path.resolve(__dirname, 'work/whatsapp-bot/index.html'),

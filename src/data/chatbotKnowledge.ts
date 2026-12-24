@@ -166,7 +166,7 @@ export const CHATBOT_KNOWLEDGE = {
     recruiters: { url: "/recruiters", about: "One-minute summary for hiring teams with resume download, skills, experience, projects and certificates." },
     league: { url: "/league", about: "Free football league tools for organisers and committees: player rating cards, automatic fixtures (round-robin match schedule, once or home and away), an automatic points table, matchday fixture graphics, and next-match / result posters with team names, logos and the organising committee. One-tap WhatsApp: send any graphic straight to WhatsApp, plus ready-written messages for match reminders, matchday fixtures, results and the points table. Everything downloads as images for WhatsApp and Instagram. Data stays in the organiser's browser, with a backup file." },
     caseStudy: { url: "/work/campusone", about: "Detailed CampusOne case study: architecture and key decisions." },
-    profile: { url: "/kamel-shah", about: "Full profile page." },
+    profile: { url: "/profile", about: "Full profile page." },
   },
   links: {
     github: "https://github.com/mdgousalishah",

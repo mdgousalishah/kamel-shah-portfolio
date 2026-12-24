@@ -17,7 +17,7 @@
 - [Portfolio home](https://kamelshah.in/): projects, skills, experience, certificates and contact.
 - [Hire for a website](https://kamelshah.in/hire): freelance services for businesses, schools and events, with an FAQ.
 - [For recruiters](https://kamelshah.in/recruiters): one-page summary, resume and links.
-- [Full profile](https://kamelshah.in/kamel-shah): detailed biography.
+- [Full profile](https://kamelshah.in/profile): detailed biography.
 - [CampusOne case study](https://kamelshah.in/work/campusone): multi-tenant school ERP built with React, TypeScript and Supabase.
 - [WhatsApp booking bot](https://kamelshah.in/work/whatsapp-bot): appointment-booking bot for salons, clinics and coaching classes.
 - [AWS Cloud Projects](https://kamelshah.in/work/aws-cloud): highly available web app, serverless REST API with React UI, and CloudWatch + SNS monitoring, all as infrastructure as code.

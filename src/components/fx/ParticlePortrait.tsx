@@ -61,6 +61,7 @@ export default function ParticlePortrait({ label }: { label: string }) {
     let w = 0;
     let h = 0;
     let raf = 0;
+    let drawnAt = 0;
     let visible = false;
     let started = reduce ? -Infinity : 0;
     // Current and target rotation (radians).
@@ -70,7 +71,7 @@ export default function ParticlePortrait({ label }: { label: string }) {
     let tRx = 0;
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, fine ? 2 : 1.5);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);
@@ -83,6 +84,14 @@ export default function ParticlePortrait({ label }: { label: string }) {
     const frame = (now: number) => {
       raf = 0;
       if (!visible && started !== -Infinity) return;
+      // Phones redraw at about 25 frames a second: the slow turn looks the same and scrolling stays free.
+      if (!fine && !reduce) {
+        if (now - drawnAt < 38) {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        drawnAt = now;
+      }
       const t = started === -Infinity ? Infinity : started === 0 ? 0 : now - started;
       if (!fine && !reduce) tRy = Math.sin(now / 2600) * 0.38;
       ry += (tRy - ry) * 0.08;

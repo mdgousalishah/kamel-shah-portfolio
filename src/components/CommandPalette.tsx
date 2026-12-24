@@ -49,7 +49,7 @@ export default function CommandPalette() {
       { id: 'p-league', group: 'Pages', label: 'Football league tools', hint: '/league', run: () => go('/league') },
       { id: 'p-case', group: 'Pages', label: 'CampusOne case study', hint: '/work/campusone', run: () => go('/work/campusone') },
       { id: 'p-bot', group: 'Pages', label: 'WhatsApp booking bot demo', hint: '/work/whatsapp-bot', run: () => go('/work/whatsapp-bot') },
-      { id: 'p-prof', group: 'Pages', label: 'Full profile', hint: '/kamel-shah', run: () => go('/kamel-shah') },
+      { id: 'p-prof', group: 'Pages', label: 'Full profile', hint: '/profile', run: () => go('/profile') },
       {
         id: 'a-resume',
         group: 'Actions',

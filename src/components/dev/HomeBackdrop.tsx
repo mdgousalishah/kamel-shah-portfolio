@@ -1,3 +1,4 @@
+import { isTouch } from '../../lib/device';
 import CodeBackdrop, { useActiveSection, type Snippet, type Tok } from './CodeBackdrop';
 
 /** Background code for the homepage — one "file" per section, changing as you scroll. */
@@ -92,6 +93,20 @@ const SNIPPETS: Snippet[] = [
 const IDS = SNIPPETS.map((s) => s.id);
 
 export default function HomeBackdrop() {
+  return isTouch ? <StillBackdrop /> : <LiveBackdrop />;
+}
+
+/** Phones: grid and glow only. The code, scan line and minimap are hidden there, so nothing needs to follow the scroll. */
+function StillBackdrop() {
+  return (
+    <div className="dev-bg dev-bg--home" aria-hidden="true">
+      <div className="dev-bg__grid" />
+      <div className="dev-bg__glow" style={{ left: '50%' }} />
+    </div>
+  );
+}
+
+function LiveBackdrop() {
   const active = useActiveSection(IDS);
   return <CodeBackdrop snippets={SNIPPETS} active={active} className="dev-bg--home" />;
 }

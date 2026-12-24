@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { isTouch } from '../../lib/device';
 
 /**
  * Glossy liquid spheres that drift, merge and split like drops of water ("gooey" metaballs).
@@ -46,7 +47,8 @@ export default function LiquidSpheres({ merge = false }: { merge?: boolean }) {
         c.setAttribute('cy', pos[i].y.toFixed(1));
       });
     };
-    if (reduce) {
+    // The merging filter is redrawn on every move, so the drops hold still on phones.
+    if (reduce || isTouch) {
       place();
       return;
     }

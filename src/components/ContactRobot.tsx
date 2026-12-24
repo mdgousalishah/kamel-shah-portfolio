@@ -174,6 +174,9 @@ export default function ContactRobot(props: ContactRobotProps) {
     let frame = 0;
     let pointer: { x: number; y: number } | null = null;
 
+    // Same object when nothing changes, so React skips the render.
+    const look0 = () => setLook((l) => (l.x === 0 && l.y === 0 ? l : { x: 0, y: 0 }));
+
     const update = () => {
       frame = 0;
       const head = headRef.current;
@@ -188,7 +191,7 @@ export default function ContactRobot(props: ContactRobotProps) {
         const r = active.getBoundingClientRect();
         target = { x: r.left + Math.min(r.width, 220) / 2, y: r.top + r.height / 2 };
       }
-      if (!target) return setLook({ x: 0, y: 0 });
+      if (!target) return look0();
 
       const dx = target.x - cx;
       const dy = target.y - cy;
@@ -197,15 +200,20 @@ export default function ContactRobot(props: ContactRobotProps) {
       setLook({ x: (dx / dist) * 4.5 * reach, y: (dy / dist) * 3.5 * reach });
     };
 
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    // Only while the robot is on screen. It used to re-render on every scroll frame of the whole page.
+    let visible = false;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) schedule(); });
+    const schedule = () => { if (visible && !frame) frame = requestAnimationFrame(update); };
     const onPointer = (e: PointerEvent) => { pointer = { x: e.clientX, y: e.clientY }; schedule(); };
 
+    if (headRef.current) io.observe(headRef.current);
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('scroll', schedule, { passive: true });
     document.addEventListener('focusin', schedule);
     document.addEventListener('focusout', schedule);
     return () => {
       cancelAnimationFrame(frame);
+      io.disconnect();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', schedule);
       document.removeEventListener('focusin', schedule);
@@ -223,7 +231,6 @@ export default function ContactRobot(props: ContactRobotProps) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={key}
-            layout
             initial={{ opacity: 0, y: 6, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}

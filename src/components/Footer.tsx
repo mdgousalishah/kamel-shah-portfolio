@@ -76,7 +76,7 @@ export default function Footer() {
             <a href="/hire" className="transition-colors hover:text-white">Hire me for a website</a>
             <a href="/recruiters" className="transition-colors hover:text-white">For recruiters</a>
             <a href="/league" className="transition-colors hover:text-white">League tools</a>
-            <a href="/kamel-shah" className="transition-colors hover:text-white">Full profile</a>
+            <a href="/profile" className="transition-colors hover:text-white">Full profile</a>
             <a href="/privacy" className="transition-colors hover:text-white">Privacy policy</a>
           </div>
           <a href="#home" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">

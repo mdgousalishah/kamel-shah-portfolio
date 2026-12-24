@@ -26,6 +26,9 @@ const STATS = [
 
 const CUTOUT = '/Photos/optimized/hero-cutout.webp';
 const CUTOUT_SMALL = '/Photos/optimized/hero-cutout-600.webp';
+/** The hero uses a different photo from the arch, so the same picture doesn't show twice. */
+const HERO_PHOTO = '/Photos/optimized/hero-bw-cutout.webp';
+const HERO_PHOTO_SMALL = '/Photos/optimized/hero-bw-cutout-600.webp';
 
 /** Cycles through the roles from SITE_CONFIG; static for reduced motion. */
 function RoleRotator() {
@@ -73,17 +76,16 @@ function Roll() {
   );
 }
 
-function Cutout({ className = '', priority = false }: { className?: string; priority?: boolean }) {
+function Cutout({ className = '' }: { className?: string }) {
   return (
     <img
       src={CUTOUT}
       srcSet={`${CUTOUT_SMALL} 600w, ${CUTOUT} 1000w`}
       sizes="(min-width: 1024px) 34vw, 80vw"
-      alt={priority ? 'Portrait of Md. Gous Ali Shah in a navy blazer and white shirt' : ''}
+      alt=""
       width={1000}
       height={1107}
-      fetchPriority={priority ? 'high' : undefined}
-      loading={priority ? 'eager' : 'lazy'}
+      loading="lazy"
       decoding="async"
       draggable={false}
       className={className}
@@ -129,7 +131,20 @@ function HeroContent() {
       <Roll />
       <span aria-hidden="true" className="ed-hero__glow" />
       <div className="ed-hero__person">
-        <div className="rise d-1"><Cutout priority className="ed-hero__cutout" /></div>
+        <div className="rise d-1">
+          <img
+            src={HERO_PHOTO}
+            srcSet={`${HERO_PHOTO_SMALL} 600w, ${HERO_PHOTO} 1000w`}
+            sizes="(min-width: 1024px) 34vw, 80vw"
+            alt="Black-and-white portrait of Md. Gous Ali Shah, chin resting on his hand"
+            width={1000}
+            height={1164}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className="ed-hero__cutout"
+          />
+        </div>
       </div>
       <blockquote className="ed-quote rise d-4">
         “I like interfaces that feel simple, load fast, and work on every phone.”

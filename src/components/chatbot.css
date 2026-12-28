@@ -106,7 +106,7 @@
 .kai-msg--user .kai-msg__col { justify-items: end; }
 .kai-bubble { padding: 11px 14px; border-radius: 16px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .kai-msg--bot .kai-bubble { background: rgba(255,255,255,.045); border: 1px solid var(--k-line); border-bottom-left-radius: 5px; color: #D7DCE6; }
-.kai-msg--user .kai-bubble { background: linear-gradient(135deg, #D4FF4F, #A9DC22); color: #1A0F08; font-weight: 500; border-bottom-right-radius: 5px; }
+.kai-msg--user .kai-bubble { background: linear-gradient(135deg, #BFD6FF, #6EA2FF); color: #0A1024; font-weight: 500; border-bottom-right-radius: 5px; }
 .kai-bubble strong { color: #fff; font-weight: 650; }
 .kai-msg--user .kai-bubble strong { color: inherit; }
 .kai-bubble a { color: var(--k-blue); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
@@ -163,7 +163,7 @@
 .kai-mic:hover { color: var(--k-text); background: rgba(255,255,255,.06); }
 .kai-mic.is-on { color: #fff; background: #DC2626; animation: kai-rec 1.2s infinite; }
 @keyframes kai-rec { 50% { box-shadow: 0 0 0 6px rgba(220,38,38,.25); } }
-.kai-send { background: linear-gradient(135deg, #D4FF4F, #A9DC22); color: #1A0F08; }
+.kai-send { background: linear-gradient(135deg, #BFD6FF, #6EA2FF); color: #0A1024; }
 .kai-send:disabled { opacity: .35; cursor: not-allowed; }
 .kai-foot { margin: 7px 2px 0; text-align: center; font-size: 10.5px; color: var(--k-dim); }
 

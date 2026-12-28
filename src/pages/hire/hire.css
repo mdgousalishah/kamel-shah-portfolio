@@ -31,7 +31,7 @@
 .hire-btn:hover { border-color: #47506a; background: var(--d-panel-2); transform: translateY(-2px); }
 .hire-btn:focus-visible { outline: 2px solid var(--d-f); outline-offset: 3px; }
 .hire-btn--primary { background: var(--d-k); border-color: var(--d-k); color: #14100c; }
-.hire-btn--primary:hover { background: #D8FF6A; border-color: #D8FF6A; }
+.hire-btn--primary:hover { background: #BFD6FF; border-color: #BFD6FF; }
 
 /* build animation */
 .build { position: relative; }

@@ -130,6 +130,26 @@ function HeroContent() {
     <section id="home" aria-labelledby="hero-title" className="ed-hero">
       <Roll />
       <span aria-hidden="true" className="ed-hero__glow" />
+      {/* A thick ribbon that draws itself around the portrait on load. */}
+      <svg className="ed-ribbon" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="ed-ribbon-grad" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stopColor="#2251c9" />
+            <stop offset="0.55" stopColor="#4c86ff" />
+            <stop offset="1" stopColor="#9fc2ff" />
+          </linearGradient>
+        </defs>
+        <path
+          className="ed-ribbon__path"
+          pathLength={1}
+          d="M -40 560 C 180 640, 360 470, 520 520 C 690 575, 640 700, 560 640 C 470 570, 560 420, 760 430 C 960 440, 1040 560, 1240 470"
+        />
+        <path
+          className="ed-ribbon__hi"
+          pathLength={1}
+          d="M -40 560 C 180 640, 360 470, 520 520 C 690 575, 640 700, 560 640 C 470 570, 560 420, 760 430 C 960 440, 1040 560, 1240 470"
+        />
+      </svg>
       <div className="ed-hero__person">
         <div className="rise d-1">
           <img

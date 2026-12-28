@@ -1154,7 +1154,7 @@ figcaption .gh-cal__day { --cell: 11px; }
   font-weight: 500;
 }
 [data-theme='dark'] .btn-primary { background: var(--accent); border-color: var(--accent); color: #14100c; }
-[data-theme='dark'] .btn-primary:hover { background: #D8FF6A; border-color: #D8FF6A; }
+[data-theme='dark'] .btn-primary:hover { background: #BFD6FF; border-color: #BFD6FF; }
 [data-theme='dark'] .btn-outline:hover { background: var(--accent); border-color: var(--accent); color: #14100c; }
 [data-theme='dark'] .btn-quiet:hover { border-color: var(--accent); }
 [data-theme='dark'] :focus-visible { outline-color: #7AB8FF; }
@@ -1301,13 +1301,13 @@ figcaption .gh-cal__day { --cell: 11px; }
   box-shadow: 0 6px 0 #04070F, 0 7px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
   transform: translateY(0); transition: transform .18s cubic-bezier(.3,1.8,.5,1), box-shadow .18s, background .2s;
 }
-.kb__key--accent .kb__cap { background: linear-gradient(180deg, #D8FF6A, #A9DC22); color: #1A0F08; box-shadow: 0 6px 0 #4F6B05, 0 7px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
+.kb__key--accent .kb__cap { background: linear-gradient(180deg, #BFD6FF, #6EA2FF); color: #0A1024; box-shadow: 0 6px 0 #2251C9, 0 7px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3); }
 .kb__label { font: 600 .95rem/1.1 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kb__letter { align-self: flex-end; font: 500 .75rem var(--font-mono); opacity: .6; }
 .kb__key:hover .kb__cap { transform: translateY(-2px) rotate(-1deg); }
 .kb__key:focus-visible { outline: 2px solid #7AB8FF; outline-offset: 4px; }
 .kb__key.is-down .kb__cap { transform: translateY(5px) rotate(1.5deg) scale(.98); box-shadow: 0 1px 0 #04070F, 0 2px 4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); transition-duration: .06s; }
-.kb__key--accent.is-down .kb__cap { box-shadow: 0 1px 0 #4F6B05, 0 2px 4px rgba(0,0,0,.4); }
+.kb__key--accent.is-down .kb__cap { box-shadow: 0 1px 0 #2251C9, 0 2px 4px rgba(0,0,0,.4); }
 .kb__side { display: grid; gap: 10px; }
 .kb__screen { margin: 0; min-height: 76px; padding: 14px 16px; border-radius: 14px; background: #04070F; border: 1px solid var(--line); font: 500 .95rem/1.4 var(--font-mono); color: var(--ink); }
 .kb__prompt { color: var(--accent); }
@@ -1422,21 +1422,25 @@ figcaption .gh-cal__day { --cell: 11px; }
   overflow: visible;
 }
 .scroll-path path { fill: none; stroke-linecap: round; }
-.scroll-path__track { stroke: rgba(143, 186, 255, 0.06); stroke-width: 2; }
-.scroll-path__glow { stroke: rgba(143, 186, 255, 0.13); stroke-width: 11; }
-.scroll-path__line { stroke: var(--accent); stroke-width: 2.25; }
+.scroll-path__track { stroke: rgba(143, 186, 255, 0.07); stroke-width: 8; }
+/* A bold ribbon: deep blue body, light core, soft halo. */
+.scroll-path__glow { stroke: rgba(76, 134, 255, 0.2); stroke-width: 30; }
+.scroll-path__line { stroke: #3d74f0; stroke-width: 10; }
+.scroll-path__hi { stroke: #b9d3ff; stroke-width: 2.5; opacity: 0.85; }
 .scroll-path svg { position: absolute; inset: 0 auto auto 0; overflow: visible; }
 .scroll-path__clip { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
 .scroll-path__clip svg { will-change: transform; }
 .scroll-path__tip {
-  position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
-  background: radial-gradient(circle, #f2ffc9 4px, rgba(143, 186, 255, 0.3) 4.5px, transparent 14px);
+  position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 6px, rgba(143, 186, 255, 0.55) 7px, transparent 18px);
   opacity: 0; transition: opacity 0.3s; will-change: transform;
 }
 @media (max-width: 767px) {
-  .scroll-path { opacity: 0.55; }
-  .scroll-path__line { stroke-width: 1.5; }
-  .scroll-path__glow { stroke-width: 6; }
+  .scroll-path { opacity: 0.8; }
+  .scroll-path__track { stroke-width: 4; }
+  .scroll-path__line { stroke-width: 5; }
+  .scroll-path__hi { stroke-width: 1.5; }
+  .scroll-path__glow { stroke-width: 12; }
 }
 @media (pointer: coarse) {
   .scroll-path__glow { display: none; }

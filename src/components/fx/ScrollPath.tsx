@@ -112,6 +112,7 @@ export default function ScrollPath({ host }: { host: RefObject<HTMLElement | nul
         <svg {...box} ref={lineRef}>
           <path d={geo.d} className="scroll-path__glow" />
           <path d={geo.d} className="scroll-path__line" />
+          <path d={geo.d} className="scroll-path__hi" />
         </svg>
       </div>
       <span ref={tipRef} className="scroll-path__tip" />

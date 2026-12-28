@@ -6,6 +6,7 @@ import { CERTIFICATIONS } from '../data/certifications';
 import GithubActivity from '../components/GithubActivity';
 import PixelProfile from '../components/fx/PixelProfile';
 import SkillKeyboard from '../components/fx/SkillKeyboard';
+import ToolPit from '../components/fx/ToolPit';
 import { ArrowUpRight } from 'lucide-react';
 
 const CraftFigures = lazy(() => import('../components/fx/CraftFigures'));
@@ -112,6 +113,8 @@ const unique = (list: string[]) => Array.from(new Set(list));
 const ROW_ONE = unique(skillCategories.slice(0, 3).flatMap((g) => g.skills));
 const ROW_TWO = unique(skillCategories.slice(3).flatMap((g) => g.skills)).filter((s) => !ROW_ONE.includes(s));
 const MARQUEE_ROWS = [ROW_ONE, ROW_TWO];
+/** Tags for the physics pit: everyday tools first, support skills left out (they are long phrases). */
+const PIT_TOOLS = unique(skillCategories.filter((g) => g.title !== 'Technical Support').flatMap((g) => g.skills)).filter((s) => s.length <= 18);
 
 function SkillMarquee() {
   return (
@@ -149,7 +152,7 @@ export default function Skills() {
             Every skill, matched to the work that used it.
           </Headline>
 
-        <SkillMarquee />
+        <ToolPit tools={PIT_TOOLS} />
         <Reveal><SkillKeyboard /></Reveal>
 
         <div className="bento mt-12 lg:mt-16" onPointerMove={trackSpotlight}>

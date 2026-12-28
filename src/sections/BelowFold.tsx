@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import Skills from './Skills';
 import Projects from './Projects';
+import Numbers from './Numbers';
 import About from './About';
 import Services from './Services';
 import ExperienceBand from './ExperienceBand';
@@ -11,7 +12,7 @@ import Footer from '../components/Footer';
 // Work first: recruiters see projects right after the hero.
 const ScrollPath = lazy(() => import('../components/fx/ScrollPath'));
 
-const SECTIONS: ComponentType[] = [Projects, About, Skills, ExperienceBand, Certifications, Services, Contact];
+const SECTIONS: ComponentType[] = [Projects, Numbers, About, Skills, ExperienceBand, Certifications, Services, Contact];
 
 /** Waits for an idle moment (or a short timeout on browsers without requestIdleCallback). */
 const whenIdle = (cb: () => void) => {

@@ -4,7 +4,16 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { PROJECTS, type Project } from '../data/projects';
 import { SITE_CONFIG } from '../data/config';
 import Reveal from '../components/Reveal';
+import ProjectModal, { type ModalOrigin } from '../components/ProjectModal';
 import './editorial.css';
+
+/** Opens the details panel for a project, growing out of `from` (a card or screenshot). */
+function openProject(id: string, from?: Element | null) {
+  const el = from ?? document.querySelector(`[data-shot="${id}"]`);
+  const r = el?.getBoundingClientRect();
+  const origin = r && r.width > 0 ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;
+  window.dispatchEvent(new CustomEvent('ks-open-project', { detail: { id, origin } }));
+}
 
 /** A GitHub link that is just the profile root is labelled honestly, not as a repository. */
 const sourceLabel = (url: string) =>
@@ -71,7 +80,7 @@ const Shot = memo(function Shot({ project, eager }: { project: Project; eager?: 
 function Frame({ project, eager }: { project: Project; eager?: boolean }) {
   const host = project.link ? project.link.replace(/^https?:\/\//, '').replace(/\/$/, '') : `${project.id}.local`;
   return (
-    <div className="ed-shot">
+    <div className="ed-shot" data-shot={project.id}>
       <div className="ed-shot__bar" aria-hidden="true">
         <span className="ed-shot__dots"><i /><i /><i /></span>
         <span className="ed-shot__url">{host}</span>
@@ -142,6 +151,9 @@ function Info({ project, index, headingId }: { project: Project; index: number; 
         {more > 0 && <span title={project.tech.slice(MAX_TECH).join(', ')}> · +{more}</span>}
       </p>
       <Links project={project} />
+      <button type="button" className="ed-link ed-details" onClick={(e) => openProject(project.id, (e.currentTarget.closest('article, .ed-stage__grid') ?? document).querySelector(`[data-shot="${project.id}"]`))}>
+        Open project details <ArrowUpRight size={14} aria-hidden="true" />
+      </button>
     </div>
   );
 }
@@ -360,8 +372,8 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
               ref={(el) => { cards.current[i] = el; }}
               type="button"
               className={`ed-reel__card${i === active ? ' is-on' : ''}`}
-              onClick={() => go(i)}
-              aria-label={`${proj.title}${i === active ? ' (showing)' : ''}`}
+              onClick={(e) => (i === active ? openProject(proj.id, e.currentTarget) : go(i))}
+              aria-label={i === active ? `${proj.title}: open details` : `Show ${proj.title}`}
               aria-current={i === active ? 'true' : undefined}
             >
               <Shot project={proj} eager={i < 3} />
@@ -378,6 +390,15 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
             <h3 className="ed-reel__title">{p.title}</h3>
             {p.tagline && <p className="ed-reel__tag">{p.tagline}</p>}
           </div>
+          <div className="ed-reel__actions">
+          <button
+            type="button"
+            className="ed-btn ed-btn--solid ed-btn--sm"
+            onClick={() => openProject(p.id, cards.current[active])}
+          >
+            <span className="ed-btn__icon" aria-hidden="true"><ArrowRight size={14} /></span>
+            Details
+          </button>
           {href && (
             <a
               href={href}
@@ -387,6 +408,7 @@ function Reel({ goRef }: { goRef: React.MutableRefObject<(i: number) => void> })
               {p.caseStudy ? 'Case study' : p.link ? 'Visit site' : 'Source'} <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
+          </div>
         </div>
       </div>
     </div>
@@ -414,6 +436,17 @@ export default function Projects() {
   const pinned = wide && !reduce;
   const coreGo = useRef<(i: number) => void>(() => {});
   const reelGo = useRef<(i: number) => void>(() => {});
+  const [modal, setModal] = useState<{ project: Project; origin: ModalOrigin | null } | null>(null);
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const { id, origin } = (e as CustomEvent<{ id: string; origin: ModalOrigin | null }>).detail;
+      const project = PROJECTS.find((x) => x.id === id);
+      if (project) setModal({ project, origin });
+    };
+    window.addEventListener('ks-open-project', onOpen);
+    return () => window.removeEventListener('ks-open-project', onOpen);
+  }, []);
+  const closeModal = useCallback(() => setModal(null), []);
 
   // Links like #project-decent-apparels (hero cards, Skills chips) bring that project into view.
   useEffect(() => {
@@ -441,6 +474,9 @@ export default function Projects() {
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="ed-projects">
+      <AnimatePresence>
+        {modal && <ProjectModal key={modal.project.id} project={modal.project} origin={modal.origin} onClose={closeModal} />}
+      </AnimatePresence>
       <div className="wrap ed-projects__head">
         <Reveal>
           <p className="ed-mono"><span className="ed-kicker__dot" aria-hidden="true" /> Work</p>

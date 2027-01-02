@@ -1697,3 +1697,50 @@ figcaption .gh-cal__day { --cell: 11px; }
   .door-work { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .door-work__title { font-size: 0.9rem; }
 }
+
+/* ── Glass light/dark switch ─────────────────────────────── */
+.glass-toggle {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -8px 16px rgba(0, 0, 0, 0.18), 0 8px 24px -10px rgba(40, 90, 230, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.glass-toggle:hover { border-color: rgba(143, 186, 255, 0.55); }
+.glass-toggle:focus-visible { outline: 2px solid #8fbaff; outline-offset: 3px; }
+.glass-toggle__track { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 11px; color: rgba(238, 242, 251, 0.5); }
+.glass-toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #0a1024;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #c9dcff 55%, #8fbaff);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s;
+}
+.glass-toggle__k { position: absolute; transition: opacity 0.3s, transform 0.45s; }
+.glass-toggle__k--sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+.glass-toggle.is-light .glass-toggle__knob { transform: translateX(28px); background: radial-gradient(circle at 35% 30%, #fff7d6, #ffd36e 60%, #f5a524); }
+.glass-toggle.is-light .glass-toggle__k--moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+.glass-toggle.is-light .glass-toggle__k--sun { opacity: 1; transform: none; color: #7a4a00; }
+/* In light mode the glass turns frosted white. */
+html[data-mode='light'] .glass-toggle {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.45));
+  border-color: rgba(30, 60, 140, 0.16);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -8px 16px rgba(30, 60, 140, 0.06), 0 8px 24px -12px rgba(30, 60, 140, 0.35);
+}
+html[data-mode='light'] .glass-toggle__track { color: rgba(10, 16, 36, 0.45); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

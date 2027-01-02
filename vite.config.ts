@@ -4,6 +4,7 @@ import { chatApiRouter } from './src/server/chatApi';
 import { contactApiRouter } from './src/server/contactApi';
 import { getGithubActivity } from './src/server/githubCore';
 import { hireSchema, leagueSchema } from './src/seo/structuredData';
+import { addLightMode } from './src/build/lightMode';
 import { loadEnv } from 'vite';
 import path from 'path';
 import {defineConfig} from 'vite';
@@ -45,6 +46,18 @@ export default defineConfig(({ mode }) => {
           if (file.endsWith('/hire/index.html')) return html.replace('</head>', `    ${hireSchema()}\n  </head>`);
           if (file.endsWith('/league/index.html')) return html.replace('</head>', `    ${leagueSchema()}\n  </head>`);
           return html;
+        },
+      },
+      {
+        // Light mode: adds a light twin for every colour rule in the built CSS (see src/build/lightMode.ts).
+        name: 'portfolio-light-mode',
+        apply: 'build',
+        generateBundle(_opts, bundle) {
+          for (const file of Object.values(bundle)) {
+            if (file.type === 'asset' && file.fileName.endsWith('.css')) {
+              file.source = addLightMode(String(file.source));
+            }
+          }
         },
       },
       {

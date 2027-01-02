@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
 import { CommandButton } from './CommandPalette';
+import ModeToggle from './ModeToggle';
 
 const NAV_ITEMS = SITE_CONFIG.navLinks.filter(
   (link) => link.href !== '#home' && link.href !== '#contact'
@@ -143,6 +144,7 @@ export default function Navigation() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <ModeToggle />
             <CommandButton />
             <a href="#contact" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Contact

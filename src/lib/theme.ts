@@ -5,7 +5,6 @@
  */
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'ks-theme';
 const THEME_COLORS: Record<Theme, string> = { light: '#F3F0E8', dark: '#070B18' };
 
 const themedRoute = () => {
@@ -26,19 +25,6 @@ export function applyTheme(theme: Theme) {
   else root.removeAttribute('data-theme');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[effective]);
   applyMode(getMode());
-}
-
-export function setTheme(theme: Theme) {
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    /* Storage unavailable (private mode): the theme still applies for this visit. */
-  }
-  const root = document.documentElement;
-  root.classList.add('theme-switching');
-  applyTheme(theme);
-  window.setTimeout(() => root.classList.remove('theme-switching'), 400);
-  window.dispatchEvent(new CustomEvent<Theme>('ks-theme-change', { detail: theme }));
 }
 
 /* ── Light / dark mode (Jan 2027) ───────────────────────────

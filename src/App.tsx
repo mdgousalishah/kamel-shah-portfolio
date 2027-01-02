@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense, type ComponentType } from 'react';
 import { AnimatePresence } from 'motion/react';
 import ScrollProgress from './components/ScrollProgress';
 import Navigation from './components/Navigation';
@@ -8,6 +8,7 @@ import SmoothScroll from './components/SmoothScroll';
 import { applyTheme, getStoredTheme } from './lib/theme';
 import { startPauseOffscreen } from './lib/pauseOffscreen';
 import { startMagnetic } from './lib/magnetic';
+import { matchPage, PAGES, type PageId } from './routes';
 // Loaded on demand so the home page ships less JavaScript up front.
 const Chatbot = lazy(() => import('./components/Chatbot'));
 // Sections below the hero/About load in their own chunk, right after the first paint.
@@ -24,35 +25,30 @@ function FooterWhenReady() {
   }, []);
   return ready ? <LazyFooter /> : null;
 }
-const KamelShahProfile = lazy(() => import('./pages/KamelShahProfile'));
-const Showcase = lazy(() => import('./pages/Showcase'));
-const CampusOneCaseStudy = lazy(() => import('./pages/CampusOneCaseStudy'));
-const WhatsAppBotCaseStudy = lazy(() => import('./pages/WhatsAppBotCaseStudy'));
-const AwsCloudCaseStudy = lazy(() => import('./pages/AwsCloudCaseStudy'));
-const RecruitersPage = lazy(() => import('./pages/RecruitersPage'));
-const HirePage = lazy(() => import('./pages/HirePage'));
-const LeaguePage = lazy(() => import('./pages/league/LeaguePage'));
+// Every page except home, in its own chunk.
+const LAZY_PAGES: Record<Exclude<PageId, 'home'>, ComponentType> = {
+  profile: lazy(() => import('./pages/KamelShahProfile')),
+  showcase: lazy(() => import('./pages/Showcase')),
+  campusone: lazy(() => import('./pages/CampusOneCaseStudy')),
+  'whatsapp-bot': lazy(() => import('./pages/WhatsAppBotCaseStudy')),
+  'aws-cloud': lazy(() => import('./pages/AwsCloudCaseStudy')),
+  recruiters: lazy(() => import('./pages/RecruitersPage')),
+  hire: lazy(() => import('./pages/HirePage')),
+  league: lazy(() => import('./pages/league/LeaguePage')),
+};
+/** These two paint their own navy background while loading. */
+const NAVY_FALLBACK: PageId[] = ['hire', 'league'];
 const HomeBackdrop = lazy(() => import('./components/dev/HomeBackdrop'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const CursorSwarm = lazy(() => import('./components/fx/CursorSwarm'));
 
 export default function App() {
   const [loading, setLoading] = useState(true);
-  const [currentPath, setCurrentPath] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.location.pathname;
-    }
-    return '/';
-  });
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
 
-  const isProfileRoute = currentPath.toLowerCase().startsWith('/profile');
-  const isShowcaseRoute = currentPath.toLowerCase().startsWith('/showcase');
-  const isCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/campusone';
-  const isBotCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/whatsapp-bot';
-  const isAwsCaseStudyRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/work/aws-cloud';
-  const isRecruitersRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/recruiters';
-  const isHireRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/hire';
-  const isLeagueRoute = currentPath.toLowerCase().replace(/\/+$/, '') === '/league';
+  const page = matchPage(currentPath);
+  const chrome = PAGES[page];
+  const Page = page === 'home' ? null : LAZY_PAGES[page];
 
   useEffect(() => {
     const handlePopState = () => {
@@ -82,8 +78,6 @@ export default function App() {
     };
   }, []);
 
-  const navigateToHome = () => window.location.assign('/');
-
   // Looping decorative animations pause while off-screen.
   useEffect(() => startPauseOffscreen(), []);
   useEffect(() => startMagnetic(), []);
@@ -97,52 +91,22 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-ivory font-sans text-ink">
-      {!isShowcaseRoute && <a className="skip-link" href="#main-content">Skip to main content</a>}
+      {chrome.skipLink && <a className="skip-link" href="#main-content">Skip to main content</a>}
 
       {/* Thin reading-progress hairline */}
-      {!isShowcaseRoute && !isHireRoute && !isRecruitersRoute && !isLeagueRoute && <ScrollProgress />}
+      {chrome.progress && <ScrollProgress />}
 
       {/* Brief branded intro (logo) */}
       <AnimatePresence mode="wait">
-        {loading && !isShowcaseRoute && !isCaseStudyRoute && !isBotCaseStudyRoute && !isAwsCaseStudyRoute && !isRecruitersRoute && !isHireRoute && !isLeagueRoute && <Preloader key="preloader" onComplete={finishLoading} />}
+        {loading && chrome.preloader && <Preloader key="preloader" onComplete={finishLoading} />}
       </AnimatePresence>
 
-      {isLeagueRoute ? (
-        <Suspense fallback={<div className="min-h-screen bg-[#070B18]" />}><LeaguePage /></Suspense>
-      ) : isHireRoute ? (
-        /* Freelance page for clients */
-        <Suspense fallback={<div className="min-h-screen bg-[#070B18]" />}><HirePage /></Suspense>
-      ) : isRecruitersRoute ? (
-        /* One-page summary for recruiters */
-        <Suspense fallback={<div className="min-h-screen" />}><RecruitersPage /></Suspense>
-      ) : isBotCaseStudyRoute ? (
-        /* WhatsApp booking bot case study with live demo */
-        <>
-          <SmoothScroll />
-          <Suspense fallback={<div className="min-h-screen" />}><WhatsAppBotCaseStudy /></Suspense>
-        </>
-      ) : isAwsCaseStudyRoute ? (
-        /* AWS cloud projects case study */
-        <>
-          <SmoothScroll />
-          <Suspense fallback={<div className="min-h-screen" />}><AwsCloudCaseStudy /></Suspense>
-        </>
-      ) : isCaseStudyRoute ? (
-        /* Project case study page */
-        <>
-          <SmoothScroll />
-          <Suspense fallback={<div className="min-h-screen" />}><CampusOneCaseStudy /></Suspense>
-        </>
-      ) : isShowcaseRoute ? (
-        /* Experimental museum + parallax landing page */
-        <Suspense fallback={<div className="min-h-screen" />}><Showcase /></Suspense>
-      ) : isProfileRoute ? (
-        /* Dedicated Kamel Shah identity profile page */
-        <Suspense fallback={<div className="min-h-screen" />}><KamelShahProfile onNavigateHome={navigateToHome} /></Suspense>
+      {chrome.smoothScroll && <SmoothScroll />}
+      {Page ? (
+        <Suspense fallback={<div className={NAVY_FALLBACK.includes(page) ? 'min-h-screen bg-[#070B18]' : 'min-h-screen'} />}><Page /></Suspense>
       ) : (
         /* Main portfolio page — natural document flow, no scroll-jacking */
         <>
-          <SmoothScroll />
           <Suspense fallback={null}><HomeBackdrop /></Suspense>
           <Suspense fallback={null}><CursorSwarm /></Suspense>
           <Suspense fallback={null}><CommandPalette /></Suspense>
@@ -162,8 +126,7 @@ export default function App() {
       )}
 
       {/* Portfolio assistant */}
-      {/* Hidden on the WhatsApp bot page, which has its own chat demo (the button would cover its send button on phones). */}
-      {!isShowcaseRoute && !isLeagueRoute && !isBotCaseStudyRoute && <Suspense fallback={null}><Chatbot /></Suspense>}
+      {chrome.chatbot && <Suspense fallback={null}><Chatbot /></Suspense>}
     </div>
   );
 }

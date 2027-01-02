@@ -134,7 +134,10 @@ function WorkCard({ w, i }: { w: (typeof LIVE_WORK)[number]; i: number }) {
     >
       <div className="hire-work__shot">
         <div className="hire-work__bar"><i /><i /><i /><span>{w.link.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}</span></div>
-        <img src={w.image} alt={`${w.title} website`} loading="lazy" decoding="async" />
+        <picture>
+          <source media="(max-width: 767px)" srcSet={w.image.replace(/\.webp$/, '-720.webp')} type="image/webp" />
+          <img src={w.image} alt={`${w.title} website`} loading="lazy" decoding="async" />
+        </picture>
       </div>
       <div className="hire-work__meta">
         <div>

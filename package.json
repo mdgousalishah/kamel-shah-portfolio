@@ -10,7 +10,10 @@
     "start": "node dist/server.js",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test:bot": "tsx --test src/features/whatsapp-bot/engine.test.ts src/server/whatsappWebhook.test.ts"
+    "test:bot": "tsx --test src/features/whatsapp-bot/engine.test.ts src/server/whatsappWebhook.test.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@lucasmarkes/hairline": "0.5.1",
@@ -29,17 +32,20 @@
     "vite": "^6.2.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/express": "^4.17.21",
     "@types/matter-js": "^0.20.2",
     "@types/node": "^22.14.0",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.3"
+    "typescript": "~5.8.2"
+  },
+  "overrides": {
+    "qs": "^6.16.1"
   }
 }

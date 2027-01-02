@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import { existsSync } from 'node:fs';
-import { chatApiRouter } from './src/server/chatApi';
-import { contactApiRouter } from './src/server/contactApi';
+import vercel from './vercel.json';
+import { ENDPOINTS } from './src/server/endpoints';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -15,8 +15,11 @@ if (!existsSync(path.join(distDirectory, 'index.html'))) {
 }
 
 app.disable('x-powered-by');
-app.use('/api', chatApiRouter);
-app.use('/api/contact', contactApiRouter);
+app.use((_req, res, next) => {
+  for (const { key, value } of vercel.headers[0].headers) res.setHeader(key, value);
+  next();
+});
+for (const [route, handler] of Object.entries(ENDPOINTS)) app.all(route, handler);
 app.get('/kamel-shah', (_req, res) => res.redirect(308, '/'));
 app.get('/profile', (_req, res) => res.sendFile(path.join(distDirectory, 'profile', 'index.html')));
 app.use(express.static(distDirectory, {

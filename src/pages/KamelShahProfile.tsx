@@ -21,11 +21,7 @@ import {
   X
 } from 'lucide-react';
 
-interface ProfileProps {
-  onNavigateHome?: () => void;
-}
-
-export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
+export default function KamelShahProfile() {
   const [activeCert, setActiveCert] = useState<Certification | null>(null);
 
   useEffect(() => {
@@ -56,13 +52,6 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
     };
   }, [activeCert]);
 
-  const handleBack = (e: React.MouseEvent) => {
-    if (onNavigateHome) {
-      e.preventDefault();
-      onNavigateHome();
-    }
-  };
-
   const authenticCertificates = CERTIFICATIONS.filter((c) => !!c.image).slice(0, 7);
 
   return (
@@ -73,7 +62,6 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <a
             href="/"
-            onClick={handleBack}
             className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-wider text-[#8F9BB8] hover:text-[#EEF2FB] transition-colors group cursor-pointer"
           >
             <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />
@@ -426,7 +414,6 @@ export default function KamelShahProfile({ onNavigateHome }: ProfileProps) {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#1F2A50]">
           <a
             href="/"
-            onClick={handleBack}
             className="editorial-btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-sans uppercase tracking-wider font-semibold cursor-pointer shadow-sm"
           >
             <ArrowLeft size={14} />

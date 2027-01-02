@@ -24,6 +24,13 @@ Build the site and server with `npm run build`, then run `npm start`. The Expres
 - Bookings are kept in memory, which suits the demo. A client deployment should store them in a database or Google Calendar.
 - Run the bot's tests with `npm run test:bot`.
 
+## Checks before a release
+
+- `npm run check` — TypeScript, unit and API tests, and the production build.
+- `npm run test:e2e` — opens every page in a real browser at desktop and phone size, and tries the contact form, assistant, light mode and command menu (run `npm run build` first; the first time, also `npx playwright install chromium`). No real email or AI request is sent.
+- GitHub runs both on every push (`.github/workflows/ci.yml`).
+- In Claude Code, `/release-review` reviews the changes, runs these checks and reports what it found.
+
 ## Project links
 
 Project demos and repositories are maintained in `src/data/projects.ts`. Only confirmed project-specific repositories are labeled as repositories; profile links are identified as GitHub profiles.

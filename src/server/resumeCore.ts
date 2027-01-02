@@ -8,25 +8,27 @@
  * as the contact form (CONTACT_SMTP_*).
  */
 import { buildTransporter, DEFAULT_RECIPIENT, escapeHtml, headerSafe } from './contactCore.js';
+import type { ApiResult } from './http.js';
+import { createRateLimiter } from './rateLimit.js';
 
 const SITE = 'https://kamelshah.in';
 const RESUME_URL = `${SITE}/Photos/MOHAMMED%20GOUS%20ALI%20SHAH%20RESUME.pdf`;
-const MAX_PER_HOUR = 3;
 
-export interface ResumeResult { status: number; body: { ok: true } | { error: string } }
+const limited = createRateLimiter({ max: 3, windowMs: 3_600_000 });
+// Whoever asks, one inbox gets at most two emails a day.
+const recipientLimited = createRateLimiter({ max: 2, windowMs: 86_400_000 });
 
-const rate = new Map<string, { at: number; n: number }>();
-function limited(id: string) {
-  const now = Date.now();
-  const e = rate.get(id);
-  if (!e || now - e.at > 3_600_000) { rate.set(id, { at: now, n: 1 }); return false; }
-  e.n += 1;
-  return e.n > MAX_PER_HOUR;
-}
+/**
+ * The name goes into an email sent from Kamel's own address to whatever address was typed in.
+ * Only greet with something that looks like a name, so nobody can use the form to send
+ * their own text or link to other people.
+ */
+export const greetingName = (name: string) =>
+  /^\p{L}[\p{L}\p{M}' .-]{0,39}$/u.test(name) && !/\.\p{L}{2,}/u.test(name) ? name : '';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-export async function handleResumeRequest(body: unknown, clientId: string): Promise<ResumeResult> {
+export async function handleResumeRequest(body: unknown, clientId: string): Promise<ApiResult> {
   if (limited(clientId)) return { status: 429, body: { error: 'Too many requests. Please try again later.' } };
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
 
@@ -40,6 +42,10 @@ export async function handleResumeRequest(body: unknown, clientId: string): Prom
     return { status: 400, body: { error: 'Please enter a valid email address.' } };
   }
 
+  if (recipientLimited(email.toLowerCase())) {
+    return { status: 429, body: { error: 'That address has had enough emails for today. Please download the resume directly.' } };
+  }
+
   const transporter = buildTransporter();
   const owner = process.env.CONTACT_TO_EMAIL?.trim() || DEFAULT_RECIPIENT;
   if (!transporter) {
@@ -47,7 +53,8 @@ export async function handleResumeRequest(body: unknown, clientId: string): Prom
   }
 
   const from = `"Md. Gous Ali Shah (Kamel Shah)" <${process.env.CONTACT_SMTP_USER}>`;
-  const hello = name ? `Hi ${escapeHtml(name)},` : 'Hi,';
+  const greet = greetingName(name);
+  const hello = greet ? `Hi ${escapeHtml(greet)},` : 'Hi,';
   try {
     // 1. The resume, to the person who asked.
     await transporter.sendMail({
@@ -56,7 +63,7 @@ export async function handleResumeRequest(body: unknown, clientId: string): Prom
       replyTo: owner,
       subject: 'Resume – Md. Gous Ali Shah, Frontend Developer (React)',
       text: [
-        name ? `Hi ${name},` : 'Hi,',
+        greet ? `Hi ${greet},` : 'Hi,',
         '',
         'Thank you for your interest. Here is my resume:',
         RESUME_URL,
@@ -82,7 +89,13 @@ export async function handleResumeRequest(body: unknown, clientId: string): Prom
         </div>`,
     });
 
-    // 2. A note to Kamel about who asked.
+  } catch (err) {
+    console.error('[ResumeAPI] Failed to send:', err);
+    return { status: 502, body: { error: 'The email could not be sent. Please download the resume directly.' } };
+  }
+
+  // 2. A note to Kamel about who asked. The visitor already has the resume, so a failure here is only logged.
+  try {
     await transporter.sendMail({
       from: `"Portfolio" <${process.env.CONTACT_SMTP_USER}>`,
       to: owner,
@@ -90,10 +103,8 @@ export async function handleResumeRequest(body: unknown, clientId: string): Prom
       subject: `[Portfolio] Resume requested by ${headerSafe(name || email)}${company ? ` (${headerSafe(company)})` : ''}`,
       text: [`Email:   ${email}`, `Name:    ${name || '—'}`, `Company: ${company || '—'}`, '', 'They were sent the resume link.'].join('\n'),
     });
-
-    return { status: 200, body: { ok: true } };
   } catch (err) {
-    console.error('[ResumeAPI] Failed to send:', err);
-    return { status: 502, body: { error: 'The email could not be sent. Please download the resume directly.' } };
+    console.error('[ResumeAPI] Sent the resume, but could not notify the owner:', err);
   }
+  return { status: 200, body: { ok: true } };
 }

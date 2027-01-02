@@ -236,7 +236,7 @@ export function getChatbotReply(query: string): ChatReply {
   // Football league tools
   if (hasAny(q, ['football', 'league', 'tournament', 'turf', 'points table', 'point table', 'player card', 'poster', 'match', 'fixture', 'committee', 'organiser', 'organizer'])) {
     return reply('league',
-      `**Football league tools** — free for organisers and committees:\n\n• **Fixtures** — the full match schedule in one click\n• **Points table** that updates itself from scores\n• **Player cards** with rating, position, stats and photo\n• **Match posters** and **matchday graphics** with your logo and "Organised by"\n• **WhatsApp** — send any graphic in one tap, plus ready-made reminder, result and table messages Need a full website for your league? Kamel can build that too.`,
+      `**Football league tools** — free for organisers and committees:\n\n• **Fixtures** — the full match schedule in one click\n• **Points table** that updates itself from scores\n• **Player cards** with rating, position, stats and photo\n• **Match posters** and **matchday graphics** with your logo and "Organised by"\n• **WhatsApp** — send any graphic in one tap, plus ready-made reminder, result and table messages\n\nNeed a full website for your league? Kamel can build that too.`,
       [A.league, { label: 'League website on WhatsApp', href: WA('Hi Kamel, I organise a football league and would like a website.'), external: true }]);
   }
 

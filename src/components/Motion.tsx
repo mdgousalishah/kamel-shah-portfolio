@@ -3,58 +3,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/* ─────────────────────────────────────────────────────────────
-   PhotoReveal — "Reveal" + "Morph" transition for images.
-   A curtain wipe opens the photo from one side while the image
-   inside settles from a slight zoom; corners morph from soft to
-   the frame's final radius. Runs once, on normal scroll.
-   ───────────────────────────────────────────────────────────── */
-type Side = 'left' | 'right' | 'bottom';
-
-const CLIP_START: Record<Side, string> = {
-  left: 'inset(0% 100% 0% 0% round 48px)',
-  right: 'inset(0% 0% 0% 100% round 48px)',
-  bottom: 'inset(100% 0% 0% 0% round 48px)',
-};
-
-export function PhotoReveal({
-  children,
-  from = 'left',
-  className,
-  delay = 0,
-  radius = 0,
-}: {
-  children: ReactNode;
-  from?: Side;
-  className?: string;
-  delay?: number;
-  /** Final corner radius in px, matched to the frame it wraps. */
-  radius?: number;
-}) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-
-  return (
-    <motion.div
-      className={className}
-      initial={{ clipPath: CLIP_START[from], opacity: 0.4 }}
-      // Ends slightly outside the box so shadows and hover tilt are never cut off.
-      whileInView={{ clipPath: `inset(-12% -12% -12% -12% round ${radius}px)`, opacity: 1 }}
-      viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={{ duration: 1.25, delay, ease: EASE }}
-    >
-      <motion.div
-        initial={{ scale: 1.16 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-        transition={{ duration: 1.6, delay, ease: EASE }}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
-
 /** Splits a plain heading into words that tip up into place in turn. Text stays selectable and readable. */
 const WORD = {
   hidden: { opacity: 0, y: '0.55em', rotateX: -70 },
@@ -133,26 +81,6 @@ export function Headline({
       >
         {typeof children === 'string' ? <Words text={children} /> : children}
       </motion.h2>
-    </motion.div>
-  );
-}
-
-/* ─────────────────────────────────────────────────────────────
-   ScrollFade — exit fade + gentle lift for a block as it scrolls
-   off the top of the screen (used on the hero text).
-   ───────────────────────────────────────────────────────────── */
-export function ScrollFade({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const opacity = useTransform(scrollYProgress, [0.15, 0.85], [1, 0]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
-
-  if (reduce) return <div ref={ref} className={className}>{children}</div>;
-  return (
-    <motion.div ref={ref} className={className} style={{ opacity, y, scale, originX: 0 }}>
-      {children}
     </motion.div>
   );
 }

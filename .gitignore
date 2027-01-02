@@ -16,3 +16,6 @@ update-heroabout.js
 test.js
 untitled.tsx
 
+
+test-results/
+playwright-report/

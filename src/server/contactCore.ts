@@ -1,8 +1,7 @@
 /**
  * Contact form core — shared by every runtime that serves POST /api/contact:
- *   • Vite dev / preview middleware   (src/server/contactApi.ts)
- *   • Express production server       (server.ts → src/server/contactApi.ts)
  *   • Vercel serverless function      (api/contact.ts)
+ *   • Vite dev / preview and server.ts (src/server/endpoints.ts, same handler)
  *
  * It returns a plain { status, body } result and never touches the response
  * object itself, so it works the same on Express, Vite's Connect server and Vercel.
@@ -16,20 +15,16 @@
  *   CONTACT_TO_EMAIL      – optional recipient override
  */
 import nodemailer from 'nodemailer';
+import type { ApiResult } from './http.js';
+import { createRateLimiter } from './rateLimit.js';
 
 /** Default inbox. CONTACT_TO_EMAIL, when set, takes precedence. */
 export const DEFAULT_RECIPIENT = 'kamelshah2003@gmail.com';
 
 const MIN_MESSAGE_LENGTH = 10;
-const MAX_CONTACT_PER_HOUR = 5;
 
 /** Upper bounds keep oversized or scripted payloads out of the inbox. */
-export const CONTACT_LIMITS = { name: 80, email: 254, phone: 30, message: 5000 } as const;
-
-export interface ContactResult {
-  status: number;
-  body: { ok: true } | { error: string };
-}
+const CONTACT_LIMITS = { name: 80, email: 254, phone: 30, message: 5000 } as const;
 
 interface ContactPayload {
   firstName: string;
@@ -97,21 +92,9 @@ export function buildTransporter() {
   });
 }
 
-// Per-instance, best-effort rate limit (max 5 submissions per client per hour).
-const contactRateMap = new Map<string, { startedAt: number; count: number }>();
+const isContactRateLimited = createRateLimiter({ max: 5, windowMs: 3_600_000 });
 
-function isContactRateLimited(clientId: string): boolean {
-  const now = Date.now();
-  const entry = contactRateMap.get(clientId);
-  if (!entry || now - entry.startedAt >= 3_600_000) {
-    contactRateMap.set(clientId, { startedAt: now, count: 1 });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_CONTACT_PER_HOUR;
-}
-
-export async function handleContactSubmission(body: unknown, clientId: string): Promise<ContactResult> {
+export async function handleContactSubmission(body: unknown, clientId: string): Promise<ApiResult> {
   if (isContactRateLimited(clientId)) {
     return { status: 429, body: { error: 'Too many submissions. Please wait before trying again.' } };
   }

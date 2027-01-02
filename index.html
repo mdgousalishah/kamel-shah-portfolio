@@ -52,9 +52,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <link rel="preload" as="image" type="image/webp" href="/Photos/optimized/hero-portrait-600.webp"
-      imagesrcset="/Photos/optimized/hero-portrait-600.webp 600w, /Photos/optimized/hero-portrait.webp 1000w"
-      imagesizes="(min-width: 1024px) 36vw, (min-width: 640px) 28rem, 92vw" />
+    <!-- The hero portrait (same files and sizes as src/sections/Hero.tsx), so it starts loading before the JavaScript runs. -->
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/Photos/optimized/hero-bw-cutout-600.webp"
+      imagesrcset="/Photos/optimized/hero-bw-cutout-600.webp 600w, /Photos/optimized/hero-bw-cutout.webp 1000w"
+      imagesizes="(min-width: 1024px) 34vw, 80vw" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Fonts load without blocking the first paint (text shows immediately in a fallback font). -->

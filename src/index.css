@@ -61,12 +61,6 @@
   --font-sans: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Smooth colour change when the theme is toggled (class added briefly by the toggle). */
-.theme-switching,
-.theme-switching * {
-  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease !important;
-}
-
 html,
 body {
   width: 100%;
@@ -704,90 +698,12 @@ button:hover > .zoom-on-hover img {
 
 .hero-band__card img { border-radius: 4px; }
 
-/* ── Portrait reveal ───────────────────────────────────────── */
-
-.portrait-reveal { cursor: crosshair; outline-offset: 4px; }
-.portrait-reveal:focus-visible { outline: 2px solid var(--ink); }
-
-.portrait-reveal__full {
-  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.portrait-reveal__hint {
-  position: absolute;
-  right: 0.6rem;
-  top: 0.6rem; /* top corner: clear of the floating chat button and the CampusOne chip */
-  z-index: 2;
-  padding: 0.35rem 0.6rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
-  color: var(--ink);
-  font-size: 0.7rem;
-  font-weight: 500;
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-}
-
-/* Reduced motion with a mouse: a plain crossfade on hover instead of the trail. */
-.portrait-reveal--fade .portrait-reveal__full {
-  clip-path: none !important;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.portrait-reveal--fade:hover .portrait-reveal__full,
-.portrait-reveal--fade[aria-pressed='true'] .portrait-reveal__full { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .portrait-reveal__full { transition: none; }
-}
-
 /* ── Smooth scrolling (Lenis) ──────────────────────────────── */
 
 html.lenis, html.lenis body { height: auto; }
 .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-
-/* ── Scroll-lit statement ──────────────────────────────────── */
-
-.statement {
-  padding-block: clamp(4rem, 12vw, 9rem);
-}
-
-.statement__text {
-  margin: 0 auto;
-  max-width: 22ch;
-  text-align: center;
-  font-family: var(--font-sans);
-  font-weight: 650;
-  font-size: clamp(2rem, 5.4vw, 4.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.statement__accent {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-style: italic;
-  text-transform: none;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-}
-
-@keyframes statement-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-.statement__cursor {
-  display: inline-block;
-  width: 0.42em;
-  height: 0.8em;
-  margin-left: 0.05em;
-  vertical-align: -0.04em;
-  background: var(--accent);
-  animation: statement-blink 1s steps(1) infinite;
-}
 
 /* ── Floating hover preview ────────────────────────────────── */
 
@@ -869,65 +785,6 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   /* The grouped grid below already lists every skill, so drop the moving copy. */
   .skill-marquee { display: none; }
-}
-
-/* ── Selected Work: scroll-driven 3D laptop ────────────── */
-.laptop-scroll--pinned { height: 280vh; }
-.laptop-scroll__stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.laptop-scroll--pinned .laptop-scroll__stage {
-  position: sticky;
-  top: var(--nav-height, 68px);
-  height: calc(100svh - var(--nav-height, 68px));
-}
-.laptop-scroll__canvas {
-  width: min(100%, 1120px);
-  max-height: 88%;
-  aspect-ratio: 16 / 10;
-  object-fit: contain;
-}
-.laptop-scroll__caption {
-  position: absolute;
-  left: 0;
-  bottom: 6%;
-  display: grid;
-  gap: 0.2rem;
-  max-width: 22rem;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.laptop-scroll__caption.is-visible { opacity: 1; transform: none; }
-.laptop-scroll__count {
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  color: var(--muted);
-}
-.laptop-scroll__title {
-  font-family: var(--font-serif);
-  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
-  line-height: 1.1;
-  color: var(--ink);
-  animation: laptop-caption-in 0.45s ease both;
-}
-.laptop-scroll__kind {
-  font-size: 0.875rem;
-  color: var(--muted);
-  animation: laptop-caption-in 0.45s 0.05s ease both;
-}
-@keyframes laptop-caption-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-@media (max-width: 767px) {
-  .laptop-scroll--pinned { height: 220vh; }
-  .laptop-scroll__stage { flex-direction: column; overflow: hidden; }
-  .laptop-scroll__canvas { width: 104%; max-width: none; max-height: none; aspect-ratio: 760 / 598; }
-  .laptop-scroll__caption { position: static; margin-top: 0.5rem; text-align: center; justify-items: center; }
 }
 
 /* ── Skills: each skill with the work that used it ─────── */
@@ -1229,7 +1086,6 @@ figcaption .gh-cal__day { --cell: 11px; }
 .hero-m__ring::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--bg); }
 @keyframes hero-ring { to { transform: rotate(360deg); } }
 .hero-m__frame { position: relative; z-index: 1; width: 112px; height: 112px; border-radius: 50% !important; border: 0 !important; }
-.hero-m__frame .portrait-reveal__hint { display: none; }
 .hero-m__dot { position: absolute; z-index: 2; right: 6px; bottom: 6px; width: 18px; height: 18px; border-radius: 50%; background: #22C55E; border: 3px solid var(--bg); }
 .hero-m__meta { display: grid; gap: 12px; min-width: 0; }
 .hero-m__pill {

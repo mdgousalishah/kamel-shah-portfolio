@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
-import { CommandButton } from './CommandPalette';
+import CommandButton from './CommandButton';
 import ModeToggle from './ModeToggle';
 
 const NAV_ITEMS = SITE_CONFIG.navLinks.filter(

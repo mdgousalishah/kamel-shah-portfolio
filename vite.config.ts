@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { chatApiRouter } from './src/server/chatApi';
-import { contactApiRouter } from './src/server/contactApi';
+import { contactApiRouter, resumeApiRouter } from './src/server/contactApi';
 import { getGithubActivity } from './src/server/githubCore';
 import { hireSchema, leagueSchema } from './src/seo/structuredData';
 import { addLightMode } from './src/vite/lightMode';
@@ -30,6 +30,7 @@ const attachChatApi = (server: { middlewares: { use: (path: string, handler: Mid
   server.middlewares.use('/api/github', githubApi);
   server.middlewares.use('/api', chatApiRouter as unknown as Middleware);
   server.middlewares.use('/api/contact', contactApiRouter as unknown as Middleware);
+  server.middlewares.use('/api/resume', resumeApiRouter as unknown as Middleware);
 };
 
 export default defineConfig(({ mode }) => {

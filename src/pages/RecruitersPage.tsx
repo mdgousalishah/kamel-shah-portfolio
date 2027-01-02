@@ -3,6 +3,7 @@ import { ArrowUpRight, Download, Mail, Phone, Github, Linkedin, MapPin, FileText
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import CodeBackdrop, { useActiveSection } from '../components/dev/CodeBackdrop';
 import { StatusBar, TabBar } from '../components/dev/EditorChrome';
+import ResumeByEmail from '../components/ResumeByEmail';
 import { SITE_CONFIG, whatsappHref } from '../data/config';
 import { PROJECTS } from '../data/projects';
 import { CERTIFICATIONS } from '../data/certifications';
@@ -178,6 +179,9 @@ export default function RecruitersPage() {
               <a href={SITE_CONFIG.socials.github} target="_blank" rel="noopener noreferrer" className="hire-btn" aria-label="GitHub (opens in a new tab)">
                 <Github size={17} aria-hidden="true" /> GitHub
               </a>
+            </Rise>
+            <Rise delay={0.45}>
+              <ResumeByEmail className="rec-rbe" />
             </Rise>
           </div>
           <Rise delay={0.2}>

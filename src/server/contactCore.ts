@@ -67,7 +67,7 @@ function isHoneypotFilled(body: unknown): boolean {
   return typeof website === 'string' && website.trim().length > 0;
 }
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -75,9 +75,9 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, '&quot;');
 
 /** Strip characters that could break an email header. */
-const headerSafe = (value: string) => value.replace(/[\r\n"<>]/g, ' ').trim();
+export const headerSafe = (value: string) => value.replace(/[\r\n"<>]/g, ' ').trim();
 
-function buildTransporter() {
+export function buildTransporter() {
   const host = process.env.CONTACT_SMTP_HOST;
   const port = Number(process.env.CONTACT_SMTP_PORT) || 587;
   const secure = process.env.CONTACT_SMTP_SECURE === 'true';

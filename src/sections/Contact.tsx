@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { SITE_CONFIG, SOCIAL_LINKS, whatsappHref } from '../data/config';
 import { ArrowUpRight, CheckCircle, X, Loader2, AlertCircle } from 'lucide-react';
 import Reveal from '../components/Reveal';
+import ResumeByEmail from '../components/ResumeByEmail';
 import { Headline } from '../components/Motion';
 import ContactRobot, { PixelDock, type RobotField } from '../components/ContactRobot';
 import LiquidSpheres from '../components/fx/LiquidSpheres';
@@ -274,6 +275,11 @@ export default function Contact() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="mt-10">
+                <p className="eyebrow">Recruiters</p>
+                <ResumeByEmail className="mt-4" />
               </div>
             </Reveal>
 

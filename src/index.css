@@ -1772,3 +1772,38 @@ html[data-mode='light'] .glass-toggle__track { color: rgba(10, 16, 36, 0.45); }
   font-family: var(--font-mono);
   font-size: 0.72rem;
 }
+
+/* "Email me the resume" */
+.rbe-open {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.1rem;
+  border-radius: 999px; border: 1px dashed rgba(143, 186, 255, 0.45); background: transparent;
+  color: var(--ink, #eef2fb); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: border-color 0.2s, background-color 0.2s;
+}
+.rbe-open:hover { border-style: solid; border-color: #8fbaff; background: rgba(143, 186, 255, 0.08); }
+.rbe {
+  max-width: 34rem; padding: 1.1rem; border-radius: 18px; border: 1px solid rgba(165, 185, 235, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #eef2fb;
+}
+.rbe__title { margin: 0 0 0.75rem; font-size: 0.95rem; font-weight: 700; }
+.rbe__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.rbe__field { display: grid; gap: 0.3rem; font-size: 0.72rem; color: #8f9bb8; }
+.rbe__field--wide { grid-column: 1 / -1; }
+.rbe__field input {
+  min-height: 42px; padding: 0 0.8rem; border-radius: 10px; border: 1px solid rgba(165, 185, 235, 0.22);
+  background: rgba(4, 7, 15, 0.5); color: #eef2fb; font: inherit; font-size: 0.9rem;
+}
+.rbe__field input:focus { outline: none; border-color: #8fbaff; box-shadow: 0 0 0 3px rgba(143, 186, 255, 0.2); }
+.rbe__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.rbe__foot { margin-top: 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.rbe__send {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 42px; padding: 0 1.1rem; border-radius: 999px;
+  border: 0; background: #f2f5fd; color: #0a1024; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+}
+.rbe__send:disabled { opacity: 0.6; cursor: progress; }
+.rbe__note { margin: 0; font-size: 0.72rem; color: #8f9bb8; }
+.rbe__note a { color: #8fbaff; }
+.rbe__err { margin: 0.6rem 0 0; font-size: 0.8rem; color: #ff9aa5; }
+.rbe--done { display: inline-flex; align-items: center; gap: 0.5rem; color: #7ee2a8; font-weight: 600; font-size: 0.9rem; border-color: rgba(126, 226, 168, 0.35); }
+.rec-rbe { margin-top: 1rem; }
+@media (max-width: 480px) { .rbe__row { grid-template-columns: 1fr; } }

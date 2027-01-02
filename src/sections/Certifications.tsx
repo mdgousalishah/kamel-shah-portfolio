@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence, LayoutGroup, useInView, useReducedMotion } from 'motion/react';
-import { X, ArrowUpRight, Maximize2 } from 'lucide-react';
+import { X, ArrowUpRight, Maximize2, ChevronDown } from 'lucide-react';
 import { CERTIFICATIONS, type Certification } from '../data/certifications';
 import Reveal from '../components/Reveal';
 import { Headline } from '../components/Motion';
@@ -50,6 +50,22 @@ export default function Certifications() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const visible =
     filter === 'all' ? certificates : certificates.filter((c) => GROUPS.find((g) => g.key === filter)?.ids.includes(c.id as never));
+  // First 6 only; "View more" loads the rest below them.
+  const FIRST = 6;
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => setShowAll(false), [filter]);
+  const shown = showAll ? visible : visible.slice(0, FIRST);
+  const hidden = visible.length - FIRST;
+  const toggleMore = () => {
+    if (showAll) {
+      setShowAll(false);
+      // Back to the top of the grid, so the page doesn't land far below the section.
+      const top = gridRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) gridRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      setShowAll(true);
+    }
+  };
 
   // Deck deal: cards start stacked in the middle of the grid and fan out into place, once.
   const reduce = useReducedMotion();
@@ -163,22 +179,27 @@ export default function Certifications() {
             className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-10 sm:gap-x-8 sm:gap-y-12 lg:grid-cols-3"
           >
             <AnimatePresence mode="popLayout" initial={false}>
-              {visible.map((cert, i) => {
+              {shown.map((cert, i) => {
                 const idx = certificates.indexOf(cert);
-                const off = deckOffsets?.[idx];
+                const extra = i >= FIRST; // loaded by "View more"
+                const off = extra ? undefined : deckOffsets?.[idx];
                 const stacked = canDeal && !inView && off;
                 return (
                   <motion.li
                     key={cert.id}
                     layout={!reduce}
-                    initial={canDeal && off ? { x: off.x, y: off.y, rotate: (idx - certificates.length / 2) * 2.2, scale: 0.86, opacity: 0 } : false}
+                    initial={
+                      extra
+                        ? (reduce ? { opacity: 0 } : { opacity: 0, y: 40, scale: 0.96 })
+                        : canDeal && off ? { x: off.x, y: off.y, rotate: (idx - certificates.length / 2) * 2.2, scale: 0.86, opacity: 0 } : false
+                    }
                     animate={
                       stacked
                         ? { x: off.x, y: off.y, rotate: (idx - certificates.length / 2) * 2.2, scale: 0.86, opacity: idx < 5 ? 1 : 0 }
                         : { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }
                     }
                     exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                    transition={{ type: 'spring', stiffness: 230, damping: 30, mass: 0.8, delay: canDeal && inView ? Math.min(idx, 11) * 0.03 : 0 }}
+                    transition={{ type: 'spring', stiffness: 230, damping: 30, mass: 0.8, delay: extra ? (i - FIRST) * 0.05 : canDeal && inView ? Math.min(idx, 11) * 0.03 : 0 }}
                     style={{ zIndex: certificates.length - idx }}
                   >
                     <button
@@ -214,6 +235,21 @@ export default function Certifications() {
             </AnimatePresence>
           </motion.ul>
         </LayoutGroup>
+
+        {hidden > 0 && (
+          <div className="mt-10 flex justify-center sm:mt-14">
+            <button
+              type="button"
+              onClick={toggleMore}
+              aria-expanded={showAll}
+              className="cert-more group"
+            >
+              <span>{showAll ? 'Show less' : `View more certificates`}</span>
+              {!showAll && <span className="cert-more__count">+{hidden}</span>}
+              <ChevronDown size={16} aria-hidden="true" className={`transition-transform duration-300 ${showAll ? 'rotate-180' : 'group-hover:translate-y-0.5'}`} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Lightbox */}

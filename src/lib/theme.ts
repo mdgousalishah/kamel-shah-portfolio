@@ -43,7 +43,7 @@ export function setTheme(theme: Theme) {
 
 /* ── Light / dark mode (Jan 2027) ───────────────────────────
    The dark design stays the base (data-theme="dark"); light mode adds data-mode="light",
-   and the build generates a light twin for every colour (src/build/lightMode.ts). */
+   and the build generates a light twin for every colour (src/vite/lightMode.ts). */
 export type Mode = 'light' | 'dark';
 const MODE_KEY = 'ks-mode';
 const MODE_COLORS: Record<Mode, string> = { dark: '#070B18', light: '#F4F6FB' };
